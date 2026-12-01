@@ -1,0 +1,94 @@
+# CutWorld (bnb-world-model)
+
+Learned latent world model for Branch-and-Cut on MILPs. Owner: Varun Gawali
+(MTech project, IIT Delhi, supervisor Prof. Hariprasad Kodamana).
+
+**Read `docs/PROJECT_STATE.md` first.** It holds the current results, known
+bugs, decisions and plan. Update it at the end of every work session (results,
+decisions, what changed) — that file is how context carries between sessions.
+
+## What the system is
+
+- **Problem:** Set Cover MILPs, `min cᵀx s.t. Ax ≥ 1, x ∈ {0,1}`. Tiers:
+  easy 200×400, medium 500×1000 (300 s), hard 1000×2000 (600 s).
+  Generator: `gen_instance(n_rows, n_cols, rng, density=0.05)` in
+  `tools/benchmark_solvers.py`.
+- **Encoder:** bipartite variable/constraint graph (19-dim var, 5-dim con
+  features padded to 19, 3-dim edge features) → 3-layer GATv2 → per-variable
+  embeddings `h_vars` + cross-attention-pooled global latent `z`.
+- **Dynamics:** 4-layer causal Transformer over direction-conditioned tokens,
+  predicts a residual: `z' = LayerNorm(z + Δ)`; `_VarDynamics` updates every
+  `h_vars` row so the policy can be re-applied to imagined states.
+- **Heads:** policy, value, subtree size, cost-to-go, integrality (leaf),
+  cut scorer, `dyn_bound` / `dyn_reward`.
+- **Training curriculum:** Phase 1 policy imitation of strong branching (CE + KL)
+  → 2 value → 3 dynamics (encoder frozen, overshooting 1→3) → 4 joint fine-tune
+  → 5 cuts (optional).
+- **Solver:** exact Python B&C over HiGHS LPs. The model only chooses among
+  always-valid options (branch variable, valid Gomory cuts, node order), so
+  pruning stays certified.
+
+## Code map
+
+| Path | What |
+|---|---|
+| `bnb_wm/model/` | `encoder.py`, `dynamics.py`, `heads.py`, `world_model.py` (`BnBWorldModel`) |
+| `bnb_wm/solver/neural_bnb.py` | `NeuralBnBSolver` — the solver used for all reported results |
+| `bnb_wm/solver/classical_bnb.py` | MF / reliability (SB-η) baselines in the same harness |
+| `bnb_wm/solver/lp_backend.py` | HiGHS wrapper, `LPResult.status`, shared search helpers |
+| `bnb_wm/solver/config.py` | `SolverConfig` (one flag per component) |
+| `bnb_wm/solver/gomory.py` | valid root Gomory cut generation |
+| `bnb_wm/solver/bnb_solver.py` | **old** duplicate solver — do not use for results (see state doc) |
+| `bnb_wm/features.py` | feature layout (single source of truth) |
+| `bnb_wm/data/` | `datasets.py` (Transition/Sequence/RawSequence datasets), `labels.py` |
+| `bnb_wm/training/` | `trainer.py` (all phases), `losses.py`, `checkpoint.py` (loader + layout converters) |
+| `train.py`, `scripts/train_highs.py` | training entry points (see bugs: `train_highs.py` is broken) |
+| `scripts/collect_with_cuts_v2.py` | Ecole/SCIP trajectory collector |
+| `tools/run_benchmark.py` | parallel, resumable benchmark → JSONL; rows in `configs/benchmark_rows.yaml` |
+| `tools/analyze_benchmark.py` | tables, Wilcoxon, bootstrap CIs from the JSONL |
+| `tools/dynamics_check.py` | offline dynamics accuracy check |
+| `scripts/rebuttal_runs.sh` | the full corrected benchmark (resumable) |
+| `paper/` | `anonymous-submission.tex` (ICLR 2027, rejected), `mtech_report.tex` (current report), `MTP_Presentation_updated.pptx`, plot scripts |
+| `original_code/` | reference copies of pre-fix `dynamics.py` / `world_model.py` |
+
+## Commands
+
+```bash
+export PYTHONPATH=.
+python -m pytest -q tests            # 476 pass; 2 known failures in tests/test_dataset.py
+# (plain `pytest` from the root also collects gnn_smoke_test.py, which fails)
+
+# benchmark (needs a checkpoint; checkpoints/ is not in git)
+python tools/run_benchmark.py --tier medium --seeds 0 2 3 --n_instances 10 \
+    --group main --workers 4 --checkpoint checkpoints/highs_retrain/phase4_final.pt \
+    --reference results/v2/medium_ref.jsonl --out results/v2/medium.jsonl
+python tools/analyze_benchmark.py results/v2/medium.jsonl ...
+
+python paper/make_summary_plots.py --out paper/        # figures from table means
+python paper/make_report_plots.py <jsonl...> --out paper/   # per-run figures (needs raw results)
+```
+
+- Checkpoint used for all results: `checkpoints/highs_retrain/phase4_final.pt`
+  (lives on the user's server only). `phase4_best.pt` is the val-best one.
+- `results/`, `checkpoints/`, `*.npz`, `*.pt` are gitignored. Commit result
+  JSONL with `git add -f` so analysis can be done here without the server.
+- No LaTeX in the cloud environment; the user compiles the `.tex` files locally.
+- Experiments run on the user's shared GPU server (4 parallel workers max),
+  in a copied, non-git folder.
+
+## Rules for working on this project
+
+- **Honest results.** Never claim a neural method completes, solves or beats a
+  baseline unless the corrected harness shows it. Frame results constructively
+  (lead with what works) but never overstate. Old "100% solved" numbers are invalid.
+- **No retraining unless the user asks** — training needs their server.
+- **HiGHS time limits are cumulative across `run()` calls** on one `Highs`
+  object; always offset by `getRunTime()` (see `lp_backend._run`). An LP that
+  stops on time limit must never be treated as infeasible.
+- Prune only on certified infeasibility, integrality or a bound comparison;
+  report "optimal" only when no open or unresolved node remains.
+- Keep answers short and in crisp points; the user dislikes long plans.
+- Do not put model names/identifiers in commits, code or documents.
+- Develop on the session branch given in the system prompt; don't open PRs
+  unless asked.
+- Don't fabricate citations; if a reference isn't in the repo's bib, ask.
