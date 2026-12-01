@@ -60,7 +60,7 @@ python -m pytest -q tests            # 476 pass; 2 known failures in tests/test_
 
 # benchmark (needs a checkpoint; checkpoints/ is not in git)
 python tools/run_benchmark.py --tier medium --seeds 0 2 3 --n_instances 10 \
-    --group main --workers 4 --checkpoint checkpoints/highs_retrain/phase4_final.pt \
+    --group tables --workers 4 --checkpoint checkpoints/highs_retrain/phase4_final.pt \
     --reference results/v2/medium_ref.jsonl --out results/v2/medium.jsonl
 python tools/analyze_benchmark.py results/v2/medium.jsonl ...
 
@@ -92,3 +92,10 @@ python paper/make_report_plots.py <jsonl...> --out paper/   # per-run figures (n
 - Develop on the session branch given in the system prompt; don't open PRs
   unless asked.
 - Don't fabricate citations; if a reference isn't in the repo's bib, ask.
+
+## Project skills (`.claude/skills/`)
+
+- `/run-benchmark` — run, analyse and record a benchmark; compares with the state doc.
+- `/update-figures` — regenerate plots and swap them into the report and deck.
+- `/lit-review <topic>` — cited research summary into `docs/research/`.
+- `/wrap-up` — update `docs/PROJECT_STATE.md`, commit and push at session end.
