@@ -73,8 +73,12 @@ python paper/make_report_plots.py <jsonl...> --out paper/   # per-run figures (n
 - `results/`, `checkpoints/`, `*.npz`, `*.pt` are gitignored. Commit result
   JSONL with `git add -f` so analysis can be done here without the server.
 - No LaTeX in the cloud environment; the user compiles the `.tex` files locally.
-- Experiments run on the user's shared GPU server (4 parallel workers max),
-  in a copied, non-git folder.
+- GPU experiments run on a lab PC **shared with the supervisor** (AnyDesk, 4
+  parallel workers max). Never suggest installing tools there or touching
+  anything outside the user's own clone; hand over one self-contained script
+  per experiment and receive results through git (see state doc §5).
+- Cloud sessions have 4 CPUs, 15 GB RAM, no GPU. Use the **bnb-world-model**
+  environment (its setup script installs all dependencies).
 
 ## Rules for working on this project
 

@@ -1,6 +1,6 @@
 # Project state
 
-Last updated: 2026-12-01. Update this file at the end of every work session.
+Last updated: 2026-12-08. Update this file at the end of every work session.
 
 ## 1. Where things stand
 
@@ -145,7 +145,26 @@ and "optimal" only when no open/unresolved node remains. Tests:
   preprint with honest results, at least one clear positive result (also
   serves the user's AI/ML job search).
 
+- **Lab PC (2026-12-08):** experiments run on a lab PC shared with the
+  supervisor, reached over AnyDesk. **No Claude Code, SSH tools or system-wide
+  installs there**, and nothing may touch the supervisor's files. Agreed
+  workflow ("git bridge"): the user keeps a personal `git clone` in their own
+  folder on the lab PC; Claude writes one self-contained script per experiment
+  (writes only inside the repo folder, no sudo / `rm -rf`, prints its plan
+  first), the user runs `git pull` + that script (long jobs under `nohup` or
+  `tmux`) and pushes results with `git add -f results/...`; all analysis,
+  plots, report and deck work happens in the cloud session.
+- CPU-only work (classical/SCIP runs, analysis, small dynamics checks,
+  imagined-diving prototyping) runs in the cloud session (4 CPUs, 15 GB, no
+  GPU) once the checkpoint is pushed; only GPU work (retraining, full neural
+  benchmarks) goes to the lab PC.
+
 ## 6. Plan
+
+**Waiting on the user:** confirm a personal folder + `git` on the lab PC,
+and the size of `checkpoints/highs_retrain/phase4_final.pt` (push it with
+`git add -f` if under ~100 MB). Then the first script is a read-only
+"set up clone and check environment" script.
 
 **Next research direction: imagined diving** (learned primal heuristic).
 Fix variables one at a time; between real LP re-solves, advance the state with
@@ -177,3 +196,8 @@ release checkpoint + raw results.
   benchmark/analysis tooling, ran corrected benchmark on the server, wrote the
   MTech report, full code read-through, updated the presentation, created this
   file and `CLAUDE.md`.
+- 2026-12-01 → 08: added `CLAUDE.md`, this file, project skills
+  (`/run-benchmark`, `/update-figures`, `/lit-review`, `/wrap-up`) and a
+  personal cloud environment **bnb-world-model** whose setup script installs
+  all dependencies (pick it when starting a session). Decided the lab-PC git
+  bridge (§5). Revised CV points saved in `docs/notes/cv_points.md`.
