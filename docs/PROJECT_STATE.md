@@ -1,6 +1,6 @@
 # Project state
 
-Last updated: 2026-12-08. Update this file at the end of every work session.
+Last updated: 2026-12-09. Update this file at the end of every work session.
 
 ## 1. Where things stand
 
@@ -59,7 +59,10 @@ primal gap; SGM nodes (shift 10) = throughput, not tree size.
 
 **Cut-selection ablation (10 medium, seed 0):** random / highest-violation /
 attention give proven-gap ratios 1.002 / 1.030 / 1.033 vs. no cuts, all
-p > 0.2 — indistinguishable.
+p > 0.2 — indistinguishable. **Scope:** this tests the deployed
+*parameter-free* attention rule (blended with violation rank) on one root
+Gomory pool. The trained Phase 5 cut head is never called by the reported
+runs, so it says nothing about a learned selector or about pool quality.
 
 **Rollout-depth ablation (10 medium, seed 0):** K = 1/2/3 no better than the
 policy; K = 3 significantly worse (p = 0.027). Not shown in report or deck
@@ -98,6 +101,33 @@ and "optimal" only when no open/unresolved node remains. Tests:
 2. `v_consist = mse(V(z_pred), V(z_parent).detach())` with no direction or
    history: trains the imagined child's value to equal the parent's, erasing
    the differences rollout needs to rank candidates.
+
+**Data / benchmark issues (from `docs/COMPLETION_REVIEW.md`; fix before the
+GPU retrain):**
+- Ecole collector `_root_cover_matrix` rebuilds A from Ecole's normalised
+  coefficients with every RHS = 1 → wrong system → invalid Gomory cuts and cut
+  labels (a cut requiring ≥ 4.0 was violated by a feasible point at −15.77).
+  `tests/test_collection.py::test_root_gomory_cuts_are_valid` generates zero
+  cuts, so its assertion never runs. Does not affect reported results (solver
+  builds its pool from the true A; deployed cut rule is parameter-free).
+- Feature layout: the Ecole collector stores raw Ecole features but
+  `TransitionDataset` / `_frac_mask_from_features` read column 14 with the
+  HiGHS convention (71 vs. 56 fractional on one node; SCIP says 56). Matters
+  because retrain data must come from the Ecole collector (HiGHS one missing).
+- Latent-cache path splits individual paths, not instances (siblings leak into
+  validation); cache reuse ignores encoder weights.
+- `--phase3_train_encoder` enables encoder grads, then `train_dynamics`
+  freezes them again. Optional GNN gradient checkpointing gives wrong
+  gradients (loop-variable capture); default off — don't use it.
+- `tools/run_benchmark.py` resumes on (tier, seed, idx, row) only — a run with
+  a different budget/checkpoint/code silently reuses old records and rewrites
+  metadata. `analyze_benchmark.py` merges on the same key and can mark a
+  contradictory bound/incumbent pair "certified". `incumbent_check` has no
+  [0, 1] bound check.
+- Policy and MF-blend modes call the dynamics model at every node for history
+  nobody reads (`neural_bnb.py` ~993) — slows those rows; reported policy /
+  MF-blend throughput is pessimistic.
+- README still claims 100% completion.
 
 **Bugs:**
 - `scripts/train_highs.py` calls `load_weights_only(..., strict=False)` (also
@@ -139,7 +169,14 @@ and "optimal" only when no open/unresolved node remains. Tests:
 - Continue the project; no withdrawal. Honest results, constructive framing.
 - No retraining was possible before the report deadline; retraining is now the
   first step of the next phase.
-- Cut selection is de-emphasised (no measurable effect on the root pool).
+- Cut selection is de-emphasised (the deployed rule had no measurable effect
+  on the root pool). Keep cuts only if the CPU cut-opportunity check (§6) shows
+  real headroom.
+- Each component must earn its place (2026-12-09): dynamics if predicted
+  children improve a *later* decision and pay for inference time; cuts if the
+  pool has spread, a selector can find it, and the gain survives the budget.
+- Codex is used for reviews/research via `agent-bridge/` (protocol in
+  `agent-bridge/README.md`).
 - Rollout-depth ablation is kept out of the report/deck.
 - Goal: finished, credible, public work — clean reproducible repo, open
   preprint with honest results, at least one clear positive result (also
@@ -174,9 +211,28 @@ cover. Parameter `k` = imagined steps between real LPs (`k=1` ordinary learned
 dive, `k=∞` fully imagined). Aim: good solutions fast (primal gap / primal
 integral), not optimality proofs.
 
+Before the retrain (CPU, this order):
+a. **Cut-opportunity check** (no checkpoint needed): on held-out root LPs,
+   per-cut reoptimised bound gain → pool opportunity (best cut vs. none),
+   selection opportunity (best vs. random / raw violation / efficacy /
+   attention), joint gain of several cuts and re-solve cost.
+b. **Real-child dynamics check** (needs the checkpoint): same shortlist ranked
+   by policy, imagined children, real LP-solved children with the same score,
+   plus a direct directional-score predictor; judge by regret on downstream
+   work for small solvable instances.
+c. Decide the training objective separately for branching and diving
+   (`docs/research/branching-and-diving-theory.md`); consider a constraint-
+   propagation transition (PlanB&B-style) if (b) localises error to variables
+   sharing rows with the fixed column.
+d. Fix the data/benchmark issues in §4; drop the cut loss from Phase 4 unless
+   (a) justifies cuts.
+
 Steps:
-1. Fix training flaws 1–2 and the crash bugs; retrain once (user's server).
-2. Offline go/no-go: on ~50 instances record real dive trajectories; at depths
+1. Fix training flaws 1–2 and the crash bugs; retrain once (user's server),
+   keeping Phase 2/3/4 checkpoints from the same run.
+2. Offline go/no-go (primary endpoint: paired difference in next-variable
+   agreement / regret at depth 3, predicted vs. frozen, real re-solve as
+   reference; report depths 1/5/10 with instance-resampled intervals): on ~50 instances record real dive trajectories; at depths
    1/3/5/10 compare predicted vs. true `z` (latent error), decision agreement
    and value error against a frozen-state baseline. Go if predicted states beat
    frozen ones on decision agreement at depth ≥ 3.
@@ -187,8 +243,10 @@ Steps:
 5. If no-go: write up as a controlled negative study (workshop / arXiv).
 
 Other open items: easy-tier and dynamics-check runs; equal-node analysis from
-anytime traces; per-run figures (need raw JSONL); GCNN and PlanB&B baselines;
-release checkpoint + raw results.
+anytime traces; per-run figures (need raw JSONL); GCNN and PlanB&B baselines
+(PlanB&B — Strang et al., AAAI 2026, arXiv 2511.09219 — released a Set Cover
+checkpoint; check licence, generator and CPU feasibility); release checkpoint
++ raw results.
 
 ## 7. Session log
 
@@ -213,3 +271,8 @@ release checkpoint + raw results.
 - 2026-12-09: compared five published approaches with the [current dynamics and cut-selection paths](research/dynamics-and-cut-selection.md), including real-child and single-cut reference comparisons for a future run.
 - 2026-12-09: merged the agent-bridge protocol with the two research commits
   and added the completion review to version control. The bridge queue was idle.
+- 2026-12-09 (Claude): reviewed the completion review and both research notes;
+  spot-checked the resume key, policy-mode dynamics calls, `incumbent_check`
+  and the collector matrix reconstruction (all confirmed). Recorded the issues
+  in §4, narrowed the cut-ablation claim (§2), added the pre-retrain CPU checks
+  to §6. Started the cut-opportunity check.

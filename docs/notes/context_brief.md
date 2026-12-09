@@ -44,8 +44,9 @@ the solver stays exact (the model only chooses among always-valid options).
     most-fractional.
   - But simple most-fractional branching is still the best of our rules
     overall (hard: 0.81% primal gap), and SCIP is best at medium size.
-  - The latent lookahead adds nothing (deeper rollout is worse); learned cut
-    selection is indistinguishable from random.
+  - The latent lookahead adds nothing (deeper rollout is worse); the deployed
+    (parameter-free) cut-selection rule performs the same as random on the root
+    pool; the trained cut head was never evaluated in the solver.
 - Delivered an MTech report and presentation with these honest results.
 
 ## Bottlenecks / issues
