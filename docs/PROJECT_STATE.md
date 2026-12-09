@@ -64,6 +64,26 @@ p > 0.2 — indistinguishable. **Scope:** this tests the deployed
 Gomory pool. The trained Phase 5 cut head is never called by the reported
 runs, so it says nothing about a learned selector or about pool quality.
 
+**Cut-opportunity check (2026-12-09, CPU, `tools/cut_opportunity.py`,
+`results/cut_opportunity/`):** root Gomory pool from the solver's own
+generator, gains measured from the same root LP, share of the root gap
+(SCIP reference: optimal on all 30 easy; best incumbent after 120 s on medium).
+| | easy (30) | medium (15) |
+|---|---|---|
+| pool size (all violated at root) | ~81 | ~157 |
+| best single cut | 2.27% | 0.16% |
+| random single cut | 0.50% | 0.02% |
+| highest violation / efficacy (single) | 1.99 / 1.96% | 0.16 / 0.16% |
+| random 10 cuts | 1.57% | 0.08% |
+| top-10 by violation / efficacy | 2.64 / 2.63% | 0.18 / 0.18% |
+| greedy sequential 10 (expensive reference) | 2.65% | 0.18% |
+| whole pool | 2.65% | 0.18% |
+Conclusion: **almost no opportunity** — the whole root pool closes ~2.7% (easy)
+/ ~0.2% (medium) of the gap, and top-10 by plain violation already matches
+the whole pool and the greedy expert (max difference 0.17 pt). No selection
+rule, learned or not, can matter on this pool. Untested: multi-round
+separation, other cut families, cuts at deeper nodes.
+
 **Rollout-depth ablation (10 medium, seed 0):** K = 1/2/3 no better than the
 policy; K = 3 significantly worse (p = 0.027). Not shown in report or deck
 (user's choice).
@@ -170,8 +190,9 @@ GPU retrain):**
 - No retraining was possible before the report deadline; retraining is now the
   first step of the next phase.
 - Cut selection is de-emphasised (the deployed rule had no measurable effect
-  on the root pool). Keep cuts only if the CPU cut-opportunity check (§6) shows
-  real headroom.
+  on the root pool). The cut-opportunity check (§2) found no headroom, so
+  learned cut selection is dropped as a research claim (proposed 2026-12-09;
+  confirm with the user).
 - Each component must earn its place (2026-12-09): dynamics if predicted
   children improve a *later* decision and pay for inference time; cuts if the
   pool has spread, a selector can find it, and the gain survives the budget.
@@ -212,7 +233,10 @@ dive, `k=∞` fully imagined). Aim: good solutions fast (primal gap / primal
 integral), not optimality proofs.
 
 Before the retrain (CPU, this order):
-a. **Cut-opportunity check** (no checkpoint needed): on held-out root LPs,
+a. ~~**Cut-opportunity check**~~ **done 2026-12-09 → no headroom; drop learned
+   cut selection as a research claim (keep cuts as an optional solver
+   feature; drop the cut loss from the retrain).** Original spec
+   (no checkpoint needed): on held-out root LPs,
    per-cut reoptimised bound gain → pool opportunity (best cut vs. none),
    selection opportunity (best vs. random / raw violation / efficacy /
    attention), joint gain of several cuts and re-solve cost.
@@ -276,3 +300,8 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
   and the collector matrix reconstruction (all confirmed). Recorded the issues
   in §4, narrowed the cut-ablation claim (§2), added the pre-retrain CPU checks
   to §6. Started the cut-opportunity check.
+- 2026-12-09 (Claude): ran the cut-opportunity check (30 easy + 15 medium,
+  seeds 0/2/3): whole root Gomory pool closes ~2.7% / ~0.2% of the gap; plain
+  violation top-10 already matches greedy and the full pool. Results in §2,
+  raw records in `results/cut_opportunity/`. Next: real-child dynamics check
+  (needs the checkpoint).
