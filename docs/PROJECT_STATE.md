@@ -84,6 +84,22 @@ the whole pool and the greedy expert (max difference 0.17 pt). No selection
 rule, learned or not, can matter on this pool. Untested: multi-round
 separation, other cut families, cuts at deeper nodes.
 
+**SCIP cut-headroom check (2026-12-09, `tools/cut_headroom_scip.py`,
+`results/cut_headroom/`):** SCIP root cut loop, presolve/heuristics off,
+share of root gap closed (mean / median):
+| | easy (30, ref optimal) | medium (15, ref = 120 s incumbent) |
+|---|---|---|
+| zero-half alone | **6.84% / 4.99%** (max 25%; beats Gomory on 25/30) | ~0% (1.3 cuts applied) |
+| all separators, aggressive | 6.07 / 4.72% | −0.33% |
+| all separators, default | 4.88 / 3.32% | −0.38% |
+| Gomory family alone | 3.11 / 2.22% | −0.42% |
+| clique / odd-cycle / aggregation | 0% | 0% |
+Reading: on easy instances zero-half cuts are the strongest and cheapest
+family (~2.5× our current Gomory pool); on medium no separator moves the root
+bound measurably (small negative values are a measurement artefact to check —
+a root bound below the LP bound should be impossible). Root-gap headroom from
+cuts on these random Set Cover instances is modest even for SCIP.
+
 **Rollout-depth ablation (10 medium, seed 0):** K = 1/2/3 no better than the
 policy; K = 3 significantly worse (p = 0.027). Not shown in report or deck
 (user's choice).
@@ -191,8 +207,11 @@ GPU retrain):**
   first step of the next phase.
 - Cut selection is de-emphasised (the deployed rule had no measurable effect
   on the root pool). The cut-opportunity check (§2) found no headroom, so
-  learned cut selection is dropped as a research claim (proposed 2026-12-09;
-  confirm with the user).
+  learned cut selection *on the current pool* has no headroom.
+- **Cutting planes stay central (user decision, 2026-12-09).** Direction: stronger
+  Set Cover cuts (zero-half first), multi-round / in-tree separation, and a
+  learned *cut-or-branch / how-much-to-cut* decision for the world model.
+  Literature + design delegated to Codex (`agent-bridge/to-codex/task.md`).
 - Each component must earn its place (2026-12-09): dynamics if predicted
   children improve a *later* decision and pay for inference time; cuts if the
   pool has spread, a selector can find it, and the gain survives the budget.
@@ -235,7 +254,9 @@ integral), not optimality proofs.
 Before the retrain (CPU, this order):
 a. ~~**Cut-opportunity check**~~ **done 2026-12-09 → no headroom; drop learned
    cut selection as a research claim (keep cuts as an optional solver
-   feature; drop the cut loss from the retrain).** Original spec
+   feature).** User overruled dropping cuts (2026-12-09): cuts stay; next is
+   the SCIP headroom check (done, see §2) and the Codex cut-design task.
+   Original spec
    (no checkpoint needed): on held-out root LPs,
    per-cut reoptimised bound gain → pool opportunity (best cut vs. none),
    selection opportunity (best vs. random / raw violation / efficacy /
@@ -305,3 +326,8 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
   violation top-10 already matches greedy and the full pool. Results in §2,
   raw records in `results/cut_opportunity/`. Next: real-child dynamics check
   (needs the checkpoint).
+- 2026-12-09 (Claude): user decided cutting planes stay central. Ran the SCIP
+  per-separator headroom check (§2): zero-half best on easy (6.8% of gap vs.
+  3.1% Gomory), nothing measurable on medium. Opened Codex task
+  `2026-12-09-setcover-cuts` (strong Set Cover cuts, learned cut-loop decisions,
+  benchmarks, design proposal).

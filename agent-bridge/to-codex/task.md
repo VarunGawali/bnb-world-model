@@ -20,6 +20,12 @@ it into a concrete design for our solver.
   SCIP root cut loop per separator family. Pilot on one easy instance:
   zerohalf alone 7.7% of the gap, all default separators 3.5%, aggressive 6.5%,
   gomory 3.3%, clique/oddcycle/aggregation 0%.
+  **Full run (done):** easy (30, optimal reference) — zero-half 6.84% mean /
+  4.99% median (max 25%, beats Gomory on 25/30), aggressive 6.07%, default
+  4.88%, Gomory 3.11%. Medium (15) — no separator closes measurable gap
+  (zero-half applied ~1.3 cuts). Please also explain why zero-half finds
+  almost nothing on 500×1000 instances (separator limits? instance structure?)
+  and whether in-tree/local cuts behave differently.
 - Current cut code: `bnb_wm/solver/gomory.py`, `NeuralBnBSolver._cut_pool`,
   `_violated_cuts`, attention selection (~line 690–830 of
   `bnb_wm/solver/neural_bnb.py`); research notes in `docs/research/`.
