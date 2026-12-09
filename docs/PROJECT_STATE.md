@@ -201,3 +201,15 @@ release checkpoint + raw results.
   personal cloud environment **bnb-world-model** whose setup script installs
   all dependencies (pick it when starting a session). Decided the lab-PC git
   bridge (§5). Revised CV points saved in `docs/notes/cv_points.md`.
+- 2026-12-09: traced the collector, training phases, corrected solver, benchmark
+  and report on revision `03580e7`. The five test modules covering LP status,
+  rollout, sequence targets, checkpoint compatibility and neural search passed
+  all 453 cases on CPU. This was a code review with no new research results.
+- 2026-12-09: added [completion review](COMPLETION_REVIEW.md) with CPU
+  counterexamples for Ecole cut reconstruction, feature layout, optional
+  encoder gradient checkpointing, benchmark resume and certification checks.
+  The proposed experiment gates are recommendations pending a new run.
+- 2026-12-09: added the [branching and diving theory review](research/branching-and-diving-theory.md), with a checked four-variable Set Cover example and a proposed real-child scoring comparison.
+- 2026-12-09: compared five published approaches with the [current dynamics and cut-selection paths](research/dynamics-and-cut-selection.md), including real-child and single-cut reference comparisons for a future run.
+- 2026-12-09: merged the agent-bridge protocol with the two research commits
+  and added the completion review to version control. The bridge queue was idle.
