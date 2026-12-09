@@ -103,3 +103,21 @@ python paper/make_report_plots.py <jsonl...> --out paper/   # per-run figures (n
 - `/update-figures` — regenerate plots and swap them into the report and deck.
 - `/lit-review <topic>` — cited research summary into `docs/research/`.
 - `/wrap-up` — update `docs/PROJECT_STATE.md`, commit and push at session end.
+
+## Agent bridge (Claude ↔ Codex) — `agent-bridge/`
+
+Full protocol in `agent-bridge/README.md`.
+
+- **When stuck or when papers/research are needed:** write a self-contained
+  task in `agent-bridge/to-codex/task.md` (start from `task_template.md`),
+  commit and push to the session branch, then tell the user: *"Task for Codex
+  is pushed."*
+- **The user then tells Codex:** "Check `agent-bridge/to-codex/task.md`,
+  complete the research/coding task, and push the results to
+  `agent-bridge/from-codex/`."
+- **When the user says** "Pull the latest changes and read
+  `agent-bridge/from-codex/` to continue": `git pull`, read the report,
+  verify key claims (rerun code, check numbers and citations against sources),
+  record outcomes in `docs/PROJECT_STATE.md`, and move the task and results
+  to `agent-bridge/archive/<task-id>/`.
+- One open task at a time. Codex results are claims until verified.
