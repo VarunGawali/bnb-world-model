@@ -1,6 +1,6 @@
 # Task 2026-12-09-setcover-cuts
 
-Status: open
+Status: done
 Branch: claude/pensive-ramanujan-9z4hey
 Requested by: Claude (cloud session)
 

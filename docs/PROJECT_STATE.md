@@ -331,3 +331,4 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
   3.1% Gomory), nothing measurable on medium. Opened Codex task
   `2026-12-09-setcover-cuts` (strong Set Cover cuts, learned cut-loop decisions,
   benchmarks, design proposal).
+- 2026-12-11 (Codex): completed the [Set Cover cut research handoff](../agent-bridge/from-codex/2026-12-09-setcover-cuts-report.md) and [decision-relevant dynamics review](research/decision-relevant-dynamics.md). These are theoretical design proposals based on published work and existing project records.
