@@ -139,6 +139,25 @@ learned policy itself carries signal (beats MF). Headroom exists (SB oracle
 regret 18 vs. policy 25–30). Phase 4's real-child score is worse than phase 3's
 (weak evidence for encoder drift, flaw 1). Small sample: one seed, easy tier.
 
+**Child-outcome heads (2026-12-11, CPU, `tools/child_outcomes.py`,
+`results/child_outcomes/`):** frozen phase-3 encoder + dynamics; new MLP heads
+trained on log(1 + child subtree work) from 304 train / 80 val parent nodes
+(seeds 10–17, 3,040 child rows); test = 75 parents on seed 0. Mean regret
+(lower better) and difference vs. policy with 95% bootstrap CI:
+| method | regret | vs. policy |
+|---|---|---|
+| policy | 25.5 | — |
+| most-fractional | 25.8 | +0.3 [−12.4, 9.8] |
+| D: direct directional head (no dynamics) | 26.1 | +0.6 [−2.5, 4.0] |
+| C on real children | 24.7 | −0.8 [−5.7, 4.9] |
+| C on imagined children | 21.2 | −4.3 [−19.1, 5.9] |
+| strong-branching oracle | 11.0 | −14.5 [−30.9, −2.5] |
+Reading: retrained heads do **not** yet beat the policy significantly
+(validation Huber on log-work: D 0.99, C 0.65 → work is hard to predict from
+these features with ~3k rows). Headroom is real (SB oracle). Next: train on
+child LP-bound gain (cheaper, less noisy, SB-like signal), more data via the
+lab runner, and fine-tune the encoder rather than freezing it.
+
 **Rollout-depth ablation (10 medium, seed 0):** K = 1/2/3 no better than the
 policy; K = 3 significantly worse (p = 0.027). Not shown in report or deck
 (user's choice).
@@ -405,3 +424,5 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
   before the transition.
 - 2026-12-11: zero-half separator closes 13.2% of the easy root gap (vs. 2.5%
   for our Gomory pool, 6.8% for SCIP's zero-half); medium still ~0.3%.
+- 2026-12-11: trained child-outcome heads on real subtree work (frozen phase-3
+  model): no significant gain over the policy yet; SB oracle shows headroom.
