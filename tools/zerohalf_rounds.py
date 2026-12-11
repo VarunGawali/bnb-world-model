@@ -35,9 +35,11 @@ class LP:
         n = A.shape[1]
         h.addVars(n, np.zeros(n), np.ones(n))
         h.changeColsCost(n, np.arange(n, dtype=np.int32), np.asarray(c, float))
-        for i in range(A.shape[0]):
-            nz = np.flatnonzero(A[i]).astype(np.int32)
-            h.addRow(float(b[i]), highspy.kHighsInf, len(nz), nz, A[i, nz].astype(float))
+        from scipy.sparse import csr_matrix
+        S = csr_matrix(np.asarray(A, float))
+        m = A.shape[0]
+        h.addRows(m, np.asarray(b, float), np.full(m, highspy.kHighsInf), S.nnz,
+                  S.indptr[:-1].astype(np.int32), S.indices.astype(np.int32), S.data)
         self.h = h
 
     def solve(self):
