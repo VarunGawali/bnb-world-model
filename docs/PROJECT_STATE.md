@@ -100,6 +100,30 @@ bound measurably (small negative values are a measurement artefact to check —
 a root bound below the LP bound should be impossible). Root-gap headroom from
 cuts on these random Set Cover instances is modest even for SCIP.
 
+**Real-child dynamics check (2026-12-11, CPU, `tools/real_child_check.py`,
+`results/real_child/easy.json`):** 49 parent nodes (depth 2–10) on 10 easy
+instances (seed 0), deployed MF-blend top-5 shortlist, judged by subtree work
+(nodes with LP < optimum under MF branching; no censoring). Mean regret vs.
+the work-best candidate (lower is better):
+| method | phase 3 best | phase 4 final |
+|---|---|---|
+| policy alone | 24.9 | 30.0 |
+| score on imagined children | 29.2 | 40.0 |
+| same score on real children | 21.0 | 29.1 |
+| most-fractional | 37.9 | 37.9 |
+| strong-branching oracle | 18.0 | 18.0 |
+Paired bootstrap (95%): policy beats MF on both checkpoints (−12.9
+[−26.7, −1.0]; −7.8 [−13.8, −2.2]). Imagined vs. policy: +4.3 [−9.2, 17.8] /
++9.9 [−0.5, 20.9]; real vs. policy: −3.9 [−17.1, 8.2] / −1.0 [−20.0, 13.5].
+Within-node Spearman(score, −work): SB 0.43, phase-4 policy 0.23, phase-4
+real-child score −0.12, phase-4 imagined −0.07, MF −0.02.
+Reading: **even with real children the current score does not rank
+candidates by work** → the score / its training targets are the first
+bottleneck (consistent with training flaw 2), not only the transition. The
+learned policy itself carries signal (beats MF). Headroom exists (SB oracle
+regret 18 vs. policy 25–30). Phase 4's real-child score is worse than phase 3's
+(weak evidence for encoder drift, flaw 1). Small sample: one seed, easy tier.
+
 **Rollout-depth ablation (10 medium, seed 0):** K = 1/2/3 no better than the
 policy; K = 3 significantly worse (p = 0.027). Not shown in report or deck
 (user's choice).
@@ -260,7 +284,9 @@ GPU retrain):**
    gap closed over rounds on easy vs. SCIP zero-half (6.84%) and our Gomory
    pool (2.65%). Re-measure medium with explicit LP re-solves (the SCIP
    dual-bound harness gave impossible negative values).
-2. Real-child dynamics check with the published checkpoints.
+2. ~~Real-child dynamics check~~ done (§2): score is the bottleneck → retrain
+   the child-scoring heads on directional child outcomes (bound gain / work),
+   and compare with a direct directional-score predictor.
 3. Collect (state, separation round, next state, time) transitions with our
    solver for the cut-or-branch decision.
 
@@ -356,3 +382,6 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
 - 2026-12-11: lab-PC runner set up and job 001 passed (checkpoints published).
   Reviewed Codex's cut report and dynamics note, verified the maths, archived
   the task, recorded the cut design (§5) and next CPU steps (§6).
+- 2026-12-11: real-child dynamics check (§2): policy beats MF; neither
+  imagined nor real-child scoring beats the policy → fix the score/targets
+  before the transition.
