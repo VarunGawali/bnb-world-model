@@ -151,6 +151,31 @@ is now the larger LPs, not separation. Medium gap is unchanged (cut-closed
 root gap ~0.3% there). Note: the "none" row differs slightly from the first
 run (17.02% → 16.72%) only through wall-clock timing noise at 300 s.
 
+**Learned cut-mode choice (2026-12-11, `tools/cut_policy.py`,
+`results/cut_policy/`):** 330 easy instances (train seeds 10–29 = 200, test
+seeds 0, 2, 3, 30–39 = 130), each solved under none / none_b (exact repeat) /
+zh_r2 (2 root rounds) / zh_root (10) / zh_tree; root features (two zero-half
+rounds, fractionality, greedy-incumbent gap; 0.03 s) → ridge per mode, λ by
+leave-one-seed-out CV. Test SGM time ratio vs none [95% CI]:
+| policy | ratio |
+|---|---|
+| zh_r2 / zh_root / zh_tree | 1.03 [0.97, 1.09] / 1.06 [1.00, 1.14] / 1.30 [1.23, 1.37] |
+| learned ridge | 1.03 [0.99, 1.08] |
+| threshold rule on round-1 gain | 1.02 |
+| per-instance oracle (4 modes) | **0.83** [0.80, 0.87] |
+| timing-noise oracle (none vs none_b) | 0.99 |
+Reading: (1) on 130 test instances root zero-half is **not** time-neutral
+(1.06; the 0.97 on the 30-instance set was within noise) though it still cuts
+nodes (−25% SGM; 85/330 instances get *larger* trees). (2) The 17% oracle
+headroom is real w.r.t. timing noise (1%) but **no root feature predicts it**
+(all |Spearman| ≤ 0.16) → much of it is likely tree-search performance
+variability (cuts change LP solutions → different MF branching path), which
+the exact-repeat control does not capture. (3) Benefit grows with difficulty:
+on instances where none takes > 10 s, zh_root is 0.96× time (nodes 0.72×),
+zh_r2 0.94×; on < 10 s instances cuts cost 4–13%. → next: a *dynamic*
+decision (add globally valid cuts once the tree proves hard, e.g. after K
+nodes), and a variability control (none with perturbed tie-breaking).
+
 **Real-child dynamics check (2026-12-11, CPU, `tools/real_child_check.py`,
 `results/real_child/easy.json`):** 49 parent nodes (depth 2–10) on 10 easy
 instances (seed 0), deployed MF-blend top-5 shortlist, judged by subtree work
@@ -469,4 +494,7 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
 - 2026-12-11: zero-half end-to-end: −36% nodes on easy, but slower in time at
   both tiers with fixed policies; per-instance oracle choice saves ~8% time.
 - 2026-12-11: vectorised zero-half separator (30–60× faster). Root zero-half
-  now time-neutral on easy (ratio 0.97) with −31% nodes; medium gap unchanged.
+  −31% nodes on the 30-instance set (time 0.97, within noise); medium gap unchanged.
+- 2026-12-11: learned per-instance cut mode (130 test inst.): no gain (1.03×);
+  oracle 0.83× but unpredictable from root features; cuts pay off on hard
+  instances (> 10 s: 0.94–0.96×). Retrain fixes in code; pilot job 003 queued.
