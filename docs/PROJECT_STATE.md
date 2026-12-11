@@ -115,6 +115,24 @@ Easy: ours beats our Gomory pool on 30/30 and SCIP's zero-half on 29/30
 (+6.3 pt), at ~1.2 s separation per instance. Medium: still tiny (few
 violated odd sets found, ~14 cuts/inst; the incumbent-based gap is large).
 
+**Zero-half end-to-end (2026-12-11, `tools/zerohalf_e2e.py`,
+`results/zerohalf_e2e/`):** classical harness, MF branching, best bound; only
+the cut mode differs (zh_root = 10 rounds × 20 at the root; zh_tree = root +
+1 round per node to depth 10, budget 200). All solutions verified.
+| | none | Gomory | zh_root | zh_tree |
+|---|---|---|---|---|
+| easy (30, all solved): SGM nodes | 1,455 | 1,416 | 1,163 | **925** (p = 0.001) |
+| easy: SGM time (s) | **6.3** | 8.0 | 8.0 | 11.0 (p < 1e-5) |
+| medium (15, 300 s): proven gap | **17.02%** | 17.20% | 17.11% | 18.37% |
+| medium: primal gap | **0.63%** | 0.75% | 0.70% | 1.51% |
+| medium: separation time (s) | 0 | 0 | 5.9 | 73.5 |
+Reading: zero-half cuts cut the easy tree by 36% but no fixed cut policy
+wins on time at either tier (separation + larger LPs cost more than the saved
+nodes; on medium the tree separator eats 73 s). A per-instance oracle choice
+among none / zh_root / zh_tree would give SGM time 5.72 s vs. 6.25 s (a cut
+mode is fastest on 9/30 easy instances) → modest headroom for a learned
+*when/how much to cut* decision; separator speed is the other lever.
+
 **Real-child dynamics check (2026-12-11, CPU, `tools/real_child_check.py`,
 `results/real_child/easy.json`):** 49 parent nodes (depth 2–10) on 10 easy
 instances (seed 0), deployed MF-blend top-5 shortlist, judged by subtree work
@@ -426,3 +444,5 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
   for our Gomory pool, 6.8% for SCIP's zero-half); medium still ~0.3%.
 - 2026-12-11: trained child-outcome heads on real subtree work (frozen phase-3
   model): no significant gain over the policy yet; SB oracle shows headroom.
+- 2026-12-11: zero-half end-to-end: −36% nodes on easy, but slower in time at
+  both tiers with fixed policies; per-instance oracle choice saves ~8% time.
