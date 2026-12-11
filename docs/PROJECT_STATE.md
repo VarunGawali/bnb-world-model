@@ -223,7 +223,11 @@ and "optimal" only when no open/unresolved node remains. Tests:
 
 ## 4. Known issues
 
-**Training flaws (explain why lookahead adds nothing; need one retrain):**
+**Training flaws (explain why lookahead adds nothing; need one retrain).**
+*Fixed in code 2026-12-11, retrain pending* (`tests/test_train_joint.py`): Phase 4
+freezes encoder + dynamics unless `--phase4_dyn` (then adds 0.5·L_dyn from raw
+path batches); the parent-equality value-consistency term is removed; Phase 3
+honours `--phase3_train_encoder`; `train_highs.py` `strict=` crash fixed.
 1. `Trainer.train_joint` (Phase 4) unfreezes everything incl. the encoder but
    has **no dynamics loss** (`p + 0.5v + 0.1i + 0.1 v_consist + 0.3s + 0.5c`),
    so the encoder drifts away from the latents Phase 3 dynamics learned. The

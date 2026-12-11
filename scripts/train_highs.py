@@ -164,7 +164,7 @@ def _build_model(cfg: dict, device: torch.device,
 def _warm_start(model: BnBWorldModel, ckpt_path: Path, device: torch.device):
     """Load encoder + policy; reset dynamics, value_head, integrality weights."""
     print(f"[warm_start] loading from {ckpt_path}")
-    load_weights_only(model, ckpt_path, device=device, strict=False)
+    load_weights_only(model, ckpt_path, device=device)
 
     # Re-initialise components that need fresh training on HiGHS data.
     def _reset(module):
@@ -422,7 +422,7 @@ def run(args, cfg, device):
         # Load best phase1 if it exists (from this run or a previous one).
         p1_ckpt = ckpt_dir / "phase1_best.pt"
         if p1_ckpt.exists():
-            load_weights_only(model, p1_ckpt, device=device, strict=False)
+            load_weights_only(model, p1_ckpt, device=device)
             print(f"  Loaded {p1_ckpt}")
         tr_l, va_l = _transition_loaders(data_dirs, cfg, seed)
         trainer.train_value(
@@ -441,7 +441,7 @@ def run(args, cfg, device):
         print("=" * 60)
         p2_ckpt = ckpt_dir / "phase2_best.pt"
         if p2_ckpt.exists():
-            load_weights_only(model, p2_ckpt, device=device, strict=False)
+            load_weights_only(model, p2_ckpt, device=device)
             print(f"  Loaded {p2_ckpt}")
 
         use_disk_cache = bool(args.phase3_latent_cache)
@@ -469,24 +469,30 @@ def run(args, cfg, device):
             lr=tc["lr_phase3"],
             patience=tc.get("patience_phase3", tc.get("patience", 12)),
             overshoot_depth=tc.get("overshoot_depth", 3),
+            train_encoder=also_train_encoder,
         )
         print("[Phase 3] Done. Best checkpoint: phase3_best.pt")
 
     # ── Phase 4: Joint fine-tune ───────────────────────────────────────────────
     if 4 in phases:
         print("\n" + "=" * 60)
-        print("PHASE 4 — Joint fine-tune (all parameters)")
+        print("PHASE 4 — Joint fine-tune" + (" (all parameters + dynamics loss)"
+              if args.phase4_dyn else " (heads only; encoder + dynamics frozen)"))
         print("=" * 60)
         p3_ckpt = ckpt_dir / "phase3_best.pt"
         if p3_ckpt.exists():
-            load_weights_only(model, p3_ckpt, device=device, strict=False)
+            load_weights_only(model, p3_ckpt, device=device)
             print(f"  Loaded {p3_ckpt}")
         tr_l, va_l = _transition_loaders(data_dirs, cfg, seed)
+        dyn_l = (_sequence_loaders(data_dirs, cfg, seed, raw=True)[0]
+                 if args.phase4_dyn else None)
         trainer.train_joint(
             tr_l, va_l,
             epochs=tc["epochs_phase4"],
             lr=tc["lr_phase4"],
             patience=tc.get("patience", 6),
+            dyn_loader=dyn_l,
+            dyn_weight=tc.get("phase4_dyn_weight", 0.5),
         )
         print("[Phase 4] Done. Best checkpoint: phase4_best.pt")
 
@@ -515,6 +521,10 @@ def main():
     parser.add_argument("--phase3_train_encoder", action="store_true",
                         help="Joint encoder+dynamics training in Phase 3 "
                              "(NextLat Theorem 3.2 requirement). Uses RawSequenceDataset.")
+    parser.add_argument("--phase4_dyn", action="store_true",
+                        help="Phase 4 trains all parameters and adds 0.5 * L_dyn from "
+                             "raw path batches (encoded online). Without it Phase 4 "
+                             "fine-tunes the heads only.")
     parser.add_argument("--gnn_checkpoint", action="store_true",
                         help="Enable gradient checkpointing on GNN layers during Phase 3 "
                              "joint training. Reduces GATv2 activation memory ~5-10x at "

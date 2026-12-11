@@ -635,7 +635,7 @@ class Trainer:
         return loss
 
     def train_dynamics(self, train_loader, val_loader, epochs, lr=5e-4,
-                       overshoot_depth=0, patience=None):
+                       overshoot_depth=0, patience=None, train_encoder=False):
         """
         Train DynamicsTransformer on pre-computed trajectory sequences.
 
@@ -661,9 +661,12 @@ class Trainer:
         # (Gap 2) and dyn_reward (Fix 3) are top-level modules whose parameter
         # names do NOT contain "dynamics", so they must be named explicitly or
         # they would stay frozen and never learn.
+        # train_encoder=True (raw path graphs encoded online) also trains the
+        # encoder; it used to be re-frozen here, silently ignoring the flag.
         for name, p in self.model.named_parameters():
             p.requires_grad = (
                 "dynamics" in name or "dyn_bound" in name or "dyn_reward" in name
+                or (train_encoder and name.startswith("encoder"))
             )
 
         trainable = [p for p in self.model.parameters() if p.requires_grad]
@@ -782,13 +785,36 @@ class Trainer:
     # Phase 4 — Joint fine-tuning
     # ------------------------------------------------------------------
     def train_joint(self, train_loader, val_loader, epochs, lr=1e-4,
-                    pos_weight=None, patience=None):
-        """End-to-end fine-tuning: policy + value + integrality losses."""
-        for p in self.model.parameters():
-            p.requires_grad = True
+                    pos_weight=None, patience=None, dyn_loader=None,
+                    dyn_weight=0.5):
+        """End-to-end fine-tuning: policy + value + integrality (+ dynamics).
+
+        With `dyn_loader` (a RawSequenceDataset loader, i.e. raw path graphs
+        encoded online) every step also adds `dyn_weight * L_dyn`, so the
+        encoder, dynamics and heads move together and the encoder cannot
+        drift away from the latents the dynamics model was trained on.
+        Without it the encoder and dynamics are frozen and only the heads are
+        fine-tuned (same reason).
+
+        The former value-consistency term (V(imagined child) == V(parent))
+        is gone: it pulled every imagined child towards its parent's value,
+        erasing the differences a rollout needs. Predicted children are
+        anchored to their real next dual bound inside L_dyn instead.
+        """
+        joint_all = dyn_loader is not None
+        for name, p in self.model.named_parameters():
+            frozen = (not joint_all) and (
+                name.startswith("encoder") or "dynamics" in name
+                or "dyn_bound" in name or "dyn_reward" in name)
+            p.requires_grad = not frozen
+        n_tr = sum(p.numel() for p in self.model.parameters() if p.requires_grad)
+        print(f"[Phase4] {'joint with dynamics loss' if joint_all else 'heads only (encoder + dynamics frozen)'}"
+              f"; trainable params {n_tr:,}")
+        dyn_iter = iter(dyn_loader) if joint_all else None
 
         optimizer = torch.optim.AdamW(
-            self.model.parameters(), lr=lr, weight_decay=1e-4
+            [p for p in self.model.parameters() if p.requires_grad],
+            lr=lr, weight_decay=1e-4
         )
         scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
             optimizer, T_max=epochs, eta_min=1e-6
@@ -816,10 +842,9 @@ class Trainer:
                     z_per_var = z[pyg_batch.batch[var_mask]]
                     scores    = self.model.policy(h_vars, z_per_var)
 
-                    # Policy loss (and collect expert-chosen var embeddings)
+                    # Policy loss
                     p_losses, top1 = [], 0
                     offset = 0
-                    chosen_idx = []
                     for meta in metas:
                         n_v    = meta["n_vars"]
                         logits = scores[offset : offset + n_v]
@@ -836,7 +861,6 @@ class Trainer:
                             )
                         p_losses.append(ploss)
                         top1  += acc
-                        chosen_idx.append(offset + int(aset[meta["local_label"]]))
                         offset += n_v
                     p_loss = torch.stack(p_losses).mean()
 
@@ -847,18 +871,6 @@ class Trainer:
                     )
                     v_pred_real = self.model.value_pred(z, h_vars, bvec, frac_mask)
                     v_loss = _value_loss(v_pred_real, targets_v)
-
-                    # Value consistency on dynamics-PREDICTED latents.
-                    # Roll one dynamics step forward from the expert action and
-                    # require the value head to read the predicted latent the
-                    # same way it reads the real one. This trains the value head
-                    # on its own distribution, removing the OOD gap it would
-                    # otherwise face during the latent rollout at inference.
-                    a_chosen = h_vars[torch.tensor(chosen_idx, device=self.device)]
-                    z_pred1 = self.model.dynamics_step(z, a_chosen)[0]
-                    bvec_g   = torch.zeros(z.size(0), dtype=torch.long, device=self.device)
-                    v_on_pred = self.model.value_pred(z_pred1, z_pred1, bvec_g, None)
-                    v_consist = F.mse_loss(v_on_pred, v_pred_real.detach())
 
                     # Integrality loss
                     targets_i = torch.tensor(
@@ -907,8 +919,18 @@ class Trainer:
 
                     loss = (
                         p_loss + 0.5 * v_loss + 0.1 * i_loss
-                        + 0.1 * v_consist + 0.3 * s_loss + 0.5 * c_loss
+                        + 0.3 * s_loss + 0.5 * c_loss
                     )
+
+                    if joint_all:
+                        try:
+                            dbatch = next(dyn_iter)
+                        except StopIteration:
+                            dyn_iter = iter(dyn_loader)
+                            dbatch = next(dyn_iter)
+                        l_dyn = self._dynamics_batch_loss(dbatch)
+                        loss = loss + dyn_weight * l_dyn
+                        self.history.setdefault("p4_dyn_loss", []).append(float(l_dyn.item()))
 
                 self.scaler.scale(loss).backward()
                 self.scaler.unscale_(optimizer)

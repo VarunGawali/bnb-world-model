@@ -163,7 +163,7 @@ def main():
         dyn_residual=mc.get("dyn_residual", True),
         dyn_heteroscedastic=mc.get("dyn_heteroscedastic", False),
     ).to(device).eval()
-    load_weights_only(model, Path(args.checkpoint), device=device, strict=False)
+    load_weights_only(model, Path(args.checkpoint), device=device)
     print(f"Loaded checkpoint: {args.checkpoint}")
 
     # Collect trajectory files
