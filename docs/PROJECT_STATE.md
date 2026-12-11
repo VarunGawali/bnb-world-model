@@ -497,4 +497,9 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
   −31% nodes on the 30-instance set (time 0.97, within noise); medium gap unchanged.
 - 2026-12-11: learned per-instance cut mode (130 test inst.): no gain (1.03×);
   oracle 0.83× but unpredictable from root features; cuts pay off on hard
-  instances (> 10 s: 0.94–0.96×). Retrain fixes in code; pilot job 003 queued.
+  instances (> 10 s: 0.94–0.96×). Retrain fixes in code. Pilots 003–005: heads-only
+  ~19 min/epoch (all 3,251 HiGHS files); joint (+L_dyn) fits at batch 16 /
+  path 8 with no OOM, ~70 min/epoch. Full retrain queued: 006 heads (≤15 ep),
+  007 joint (≤8 ep) → `checkpoints/retrain_v2/{heads,joint}/` pushed back.
+  Training data lives read-only in the old folder
+  (`varun/bnb-world-model/bnb-world-model/data/highs_trajectories`).
