@@ -86,7 +86,7 @@ def zh_rounds(A, lp, x, z, rounds, sep, trace, label):
 def run(job):
     from tools.run_benchmark import instance
     from tools.cut_opportunity import scip_reference
-    from bnb_wm.solver.zerohalf import separate_heuristic, separate_exact
+    from bnb_wm.solver.zerohalf import separate_fast as separate_heuristic, separate_exact
     tier, seed, idx, rounds, k_heur, e_exact, exact_tl, ref_tl, skip_exact = job
     A, b, c = instance(tier, seed, idx)
     rec = {"tier": tier, "seed": seed, "idx": idx, "trace": []}

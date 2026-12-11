@@ -3,7 +3,7 @@ import itertools
 import numpy as np
 import pytest
 
-from bnb_wm.solver.zerohalf import cut_from_rows, separate_heuristic, separate_exact
+from bnb_wm.solver.zerohalf import cut_from_rows, separate_heuristic, separate_exact, separate_fast
 
 
 def _feasible_points(A):
@@ -28,7 +28,7 @@ def test_triangle_cut_is_found_and_valid():
     x = np.full(3, 0.5)
     lhs, rhs = cut_from_rows(A, [0, 1, 2])
     assert rhs == 2.0 and np.allclose(lhs, 1.0)
-    for sep in (separate_heuristic(A, x), separate_exact(A, x)):
+    for sep in (separate_heuristic(A, x), separate_fast(A, x), separate_exact(A, x)):
         assert sep, "expected a violated zero-half cut"
         lhs, rhs, rows, v = sep[0]
         assert v == pytest.approx(0.5)
@@ -46,7 +46,7 @@ def test_cuts_valid_on_random_small_covers(seed):
             A[i, rng.choice(n, 2, replace=False)] = 1.0
     c = rng.uniform(1, 10, n)
     x = _lp(A, c)
-    cuts = separate_heuristic(A, x) + separate_exact(A, x, n_cuts=3)
+    cuts = separate_heuristic(A, x) + separate_fast(A, x) + separate_exact(A, x, n_cuts=3)
     pts = list(_feasible_points(A))
     for lhs, rhs, rows, v in cuts:
         assert len(rows) % 2 == 1
@@ -69,3 +69,17 @@ def test_exact_finds_at_least_as_violated_as_heuristic():
             found_any = True
             assert e and e[0][3] >= h[0][3] - 1e-9
     assert found_any
+
+
+def test_fast_matches_reference_quality_on_random_instances():
+    rng = np.random.default_rng(7)
+    for _ in range(10):
+        A = (rng.random((40, 30)) < 0.15).astype(float)
+        for i in range(40):
+            if A[i].sum() < 2:
+                A[i, rng.choice(30, 2, replace=False)] = 1.0
+        x = _lp(A, rng.uniform(1, 10, 30))
+        h, f = separate_heuristic(A, x), separate_fast(A, x)
+        assert bool(h) == bool(f)
+        if h:
+            assert f[0][3] >= 0.5 * h[0][3]

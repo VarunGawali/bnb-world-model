@@ -102,6 +102,89 @@ def separate_heuristic(A: np.ndarray, x: np.ndarray, max_cuts: int = 50,
     return uniq
 
 
+def separate_fast(A: np.ndarray, x: np.ndarray, max_cuts: int = 50,
+                  max_rows: int = 9, max_seeds: int = 200,
+                  eps: float = 1e-6, slack_cap: float = 0.5):
+    """Vectorised version of separate_heuristic: all seeds are extended in
+    parallel; one sparse product per step scores every (seed, row) pair.
+
+    For seed state (odd set o over positive columns, row set S, slack sum),
+    adding row i changes the objective  slack + mass(odd)  by
+        s_i + mass(B_i) - 2 * w·(o ∧ B_i),
+    computed for all seeds and rows as  s + rowmass - 2 * (O ⊙ w) @ Bᵀ.
+    Only rows that touch the current odd set are eligible (as in the
+    reference heuristic). Same output format as separate_heuristic."""
+    import scipy.sparse as sp
+    A = np.asarray(A, dtype=np.float64)
+    x = np.clip(np.asarray(x, dtype=np.float64), 0.0, 1.0)
+    s = A @ x - 1.0
+    pos = np.flatnonzero(x > eps)
+    R = np.flatnonzero(s < slack_cap)
+    if len(R) == 0 or len(pos) == 0:
+        return []
+    w = x[pos]
+    B = sp.csr_matrix((A[np.ix_(R, pos)] > 0).astype(np.float64))     # |R| x |P|
+    BT = B.T.tocsr()
+    sR = s[R]
+    rowmass = np.asarray(B @ w).ravel()
+
+    order = np.argsort(sR)[:max_seeds]                   # seed = local row index
+    n_s = len(order)
+    O = B[order].toarray().astype(bool)                  # odd-set indicator
+    inS = np.zeros((n_s, len(R)), dtype=bool)
+    inS[np.arange(n_s), order] = True
+    slack = sR[order].copy()
+    mass = O.astype(np.float64) @ w
+    size = np.ones(n_s, dtype=int)
+    alive = np.ones(n_s, dtype=bool)
+    found = {}
+
+    for _ in range(max_rows - 1):
+        if not alive.any():
+            break
+        Ow = O * w                                        # [n_s, P]
+        overlap = (sp.csr_matrix(Ow) @ BT).toarray()        # [n_s, |R|]
+        touch = (sp.csr_matrix(O.astype(np.float64)) @ BT).toarray() > 0
+        delta = sR[None, :] + rowmass[None, :] - 2.0 * overlap
+        delta[inS | ~touch] = np.inf
+        delta[~alive] = np.inf
+        best = np.argmin(delta, axis=1)
+        bval = delta[np.arange(n_s), best]
+        # no progress possible (same rule as the reference heuristic)
+        ok = np.isfinite(bval) & (bval < 1.0) & alive
+        alive &= ok
+        idx = np.flatnonzero(ok)
+        if len(idx) == 0:
+            break
+        rows_b = best[idx]
+        O[idx] ^= B[rows_b].toarray().astype(bool)
+        inS[idx, rows_b] = True
+        slack[idx] += sR[rows_b]
+        mass[idx] = O[idx].astype(np.float64) @ w
+        size[idx] += 1
+        odd = idx[size[idx] % 2 == 1]
+        v = (1.0 - slack[odd] - mass[odd]) / 2.0
+        for k in odd[v > eps]:
+            key = tuple(sorted(R[np.flatnonzero(inS[k])].tolist()))
+            if key not in found:
+                found[key] = float((1.0 - slack[k] - mass[k]) / 2.0)
+
+    out, seen = [], set()
+    for rows, v in sorted(found.items(), key=lambda kv: -kv[1]):
+        lhs, rhs = cut_from_rows(A, rows)
+        true_v = float(rhs - lhs @ x)
+        if true_v <= eps:
+            continue
+        k = (lhs.tobytes(), rhs)
+        if k in seen:
+            continue
+        seen.add(k)
+        out.append((lhs, rhs, rows, true_v))
+        if len(out) >= max_cuts:
+            break
+    return out
+
+
 def separate_exact(A: np.ndarray, x: np.ndarray, time_limit: float = 30.0,
                    eps: float = 1e-6, n_cuts: int = 1):
     """Most violated original-row zero-half cut via a small MIP (SCIP).

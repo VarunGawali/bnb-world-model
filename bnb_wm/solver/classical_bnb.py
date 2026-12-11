@@ -545,7 +545,7 @@ class ClassicalBnBSolver:
         Root: up to cut_rounds_root rounds of max_cuts_root cuts while the bound
         improves. Other nodes ("zerohalf" only): up to cut_rounds rounds of
         max_cuts_per_node cuts."""
-        from bnb_wm.solver.zerohalf import separate_heuristic
+        from bnb_wm.solver.zerohalf import separate_fast
         cfg = self.cfg
         root = node.depth == 0
         if not root and cfg.cut_mode == "zerohalf_root":
@@ -559,7 +559,7 @@ class ClassicalBnBSolver:
             if time.perf_counter() - self._t0 > cfg.time_limit:
                 break
             t = time.perf_counter()
-            cuts = separate_heuristic(A0, lp.x, max_cuts=k)
+            cuts = separate_fast(A0, lp.x, max_cuts=k)
             self._diag["zh_sep_time"] = self._diag.get("zh_sep_time", 0.0) + time.perf_counter() - t
             committed = {_fingerprint(c) for c in self._lp.committed_cuts}
             new = [CutRecord(lhs, rhs) for lhs, rhs, _, _ in cuts]
