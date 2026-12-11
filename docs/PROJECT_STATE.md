@@ -100,6 +100,21 @@ bound measurably (small negative values are a measurement artefact to check —
 a root bound below the LP bound should be impossible). Root-gap headroom from
 cuts on these random Set Cover instances is modest even for SCIP.
 
+**Zero-half separator (2026-12-11, `bnb_wm/solver/zerohalf.py`,
+`tools/zerohalf_rounds.py`, `results/zerohalf/`):** original-row zero-half
+cuts, up to 10 rounds × 20 cuts, explicit LP re-solve each round; validity
+tested by enumeration (`tests/test_zerohalf.py`). Share of root gap closed:
+| | easy (30, optimal ref) | medium (15, incumbent ref) |
+|---|---|---|
+| our Gomory pool, 1 round | 2.45% | 0.18% |
+| **our zero-half heuristic** | **13.15% mean / 11.96% median** (4.96–32.65%) | 0.27% |
+| zero-half heuristic after Gomory | 13.37% | 0.33% |
+| SCIP zero-half (earlier harness) | 6.84% | ~0% |
+| exact MIP separator, 6 rounds × 5 (8 inst.) | 5.28% (121 s/inst) | — |
+Easy: ours beats our Gomory pool on 30/30 and SCIP's zero-half on 29/30
+(+6.3 pt), at ~1.2 s separation per instance. Medium: still tiny (few
+violated odd sets found, ~14 cuts/inst; the incumbent-based gap is large).
+
 **Real-child dynamics check (2026-12-11, CPU, `tools/real_child_check.py`,
 `results/real_child/easy.json`):** 49 parent nodes (depth 2–10) on 10 easy
 instances (seed 0), deployed MF-blend top-5 shortlist, judged by subtree work
@@ -280,7 +295,10 @@ GPU retrain):**
 ## 6. Plan
 
 **Next (CPU, here):**
-1. Zero-half separator (original rows) + exact MIP reference; measure root
+1. ~~Zero-half separator~~ done (§2): 13% of root gap on easy. Next: add it to
+   the solver as a cut mode and measure end-to-end on easy (solvable: nodes
+   and time to optimality) and medium (gap at time limit). Original spec:
+   zero-half separator (original rows) + exact MIP reference; measure root
    gap closed over rounds on easy vs. SCIP zero-half (6.84%) and our Gomory
    pool (2.65%). Re-measure medium with explicit LP re-solves (the SCIP
    dual-bound harness gave impossible negative values).
@@ -385,3 +403,5 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
 - 2026-12-11: real-child dynamics check (§2): policy beats MF; neither
   imagined nor real-child scoring beats the policy → fix the score/targets
   before the transition.
+- 2026-12-11: zero-half separator closes 13.2% of the easy root gap (vs. 2.5%
+  for our Gomory pool, 6.8% for SCIP's zero-half); medium still ~0.3%.
