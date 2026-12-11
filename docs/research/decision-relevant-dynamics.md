@@ -1,6 +1,6 @@
 # What a CutWorld transition needs to preserve
 
-11 December 2026 · Research synthesis for the Set Cover model. The companion [cut report](../../agent-bridge/from-codex/2026-12-09-setcover-cuts-report.md) specifies the separation action. No new experiments underlie either note.
+11 December 2026 · Research synthesis for the Set Cover model. The companion [cut report](../../agent-bridge/archive/2026-12-09-setcover-cuts/report.md) specifies the separation action. No new experiments underlie either note.
 
 ## Questions
 

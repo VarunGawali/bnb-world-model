@@ -1,6 +1,6 @@
 # Project state
 
-Last updated: 2026-12-09. Update this file at the end of every work session.
+Last updated: 2026-12-11. Update this file at the end of every work session.
 
 ## 1. Where things stand
 
@@ -211,7 +211,24 @@ GPU retrain):**
 - **Cutting planes stay central (user decision, 2026-12-09).** Direction: stronger
   Set Cover cuts (zero-half first), multi-round / in-tree separation, and a
   learned *cut-or-branch / how-much-to-cut* decision for the world model.
-  Literature + design delegated to Codex (`agent-bridge/to-codex/task.md`).
+  Literature + design from Codex: `agent-bridge/archive/2026-12-09-setcover-cuts/report.md`
+  and `docs/research/decision-relevant-dynamics.md` (verified: zero-half
+  validity and violation formula, Set Cover completion lemma, 2ε regret
+  bound; paper numbers such as NeuralCut Table 1 still to be checked).
+- **Cut design (2026-12-11):** (1) original-row zero-half separator, bounded
+  heuristic, root first, with an exact MIP separator as an offline reference;
+  (2) learned decision = "one more separation round vs. resume branching",
+  judged by verified lower-bound progress over a fixed time horizon; must beat
+  a fixed round cap + marginal-gain stall rule and a direct action-value
+  predictor; (3) cut actions are typed (row coefficients/RHS/scope or
+  separator + budget), not branch-style embeddings; (4) candidate second
+  family for a cut claim: binary packing (verify NeuralCut Table 1 first).
+- **Lab PC runner live (2026-12-11):** `scripts/lab_runner.sh` in
+  `/media/.../varun/cutworld` (git clone, env `varun`, GPU 1, push via
+  fine-grained token in `varun/.cutworld_keys`). Queue jobs in `jobs/queue/`;
+  results come back under `results/jobs/<job>/`. `tmux` is not installed —
+  run it with `nohup`. Job 001 passed; phase 3/4 checkpoints are now in the
+  repo (`checkpoints/highs_retrain/`). `pytest` missing in env `varun`.
 - Each component must earn its place (2026-12-09): dynamics if predicted
   children improve a *later* decision and pay for inference time; cuts if the
   pool has spread, a selector can find it, and the gain survives the budget.
@@ -238,10 +255,14 @@ GPU retrain):**
 
 ## 6. Plan
 
-**Waiting on the user:** confirm a personal folder + `git` on the lab PC,
-and the size of `checkpoints/highs_retrain/phase4_final.pt` (push it with
-`git add -f` if under ~100 MB). Then the first script is a read-only
-"set up clone and check environment" script.
+**Next (CPU, here):**
+1. Zero-half separator (original rows) + exact MIP reference; measure root
+   gap closed over rounds on easy vs. SCIP zero-half (6.84%) and our Gomory
+   pool (2.65%). Re-measure medium with explicit LP re-solves (the SCIP
+   dual-bound harness gave impossible negative values).
+2. Real-child dynamics check with the published checkpoints.
+3. Collect (state, separation round, next state, time) transitions with our
+   solver for the cut-or-branch decision.
 
 **Next research direction: imagined diving** (learned primal heuristic).
 Fix variables one at a time; between real LP re-solves, advance the state with
@@ -331,4 +352,7 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
   3.1% Gomory), nothing measurable on medium. Opened Codex task
   `2026-12-09-setcover-cuts` (strong Set Cover cuts, learned cut-loop decisions,
   benchmarks, design proposal).
-- 2026-12-11 (Codex): completed the [Set Cover cut research handoff](../agent-bridge/from-codex/2026-12-09-setcover-cuts-report.md) and [decision-relevant dynamics review](research/decision-relevant-dynamics.md). These are theoretical design proposals based on published work and existing project records.
+- 2026-12-11 (Codex): completed the [Set Cover cut research handoff](../agent-bridge/archive/2026-12-09-setcover-cuts/report.md) and [decision-relevant dynamics review](research/decision-relevant-dynamics.md). These are theoretical design proposals based on published work and existing project records.
+- 2026-12-11: lab-PC runner set up and job 001 passed (checkpoints published).
+  Reviewed Codex's cut report and dynamics note, verified the maths, archived
+  the task, recorded the cut design (§5) and next CPU steps (§6).
