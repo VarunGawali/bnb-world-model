@@ -133,6 +133,24 @@ among none / zh_root / zh_tree would give SGM time 5.72 s vs. 6.25 s (a cut
 mode is fastest on 9/30 easy instances) → modest headroom for a learned
 *when/how much to cut* decision; separator speed is the other lever.
 
+**Zero-half end-to-end with the fast separator (2026-12-11,
+`separate_fast`, `results/zerohalf_e2e_fast/`):** same harness and instances.
+| | none | Gomory | zh_root | zh_tree |
+|---|---|---|---|---|
+| easy (30, all solved): SGM nodes | 1,455 | 1,416 | 1,002 (−31%, p = 2e-4) | **895** (−38%, p = 3e-6) |
+| easy: SGM time (s) | 6.3 | 8.3 | **5.9** | 8.0 |
+| easy: time ratio vs none (95% CI) | 1 | 1.46 [1.18, 1.83] | **0.97 [0.81, 1.16]** (faster on 16/30) | 1.35 [1.19, 1.53] |
+| medium (15, 300 s): proven gap | **16.72%** | – | 16.74% | 17.26% |
+| medium: primal gap | 0.65% | – | **0.57%** | 0.97% |
+| medium: SGM nodes in 300 s | 8,101 | – | 7,769 | 6,063 |
+| medium: separation time (s) | 0 | – | 0.25 | 2.8 |
+Reading: separation cost is gone (73.5 s → 2.8 s on medium). Root-only
+zero-half is now the first cut mode that is **time-neutral while cutting easy
+trees by 31%** (Gomory is 46% slower). Tree cuts still lose on time: the cost
+is now the larger LPs, not separation. Medium gap is unchanged (cut-closed
+root gap ~0.3% there). Note: the "none" row differs slightly from the first
+run (17.02% → 16.72%) only through wall-clock timing noise at 300 s.
+
 **Real-child dynamics check (2026-12-11, CPU, `tools/real_child_check.py`,
 `results/real_child/easy.json`):** 49 parent nodes (depth 2–10) on 10 easy
 instances (seed 0), deployed MF-blend top-5 shortlist, judged by subtree work
@@ -446,3 +464,5 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
   model): no significant gain over the policy yet; SB oracle shows headroom.
 - 2026-12-11: zero-half end-to-end: −36% nodes on easy, but slower in time at
   both tiers with fixed policies; per-instance oracle choice saves ~8% time.
+- 2026-12-11: vectorised zero-half separator (30–60× faster). Root zero-half
+  now time-neutral on easy (ratio 0.97) with −31% nodes; medium gap unchanged.
