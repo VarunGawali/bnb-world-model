@@ -98,6 +98,7 @@ class SolverConfig:
     # Cuts                                                                 #
     # ------------------------------------------------------------------ #
     # "none" | "random" | "heuristic" (max violation) | "latent" | "attention"
+    # | "zerohalf" | "zerohalf_root" (classical solver; bnb_wm/solver/zerohalf.py)
     cut_mode: str = "none"
     cut_random_seed: int = 0
     force_root_cuts: bool = False
@@ -113,6 +114,12 @@ class SolverConfig:
     cut_depth_max: int = 20               # don't cut deep nodes
     cut_min_gain: float = 1e-4            # skip if last cut barely moved obj
     cut_subtree_thresh: float = 0.0       # predicted subtree >= this (0 = off)
+
+    # Zero-half cuts (cut_mode "zerohalf" / "zerohalf_root", classical solver):
+    # rounds and cuts per round at the root; other nodes use cut_rounds and
+    # max_cuts_per_node.
+    zh_rounds_root: int = 10
+    zh_cuts_root: int = 20
 
     # Cut embedding normalisation: "none" | "mean" | "l2match"
     cut_embed_norm: str = "mean"

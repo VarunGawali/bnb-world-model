@@ -203,6 +203,7 @@ class ClassicalBnBSolver:
     def solve(self, A: np.ndarray, b: np.ndarray, c: np.ndarray) -> SolveResult:
         cfg = self.cfg
         t0 = time.perf_counter()
+        self._t0 = t0
 
         A = np.ascontiguousarray(A, dtype=np.float64)
         b = np.ascontiguousarray(b, dtype=np.float64)
@@ -511,6 +512,9 @@ class ClassicalBnBSolver:
         if len(self._lp.committed_cuts) >= cfg.cut_budget_cap:
             return lp
 
+        if cfg.cut_mode in ("zerohalf", "zerohalf_root"):
+            return self._zerohalf_rounds(lp, node)
+
         committed_fps = {_fingerprint(c) for c in self._lp.committed_cuts}
         cands = [
             c for c in self._gomory_cut_pool()
@@ -534,6 +538,50 @@ class ClassicalBnBSolver:
             self._diag["cut_resolve_fallbacks"] += 1
             return lp
         return lp2
+
+    def _zerohalf_rounds(self, lp: LPResult, node: Node) -> Optional[LPResult]:
+        """Zero-half cuts from the ORIGINAL covering rows (globally valid).
+
+        Root: up to cut_rounds_root rounds of max_cuts_root cuts while the bound
+        improves. Other nodes ("zerohalf" only): up to cut_rounds rounds of
+        max_cuts_per_node cuts."""
+        from bnb_wm.solver.zerohalf import separate_heuristic
+        cfg = self.cfg
+        root = node.depth == 0
+        if not root and cfg.cut_mode == "zerohalf_root":
+            return lp
+        rounds = cfg.zh_rounds_root if root else cfg.cut_rounds
+        k = cfg.zh_cuts_root if root else cfg.max_cuts_per_node
+        A0 = self._A
+        for _ in range(rounds):
+            if len(self._lp.committed_cuts) >= cfg.cut_budget_cap:
+                break
+            if time.perf_counter() - self._t0 > cfg.time_limit:
+                break
+            t = time.perf_counter()
+            cuts = separate_heuristic(A0, lp.x, max_cuts=k)
+            self._diag["zh_sep_time"] = self._diag.get("zh_sep_time", 0.0) + time.perf_counter() - t
+            committed = {_fingerprint(c) for c in self._lp.committed_cuts}
+            new = [CutRecord(lhs, rhs) for lhs, rhs, _, _ in cuts]
+            new = [c for c in new if _fingerprint(c) not in committed]
+            room = cfg.cut_budget_cap - len(self._lp.committed_cuts)
+            new = new[:max(room, 0)]
+            if not new:
+                break
+            self._lp.commit_cuts(new)
+            self._diag["cuts_committed"] += len(new)
+            self._diag["zh_rounds"] = self._diag.get("zh_rounds", 0) + 1
+            lp2 = self._lp.solve(node.var_lb, node.var_ub, lp.basis)
+            if not lp2.feasible:
+                if lp2.status == "infeasible":
+                    return None
+                self._diag["cut_resolve_fallbacks"] += 1
+                return lp
+            gain = lp2.obj - lp.obj
+            lp = lp2
+            if gain < cfg.cut_min_gain or _is_integral(lp.x):
+                break
+        return lp
 
     # ------------------------------------------------------------------
     # Primal heuristic  (same as neural_bnb)
