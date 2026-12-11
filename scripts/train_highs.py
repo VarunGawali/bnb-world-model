@@ -243,7 +243,7 @@ def _transition_loaders(data_dirs: list[Path], cfg: dict, seed: int):
 
 
 def _sequence_loaders(data_dirs: list[Path], cfg: dict, seed: int,
-                      raw: bool = False):
+                      raw: bool = False, max_path_len: int | None = None):
     """Build Sequence(Raw)Dataset train/val loaders."""
     files = []
     for d in data_dirs:
@@ -257,8 +257,9 @@ def _sequence_loaders(data_dirs: list[Path], cfg: dict, seed: int,
     tr_f, va_f, _ = _split_files(files, dc["train_split"], dc["val_split"], seed)
 
     DS = RawSequenceDataset if raw else SequenceDataset
-    tr_ds = DS(tr_f)
-    va_ds = DS(va_f)
+    kw = {"max_path_len": max_path_len} if max_path_len else {}
+    tr_ds = DS(tr_f, **kw)
+    va_ds = DS(va_f, **kw)
     if raw:
         # Joint encoder+dynamics: GNN runs with gradients on large graphs.
         # Medium/hard (500x1000+) OOM at bs=4; use bs=1 by default.
@@ -495,7 +496,8 @@ def run(args, cfg, device):
             load_weights_only(model, p3_ckpt, device=device)
             print(f"  Loaded {p3_ckpt}")
         tr_l, va_l = _transition_loaders(data_dirs, cfg, seed)
-        dyn_l = (_sequence_loaders(data_dirs, cfg, seed, raw=True)[0]
+        dyn_l = (_sequence_loaders(data_dirs, cfg, seed, raw=True,
+                                   max_path_len=tc.get("phase4_dyn_path_len", 8))[0]
                  if args.phase4_dyn else None)
         trainer.train_joint(
             tr_l, va_l,

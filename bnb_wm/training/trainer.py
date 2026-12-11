@@ -826,6 +826,7 @@ class Trainer:
         for epoch in range(1, epochs + 1):
             self.model.train()
             total_loss = total_acc = n = 0
+            n_skipped = n_dyn_skipped = 0
 
             for batch in tqdm(train_loader, desc=f"Joint Epoch {epoch}", leave=False):
                 pyg_batch, metas = batch
@@ -833,112 +834,134 @@ class Trainer:
 
                 optimizer.zero_grad(set_to_none=True)
 
-                with autocast("cuda", enabled=self.amp):
-                    h_vars, z      = self.model.encode(pyg_batch)
-                    var_mask, bvec = _var_mask_and_batch(pyg_batch)
-                    frac_mask      = _frac_mask_from_features(pyg_batch.x[var_mask])
+                try:
+                    with autocast("cuda", enabled=self.amp):
+                        h_vars, z      = self.model.encode(pyg_batch)
+                        var_mask, bvec = _var_mask_and_batch(pyg_batch)
+                        frac_mask      = _frac_mask_from_features(pyg_batch.x[var_mask])
 
-                    # Broadcast z to each variable for Pointer Network
-                    z_per_var = z[pyg_batch.batch[var_mask]]
-                    scores    = self.model.policy(h_vars, z_per_var)
+                        # Broadcast z to each variable for Pointer Network
+                        z_per_var = z[pyg_batch.batch[var_mask]]
+                        scores    = self.model.policy(h_vars, z_per_var)
 
-                    # Policy loss
-                    p_losses, top1 = [], 0
-                    offset = 0
-                    for meta in metas:
-                        n_v    = meta["n_vars"]
-                        logits = scores[offset : offset + n_v]
-                        aset   = meta["action_set"].to(self.device)
-                        if "sb_scores" in meta:
-                            ploss, acc, _ = policy_loss_soft(
-                                logits, aset,
-                                meta["sb_scores"].to(self.device),
-                                meta["local_label"],
+                        # Policy loss
+                        p_losses, top1 = [], 0
+                        offset = 0
+                        for meta in metas:
+                            n_v    = meta["n_vars"]
+                            logits = scores[offset : offset + n_v]
+                            aset   = meta["action_set"].to(self.device)
+                            if "sb_scores" in meta:
+                                ploss, acc, _ = policy_loss_soft(
+                                    logits, aset,
+                                    meta["sb_scores"].to(self.device),
+                                    meta["local_label"],
+                                )
+                            else:
+                                ploss, acc, _ = policy_loss_masked(
+                                    logits, aset, meta["local_label"]
+                                )
+                            p_losses.append(ploss)
+                            top1  += acc
+                            offset += n_v
+                        p_loss = torch.stack(p_losses).mean()
+
+                        # Value loss (on real encoder latents)
+                        targets_v = torch.tensor(
+                            [m["norm_db"] for m in metas],
+                            dtype=torch.float32, device=self.device,
+                        )
+                        v_pred_real = self.model.value_pred(z, h_vars, bvec, frac_mask)
+                        v_loss = _value_loss(v_pred_real, targets_v)
+
+                        # Integrality loss
+                        targets_i = torch.tensor(
+                            [m["is_leaf"] for m in metas],
+                            dtype=torch.float32, device=self.device,
+                        )
+                        depth = torch.tensor(
+                            [m.get("depth", 0) for m in metas],
+                            dtype=torch.float32, device=self.device,
+                        )
+                        n_frac = torch.tensor(
+                            [m.get("n_frac", 0) for m in metas],
+                            dtype=torch.float32, device=self.device,
+                        )
+                        i_logit = self.model.integrality_logit(z, depth, n_frac)
+                        i_loss  = integrality_loss(i_logit, targets_i, pw)
+
+                        # Subtree-size loss (supervised on true node counts from the
+                        # collected traces). Trained here so it shares the encoder
+                        # with the value head. Skipped if the data lacks the target.
+                        if all("subtree_size" in m for m in metas):
+                            targets_s = torch.tensor(
+                                [m["subtree_size"] for m in metas],
+                                dtype=torch.float32, device=self.device,
                             )
+                            s_pred = self.model.subtree_size_pred(
+                                z, h_vars, bvec, frac_mask
+                            )
+                            s_loss = _subtree_size_loss(s_pred, targets_s)
                         else:
-                            ploss, acc, _ = policy_loss_masked(
-                                logits, aset, meta["local_label"]
+                            s_loss = torch.zeros((), device=self.device)
+
+                        # Cost-to-go loss (Gap 3): Monte-Carlo return n_steps - t.
+                        # Needs no DFS ordering, so it trains on the non-DFS traces.
+                        if all("steps_to_go" in m for m in metas):
+                            targets_c = torch.tensor(
+                                [m["steps_to_go"] for m in metas],
+                                dtype=torch.float32, device=self.device,
                             )
-                        p_losses.append(ploss)
-                        top1  += acc
-                        offset += n_v
-                    p_loss = torch.stack(p_losses).mean()
+                            c_pred = self.model.cost_to_go_pred(
+                                z, h_vars, bvec, frac_mask
+                            )
+                            c_loss = _cost_to_go_loss(c_pred, targets_c)
+                        else:
+                            c_loss = torch.zeros((), device=self.device)
 
-                    # Value loss (on real encoder latents)
-                    targets_v = torch.tensor(
-                        [m["norm_db"] for m in metas],
-                        dtype=torch.float32, device=self.device,
-                    )
-                    v_pred_real = self.model.value_pred(z, h_vars, bvec, frac_mask)
-                    v_loss = _value_loss(v_pred_real, targets_v)
-
-                    # Integrality loss
-                    targets_i = torch.tensor(
-                        [m["is_leaf"] for m in metas],
-                        dtype=torch.float32, device=self.device,
-                    )
-                    depth = torch.tensor(
-                        [m.get("depth", 0) for m in metas],
-                        dtype=torch.float32, device=self.device,
-                    )
-                    n_frac = torch.tensor(
-                        [m.get("n_frac", 0) for m in metas],
-                        dtype=torch.float32, device=self.device,
-                    )
-                    i_logit = self.model.integrality_logit(z, depth, n_frac)
-                    i_loss  = integrality_loss(i_logit, targets_i, pw)
-
-                    # Subtree-size loss (supervised on true node counts from the
-                    # collected traces). Trained here so it shares the encoder
-                    # with the value head. Skipped if the data lacks the target.
-                    if all("subtree_size" in m for m in metas):
-                        targets_s = torch.tensor(
-                            [m["subtree_size"] for m in metas],
-                            dtype=torch.float32, device=self.device,
+                        loss = (
+                            p_loss + 0.5 * v_loss + 0.1 * i_loss
+                            + 0.3 * s_loss + 0.5 * c_loss
                         )
-                        s_pred = self.model.subtree_size_pred(
-                            z, h_vars, bvec, frac_mask
-                        )
-                        s_loss = _subtree_size_loss(s_pred, targets_s)
-                    else:
-                        s_loss = torch.zeros((), device=self.device)
 
-                    # Cost-to-go loss (Gap 3): Monte-Carlo return n_steps - t.
-                    # Needs no DFS ordering, so it trains on the non-DFS traces.
-                    if all("steps_to_go" in m for m in metas):
-                        targets_c = torch.tensor(
-                            [m["steps_to_go"] for m in metas],
-                            dtype=torch.float32, device=self.device,
-                        )
-                        c_pred = self.model.cost_to_go_pred(
-                            z, h_vars, bvec, frac_mask
-                        )
-                        c_loss = _cost_to_go_loss(c_pred, targets_c)
-                    else:
-                        c_loss = torch.zeros((), device=self.device)
+                    self.scaler.scale(loss).backward()
+                except Exception as exc:
+                    if not _is_oom(exc):
+                        raise
+                    loss = None
+                    _recover_oom(optimizer)
+                    n_skipped += 1
+                    continue
+                head_loss = float(loss.item())
+                del loss
 
-                    loss = (
-                        p_loss + 0.5 * v_loss + 0.1 * i_loss
-                        + 0.3 * s_loss + 0.5 * c_loss
-                    )
-
-                    if joint_all:
-                        try:
-                            dbatch = next(dyn_iter)
-                        except StopIteration:
-                            dyn_iter = iter(dyn_loader)
-                            dbatch = next(dyn_iter)
-                        l_dyn = self._dynamics_batch_loss(dbatch)
-                        loss = loss + dyn_weight * l_dyn
+                # Dynamics loss on a raw path batch, back-propagated separately so the
+                # transition batch's activations are already freed (memory).
+                if joint_all:
+                    try:
+                        dbatch = next(dyn_iter)
+                    except StopIteration:
+                        dyn_iter = iter(dyn_loader)
+                        dbatch = next(dyn_iter)
+                    try:
+                        with autocast("cuda", enabled=self.amp):
+                            l_dyn = self._dynamics_batch_loss(dbatch)
+                        self.scaler.scale(dyn_weight * l_dyn).backward()
                         self.history.setdefault("p4_dyn_loss", []).append(float(l_dyn.item()))
+                        head_loss += dyn_weight * float(l_dyn.item())
+                        del l_dyn
+                    except Exception as exc:
+                        if not _is_oom(exc):
+                            raise
+                        _recover_oom()          # keep the head gradients, drop this path
+                        n_dyn_skipped += 1
 
-                self.scaler.scale(loss).backward()
                 self.scaler.unscale_(optimizer)
                 torch.nn.utils.clip_grad_norm_(self.model.parameters(), 1.0)
                 self.scaler.step(optimizer)
                 self.scaler.update()
 
-                total_loss += loss.item()
+                total_loss += head_loss
                 total_acc  += top1 / len(metas)
                 n += 1
 
@@ -952,6 +975,8 @@ class Trainer:
             print(
                 f"[Phase4] Epoch {epoch:02d} | "
                 f"TotalLoss={train_loss:.4f} | ValAcc={val_acc:.3f}"
+                + (f" | skipped OOM batches {n_skipped} (dyn {n_dyn_skipped})"
+                   if n_skipped or n_dyn_skipped else "")
             )
 
             if val_acc > best_val_acc:
