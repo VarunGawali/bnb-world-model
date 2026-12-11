@@ -180,10 +180,20 @@ def _warm_start(model: BnBWorldModel, ckpt_path: Path, device: torch.device):
     print("[warm_start] dynamics + value + integrality reset to random")
 
 
+_CFG_REF: dict = {}   # set in run(); lets the loaders read data/num_workers caps
+
+
+def _workers(default: int = 4) -> int:
+    return int(_CFG_REF.get("training", {}).get("num_workers", default))
+
+
 def _split_files(files: list[Path], train_frac: float, val_frac: float, seed: int):
     rng = random.Random(seed)
     files = list(files)
     rng.shuffle(files)
+    cap = _CFG_REF.get("data", {}).get("max_train_files")
+    if cap:
+        files = files[:int(cap)]
     n = len(files)
     n_train = int(n * train_frac)
     n_val   = int(n * val_frac)
@@ -225,10 +235,10 @@ def _transition_loaders(data_dirs: list[Path], cfg: dict, seed: int):
         va_sampler = None
 
     tr_loader = DataLoader(tr_ds, batch_size=bs, sampler=tr_sampler,
-                           collate_fn=_collate, num_workers=8, pin_memory=True)
+                           collate_fn=_collate, num_workers=_workers(), pin_memory=True)
     va_loader = DataLoader(va_ds, batch_size=bs, sampler=va_sampler,
                            shuffle=(va_sampler is None and False),
-                           collate_fn=_collate, num_workers=8, pin_memory=True)
+                           collate_fn=_collate, num_workers=_workers(), pin_memory=True)
     return tr_loader, va_loader
 
 
@@ -278,14 +288,14 @@ def _sequence_loaders(data_dirs: list[Path], cfg: dict, seed: int,
         tr_sampler = DistributedSampler(tr_ds, shuffle=True)
         va_sampler = DistributedSampler(va_ds, shuffle=False)
         tr_loader = DataLoader(tr_ds, batch_size=bs, sampler=tr_sampler,
-                               collate_fn=collate_fn, num_workers=4)
+                               collate_fn=collate_fn, num_workers=_workers())
         va_loader = DataLoader(va_ds, batch_size=bs, sampler=va_sampler,
-                               collate_fn=collate_fn, num_workers=4)
+                               collate_fn=collate_fn, num_workers=_workers())
     else:
         tr_loader = DataLoader(tr_ds, batch_size=bs, shuffle=True,
-                               collate_fn=collate_fn, num_workers=8)
+                               collate_fn=collate_fn, num_workers=_workers())
         va_loader = DataLoader(va_ds, batch_size=bs, shuffle=False,
-                               collate_fn=collate_fn, num_workers=8)
+                               collate_fn=collate_fn, num_workers=_workers())
     return tr_loader, va_loader
 
 
@@ -346,14 +356,14 @@ def _cached_sequence_loaders(cache_dir: Path, cfg: dict, seed: int):
         tr_sampler = DistributedSampler(tr_ds, shuffle=True)
         va_sampler = DistributedSampler(va_ds, shuffle=False)
         tr_loader = DataLoader(tr_ds, batch_size=bs, sampler=tr_sampler,
-                               collate_fn=_cached_latent_collate, num_workers=4)
+                               collate_fn=_cached_latent_collate, num_workers=_workers())
         va_loader = DataLoader(va_ds, batch_size=bs, sampler=va_sampler,
-                               collate_fn=_cached_latent_collate, num_workers=4)
+                               collate_fn=_cached_latent_collate, num_workers=_workers())
     else:
         tr_loader = DataLoader(tr_ds, batch_size=bs, shuffle=True,
-                               collate_fn=_cached_latent_collate, num_workers=4)
+                               collate_fn=_cached_latent_collate, num_workers=_workers())
         va_loader = DataLoader(va_ds, batch_size=bs, shuffle=False,
-                               collate_fn=_cached_latent_collate, num_workers=4)
+                               collate_fn=_cached_latent_collate, num_workers=_workers())
     print(f"[CachedLatent] {n_train} train / {n_val} val sequences from {cache_dir}")
     return tr_loader, va_loader
 
@@ -375,6 +385,7 @@ def _cut_loader(cut_dir: Path, cfg: dict):
 
 def run(args, cfg, device):
     ckpt_dir = Path(args.ckpt_dir)
+    _CFG_REF.clear(); _CFG_REF.update(cfg)
     if _is_main():
         ckpt_dir.mkdir(parents=True, exist_ok=True)
 
