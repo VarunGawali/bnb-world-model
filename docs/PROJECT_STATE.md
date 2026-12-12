@@ -210,6 +210,15 @@ run (17.02% → 16.72%) only through wall-clock timing noise at 300 s.
   within-parent listwise CE against normalised SB products (q = B/ΣB);
   #2 directional log-gain head; #3 work-weighted pairwise fine-tune;
   #4 policy fallback on ties. Open: SB-score convention in the lab data.
+- CPU check of fix #1 (2026-12-12, `tools/pair_correction_check.py`,
+  `results/lookahead_scoring/pair_correction.md`): linear residual on
+  imagined child-pair features, listwise CE vs SB, 5 instance-grouped folds,
+  99 parents. Regret vs policy 19.94: pair −1.1 [−4.1, +1.3] (λ 0.01),
+  −0.2 (λ 0.1); parent-only control +0.9 / +1.2; shuffled-children control
+  +1.6 / −1.05. → **No detectable child-specific signal at this size**; all
+  corrections *lower* SB rank agreement (0.52 → 0.37–0.44), i.e. they
+  overfit (516 features, ~79 training parents). Needs the lab trajectories
+  (thousands of nodes with per-candidate SB scores) to decide.
 
 **Learned cut-mode choice (2026-12-11, `tools/cut_policy.py`,
 `results/cut_policy/`):** 330 easy instances (train seeds 10–29 = 200, test
