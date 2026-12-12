@@ -43,6 +43,41 @@ def rel_change(a, b, prefix):
     return (num / max(den, 1e-12)) ** 0.5
 
 
+def components(tr, batch):
+    """Split L_dyn into its terms and add scale-free fit measures.
+
+    rel_err  = MSE(pred z', real z') / MSE(z, real z')  (copy baseline = 1)
+    cos      = cosine(pred z', real z')
+    z_spread = mean per-dim std of real latents across the batch's nodes
+               (guards against a collapsed latent space making MSE trivial)
+    """
+    import torch.nn.functional as F
+    d = tr._online_encode_raw_batch(batch)
+    if d is None:
+        return None
+    m = d["time_mask"]
+    if m.sum() == 0:
+        return None
+    z, a, zn = d["z_seq"], d["a_seq"], d["z_next_seq"]
+    zp = tr.model.dynamics_forward(z, a, d["dir_seq"])
+    hv_pred = tr.model.dynamics.var_dynamics(d["hv_seq"], zp, a)
+    sel = lambda x: x[m]
+    mse = F.mse_loss(sel(zp), sel(zn)).item()
+    copy = F.mse_loss(sel(z), sel(zn)).item()
+    vm = d["var_mask"]
+    out = {
+        "z_mse": mse, "z_copy_mse": copy, "z_rel_err": mse / max(copy, 1e-12),
+        "z_cos": F.cosine_similarity(sel(zp), sel(zn), dim=-1).mean().item(),
+        "z_spread": sel(zn).std(0).mean().item() if int(m.sum()) > 1 else float("nan"),
+        "hv_mse": F.mse_loss(hv_pred[vm], d["hv_next_seq"][vm]).item() if vm.any() else float("nan"),
+        "hv_copy_mse": F.mse_loss(d["hv_seq"][vm], d["hv_next_seq"][vm]).item() if vm.any() else float("nan"),
+        "bound_huber": F.huber_loss(sel(tr.model.dynamics_bound_pred(zp)), sel(d["bound_next_seq"]), delta=1.0).item(),
+        "reward_huber": F.huber_loss(sel(tr.model.dynamics_reward_pred(zp)), sel(d["reward_seq"]), delta=1.0).item(),
+        "bound_target_abs": sel(d["bound_next_seq"]).abs().mean().item(),
+    }
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data_dir", nargs="+", required=True)
@@ -76,17 +111,21 @@ def main():
         m = load(ck, dev)
         tr = Trainer(m, dev, Path("/tmp"), amp=False)
         tr._overshoot_k = 0
-        losses = []
+        losses, comps = [], []
         with torch.no_grad():
             for i in idx:
                 b = make_raw_collate()([ds[i]])
                 try:
                     losses.append(float(tr._dynamics_batch_loss(b)))
+                    c = components(tr, b)
+                    if c:
+                        comps.append(c)
                 except RuntimeError as e:
                     if "out of memory" not in str(e).lower():
                         raise
                     torch.cuda.empty_cache()
-        r = {"L_dyn_mean": float(np.mean(losses)) if losses else None,
+        r = {"components": {k: float(np.nanmean([c[k] for c in comps])) for k in comps[0]} if comps else {},
+             "L_dyn_mean": float(np.mean(losses)) if losses else None,
              "L_dyn_median": float(np.median(losses)) if losses else None,
              "n": len(losses),
              "rel_change_encoder": rel_change(m, ref, "encoder."),
@@ -96,6 +135,7 @@ def main():
         print(f"{ck}: L_dyn mean {r['L_dyn_mean']:.4f} median {r['L_dyn_median']:.4f} "
               f"(n={r['n']}) | rel change enc {r['rel_change_encoder']:.4f} "
               f"dyn {r['rel_change_dynamics']:.4f} policy {r['rel_change_policy']:.4f}")
+        print("    " + "  ".join(f"{k} {v:.4g}" for k, v in r["components"].items()))
     if a.out:
         Path(a.out).write_text(json.dumps(out, indent=1))
 
