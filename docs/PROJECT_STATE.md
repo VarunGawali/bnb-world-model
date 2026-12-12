@@ -195,6 +195,21 @@ run (17.02% → 16.72%) only through wall-clock timing noise at 300 s.
   dominates. Combination rule is not the fix; **train a relative,
   within-node target** (child-minus-parent gain, ranking/listwise loss
   against SB scores, which the trajectories already store per candidate).
+- Codex review (2026-12-12, `agent-bridge/archive/2026-12-12-lookahead-scoring/report.md`,
+  replay `tools/lookahead_scoring.py`, `results/lookahead_scoring/easy.json`;
+  regrets, tie counts and tie-break numbers re-checked here): only **3.4%** of
+  normalised child-bound variance is within a parent (0.5% for raw LP bound)
+  → absolute-level heads mostly learn the parent level. Floored predicted
+  gains tie on 40/99 parents (policy tie-break 22.9, still > policy 19.9).
+  True LP gains: product 15.5, sum 15.9 → aggregation is not the issue.
+  Reward head keeps some direction signal (ρ +0.46 up, +0.24 down).
+  Exploratory: the dyn_bound head on *real* child encodings, product, gave
+  17.2 (< policy 19.9) — several scores tried on one sample, not established.
+  Recommended fix (#1): residual correction s_i = stopgrad(policy_i) +
+  f([u⁻+u⁺, |u⁻−u⁺|]) on imagined child-pair features, trained with
+  within-parent listwise CE against normalised SB products (q = B/ΣB);
+  #2 directional log-gain head; #3 work-weighted pairwise fine-tune;
+  #4 policy fallback on ties. Open: SB-score convention in the lab data.
 
 **Learned cut-mode choice (2026-12-11, `tools/cut_policy.py`,
 `results/cut_policy/`):** 330 easy instances (train seeds 10–29 = 200, test
