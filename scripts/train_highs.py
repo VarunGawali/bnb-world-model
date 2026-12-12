@@ -465,9 +465,13 @@ def run(args, cfg, device):
             also_train_encoder = False
             encode_cache_refresh = 0
         else:
-            raw = args.phase3_train_encoder
-            tr_l, va_l = _sequence_loaders(data_dirs, cfg, seed, raw=raw)
-            also_train_encoder = raw
+            # --phase3_raw: raw path graphs encoded online with the encoder
+            # FROZEN (the cached SequenceDataset path needs a model handle and
+            # is not wired here); --phase3_train_encoder also trains it.
+            raw = args.phase3_train_encoder or args.phase3_raw
+            tr_l, va_l = _sequence_loaders(data_dirs, cfg, seed, raw=raw,
+                                           max_path_len=tc.get("phase3_path_len"))
+            also_train_encoder = args.phase3_train_encoder
             encode_cache_refresh = tc.get("encode_cache_refresh_every", 5)
 
         # Unfreeze encoder if joint training is requested (no disk cache).
@@ -539,6 +543,9 @@ def main():
                         help="Phase 4 trains all parameters and adds 0.5 * L_dyn from "
                              "raw path batches (encoded online). Without it Phase 4 "
                              "fine-tunes the heads only.")
+    parser.add_argument("--phase3_raw", action="store_true",
+                        help="Phase 3 on raw path graphs encoded online with the "
+                             "encoder frozen.")
     parser.add_argument("--phase4_all", action="store_true",
                         help="Ablation: Phase 4 trains all parameters WITHOUT the "
                              "dynamics loss (compare with --phase4_dyn).")
