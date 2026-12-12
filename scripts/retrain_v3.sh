@@ -29,20 +29,20 @@ run() {   # run train_highs.py, keep a filtered log
 }
 case "$STAGE" in
   p12)
+    for f in phase1_best phase2_best; do echo "$CK/$f.pt" >> "$JOB_OUT/push_paths.txt"; done
     run --ckpt_dir "$CK" --phase 1 2 --training.batch_size 32 \
-        --training.epochs_phase1 15 --training.epochs_phase2 10
-    for f in phase1_best phase2_best; do echo "$CK/$f.pt" >> "$JOB_OUT/push_paths.txt"; done ;;
+        --training.epochs_phase1 15 --training.epochs_phase2 10 ;;
   p3)
+    echo "$CK/phase3_best.pt" >> "$JOB_OUT/push_paths.txt"
     run --ckpt_dir "$CK" --phase 3 --phase3_raw --training.phase3_path_len 16 \
-        --training.phase3_seq_batch_size 4 --training.epochs_phase3 20
-    echo "$CK/phase3_best.pt" >> "$JOB_OUT/push_paths.txt" ;;
+        --training.phase3_seq_batch_size 4 --training.epochs_phase3 20 ;;
   joint|nodyn)
     mkdir -p "$CK/$STAGE"
     cp -n "$CK/phase3_best.pt" "$CK/$STAGE/phase3_best.pt"
+    echo "$CK/$STAGE/phase4_best.pt" >> "$JOB_OUT/push_paths.txt"
     if [ "$STAGE" = joint ]; then extra="--phase4_dyn --training.phase4_dyn_path_len 8"; else extra="--phase4_all"; fi
     run --ckpt_dir "$CK/$STAGE" --phase 4 $extra --training.batch_size 16 \
-        --training.epochs_phase4 10 --training.patience 3
-    echo "$CK/$STAGE/phase4_best.pt" >> "$JOB_OUT/push_paths.txt" ;;
+        --training.epochs_phase4 10 --training.patience 3 ;;
   eval)
     cks=""
     for f in $CK/phase1_best.pt $CK/joint/phase4_best.pt $CK/nodyn/phase4_best.pt; do
