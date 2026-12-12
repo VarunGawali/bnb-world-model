@@ -181,6 +181,20 @@ run (17.02% → 16.72%) only through wall-clock timing noise at 300 s.
   p = 0.20; vs MF −8.1, p = 0.001; vs SB +4.4, p = 0.74). Imagined-child
   ranking with joint v2: 26.5, worse than its own policy (+6.6, p < 0.001)
   → dynamics now fits, but the child score (r̂ + γV − w·S) is the bottleneck.
+- Scoring variants (2026-12-12, same 99 nodes,
+  `results/real_child/easy_scoring_variants.md`): SB-style product / min /
+  sum of *predicted* child bound gains (dyn_bound head on imagined children
+  minus the head on the parent) and of value-head gains on *real* children.
+  None beats the policy (joint v2: imagined product 28.7, +8.8, p = 0.004;
+  real-child value product 21.2, +1.2, p = 0.005). Within-node Spearman with
+  the true SB product: joint policy **+0.52**; imagined bound gains −0.03
+  (on 40/99 nodes all predicted gains ≤ 0, i.e. no spread at all); value
+  head on real children +0.12. → The heads cannot resolve differences
+  *between candidates of one node*, even given the real child LPs: they are
+  trained on absolute normalised bounds, where between-node variance
+  dominates. Combination rule is not the fix; **train a relative,
+  within-node target** (child-minus-parent gain, ranking/listwise loss
+  against SB scores, which the trajectories already store per candidate).
 
 **Learned cut-mode choice (2026-12-11, `tools/cut_policy.py`,
 `results/cut_policy/`):** 330 easy instances (train seeds 10–29 = 200, test
