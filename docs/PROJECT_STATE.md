@@ -151,6 +151,30 @@ is now the larger LPs, not separation. Medium gap is unchanged (cut-closed
 root gap ~0.3% there). Note: the "none" row differs slightly from the first
 run (17.02% → 16.72%) only through wall-clock timing noise at 300 s.
 
+**Phase-4 retrain v2 (2026-12-12, lab jobs 006–008, fixed trainer, from
+`highs_retrain/phase3_best.pt`; checkpoints in `checkpoints/retrain_v2/`):**
+- heads (006): encoder + dynamics frozen, all 3,251 files, 15 epochs, val
+  policy acc 0.352 → 0.380, 6.6 h.
+- joint (007): all parameters + 0.5·L_dyn, easy + medium only (2,451 files;
+  hard left out for GPU memory), batch 16, paths ≤ 8, 10 epochs, val acc
+  0.347 → 0.396, 0 OOM-skipped batches, 6.4 h. Encoder moved 9.4%, dynamics 24%.
+- Held-out dynamics fit (`tools/eval_dyn_alignment.py`, 300 easy+medium
+  paths; rel_err = MSE(pred z', z') / MSE(z, z'), copy baseline = 1):
+| checkpoint | L_dyn | z rel_err | per-var MSE (copy) | bound Huber | z spread |
+|---|---|---|---|---|---|
+| phase3_best (old) | 21.5 | 1.41 | 20.6 (0.16) | 0.150 | 0.103 |
+| phase4_final (old, used in all results) | 19.8 | 65.3 | 16.9 (0.22) | 0.688 | 0.207 |
+| heads v2 | 21.5 | 1.41 | 20.6 (0.16) | 0.150 | 0.103 |
+| **joint v2** | **0.035** | **0.64** | **0.026** (0.032) | **0.003** | 0.065 |
+  Hard paths (unseen by joint): joint z rel_err 11 (worse than copying),
+  per-var 0.006 vs copy 0.005; old phase4_final 1,011.
+  Reading: the **old per-variable dynamics was broken** (130× worse than
+  copying the current embeddings — probably the split-layout conversion /
+  dropped `h_cons_proj`), and the old Phase-4 encoder drift is confirmed
+  (z error 65× copy). Joint v2 is the first checkpoint whose dynamics beats
+  the copy baseline on held-out easy/medium paths; latents contracted (spread
+  0.10 → 0.065) but did not collapse. Does not transfer to hard yet.
+
 **Learned cut-mode choice (2026-12-11, `tools/cut_policy.py`,
 `results/cut_policy/`):** 330 easy instances (train seeds 10–29 = 200, test
 seeds 0, 2, 3, 30–39 = 130), each solved under none / none_b (exact repeat) /

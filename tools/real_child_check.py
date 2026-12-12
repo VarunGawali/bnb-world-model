@@ -263,7 +263,11 @@ def main():
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     torch.set_num_threads(2)
-    ckpts = {Path(p).stem: p for p in a.checkpoints}
+    stems = [Path(p).stem for p in a.checkpoints]
+    # label by folder/stem when two checkpoints share a file name
+    ckpts = {(f"{Path(p).parent.name}/{Path(p).stem}" if stems.count(Path(p).stem) > 1
+              else Path(p).stem): p for p in a.checkpoints}
+    assert len(ckpts) == len(a.checkpoints), "checkpoint labels collide"
     rng = np.random.default_rng(a.seed)
     rows, infos = [], []
     t = time.perf_counter()
