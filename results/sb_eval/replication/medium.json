@@ -1,0 +1,3149 @@
+{
+  "tier": "medium",
+  "checkpoints": {
+    "highs_retrain/phase4_final": {
+      "path": "checkpoints/highs_retrain/phase4_final.pt",
+      "sha256": "dc417686608fc1be560654bfe2d65b61abd1dbf26266d7b115bf94bf5d935654"
+    },
+    "heads/phase4_best": {
+      "path": "checkpoints/retrain_v2/heads/phase4_best.pt",
+      "sha256": "46fc2465d4d7fe7970c4bca50f60056e1a4cc4b9a6a8824318fee841802912d0"
+    },
+    "joint/phase4_best": {
+      "path": "checkpoints/retrain_v2/joint/phase4_best.pt",
+      "sha256": "499099c1153e23dafc6d31539ffa499f6cc55596d3bf06e956050b79af5d072e"
+    }
+  },
+  "metric_order": [
+    "acc1",
+    "acc5",
+    "spearman",
+    "loss"
+  ],
+  "summary": {
+    "random": {
+      "acc1": {
+        "mean": 0.006530515239036296,
+        "ci": [
+          0.00637168799649919,
+          0.006697702056540295
+        ],
+        "n": 10,
+        "nodes": 40
+      },
+      "acc5": {
+        "mean": 0.032652576195181464,
+        "ci": [
+          0.031858439982495955,
+          0.033488510282701466
+        ],
+        "n": 10,
+        "nodes": 40
+      },
+      "spearman": {
+        "mean": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "n": 10,
+        "nodes": 40
+      },
+      "loss": {
+        "mean": 0.8203486109928726,
+        "ci": [
+          0.7990870956849996,
+          0.8441581873675208
+        ],
+        "n": 10,
+        "nodes": 40
+      }
+    },
+    "MF": {
+      "acc1": {
+        "mean": 0.05,
+        "ci": [
+          0.0,
+          0.125
+        ],
+        "n": 10,
+        "nodes": 40
+      },
+      "acc5": {
+        "mean": 0.2,
+        "ci": [
+          0.075,
+          0.325
+        ],
+        "n": 10,
+        "nodes": 40
+      },
+      "spearman": {
+        "mean": 0.8878578110858102,
+        "ci": [
+          0.8748477629133812,
+          0.8988428259884553
+        ],
+        "n": 10,
+        "nodes": 40
+      },
+      "loss": {
+        "mean": 0.5427451460518754,
+        "ci": [
+          0.4371823844707055,
+          0.6466865334221342
+        ],
+        "n": 10,
+        "nodes": 40
+      }
+    },
+    "highs_retrain/phase4_final": {
+      "acc1": {
+        "mean": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "n": 10,
+        "nodes": 40
+      },
+      "acc5": {
+        "mean": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "n": 10,
+        "nodes": 40
+      },
+      "spearman": {
+        "mean": -0.38125707320651325,
+        "ci": [
+          -0.4112068656784868,
+          -0.3529582765763419
+        ],
+        "n": 10,
+        "nodes": 40
+      },
+      "loss": {
+        "mean": 0.9586997056151704,
+        "ci": [
+          0.9387370338792519,
+          0.9757856998978662
+        ],
+        "n": 10,
+        "nodes": 40
+      }
+    },
+    "heads/phase4_best": {
+      "acc1": {
+        "mean": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "n": 10,
+        "nodes": 40
+      },
+      "acc5": {
+        "mean": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "n": 10,
+        "nodes": 40
+      },
+      "spearman": {
+        "mean": -0.2868631346733749,
+        "ci": [
+          -0.306942634096453,
+          -0.2677998210190737
+        ],
+        "n": 10,
+        "nodes": 40
+      },
+      "loss": {
+        "mean": 0.9936632505361243,
+        "ci": [
+          0.9890941950508362,
+          0.9975145428766926
+        ],
+        "n": 10,
+        "nodes": 40
+      }
+    },
+    "joint/phase4_best": {
+      "acc1": {
+        "mean": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "n": 10,
+        "nodes": 40
+      },
+      "acc5": {
+        "mean": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "n": 10,
+        "nodes": 40
+      },
+      "spearman": {
+        "mean": -0.410065042151206,
+        "ci": [
+          -0.43483290524407514,
+          -0.3856454789050928
+        ],
+        "n": 10,
+        "nodes": 40
+      },
+      "loss": {
+        "mean": 0.9644967056822473,
+        "ci": [
+          0.9452018969757108,
+          0.9806995623473707
+        ],
+        "n": 10,
+        "nodes": 40
+      }
+    }
+  },
+  "paired": [
+    {
+      "metric": "acc1",
+      "a": "highs_retrain/phase4_final",
+      "b": "MF",
+      "mean": -0.05,
+      "ci": [
+        -0.125,
+        0.0
+      ],
+      "n": 10,
+      "p": 0.5,
+      "holm": 1.0
+    },
+    {
+      "metric": "acc1",
+      "a": "heads/phase4_best",
+      "b": "MF",
+      "mean": -0.05,
+      "ci": [
+        -0.125,
+        0.0
+      ],
+      "n": 10,
+      "p": 0.5,
+      "holm": 1.0
+    },
+    {
+      "metric": "acc1",
+      "a": "joint/phase4_best",
+      "b": "MF",
+      "mean": -0.05,
+      "ci": [
+        -0.125,
+        0.0
+      ],
+      "n": 10,
+      "p": 0.5,
+      "holm": 1.0
+    },
+    {
+      "metric": "acc1",
+      "a": "heads/phase4_best",
+      "b": "highs_retrain/phase4_final",
+      "mean": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "n": 10,
+      "p": 1.0,
+      "holm": 1.0
+    },
+    {
+      "metric": "acc1",
+      "a": "joint/phase4_best",
+      "b": "highs_retrain/phase4_final",
+      "mean": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "n": 10,
+      "p": 1.0,
+      "holm": 1.0
+    },
+    {
+      "metric": "acc1",
+      "a": "joint/phase4_best",
+      "b": "heads/phase4_best",
+      "mean": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "n": 10,
+      "p": 1.0,
+      "holm": 1.0
+    },
+    {
+      "metric": "acc5",
+      "a": "highs_retrain/phase4_final",
+      "b": "MF",
+      "mean": -0.2,
+      "ci": [
+        -0.325,
+        -0.075
+      ],
+      "n": 10,
+      "p": 0.03125,
+      "holm": 0.40625
+    },
+    {
+      "metric": "acc5",
+      "a": "heads/phase4_best",
+      "b": "MF",
+      "mean": -0.2,
+      "ci": [
+        -0.325,
+        -0.075
+      ],
+      "n": 10,
+      "p": 0.03125,
+      "holm": 0.40625
+    },
+    {
+      "metric": "acc5",
+      "a": "joint/phase4_best",
+      "b": "MF",
+      "mean": -0.2,
+      "ci": [
+        -0.325,
+        -0.075
+      ],
+      "n": 10,
+      "p": 0.03125,
+      "holm": 0.40625
+    },
+    {
+      "metric": "acc5",
+      "a": "heads/phase4_best",
+      "b": "highs_retrain/phase4_final",
+      "mean": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "n": 10,
+      "p": 1.0,
+      "holm": 1.0
+    },
+    {
+      "metric": "acc5",
+      "a": "joint/phase4_best",
+      "b": "highs_retrain/phase4_final",
+      "mean": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "n": 10,
+      "p": 1.0,
+      "holm": 1.0
+    },
+    {
+      "metric": "acc5",
+      "a": "joint/phase4_best",
+      "b": "heads/phase4_best",
+      "mean": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "n": 10,
+      "p": 1.0,
+      "holm": 1.0
+    },
+    {
+      "metric": "spearman",
+      "a": "highs_retrain/phase4_final",
+      "b": "MF",
+      "mean": -1.2691148842923237,
+      "ci": [
+        -1.3068241782435794,
+        -1.2324905670792818
+      ],
+      "n": 10,
+      "p": 0.001953125,
+      "holm": 0.046875
+    },
+    {
+      "metric": "spearman",
+      "a": "heads/phase4_best",
+      "b": "MF",
+      "mean": -1.174720945759185,
+      "ci": [
+        -1.2003447417306308,
+        -1.1488138295640835
+      ],
+      "n": 10,
+      "p": 0.001953125,
+      "holm": 0.046875
+    },
+    {
+      "metric": "spearman",
+      "a": "joint/phase4_best",
+      "b": "MF",
+      "mean": -1.2979228532370164,
+      "ci": [
+        -1.331211075243276,
+        -1.264423011222889
+      ],
+      "n": 10,
+      "p": 0.001953125,
+      "holm": 0.046875
+    },
+    {
+      "metric": "spearman",
+      "a": "heads/phase4_best",
+      "b": "highs_retrain/phase4_final",
+      "mean": 0.0943939385331384,
+      "ci": [
+        0.07486386926159157,
+        0.11181300747852824
+      ],
+      "n": 10,
+      "p": 0.001953125,
+      "holm": 0.046875
+    },
+    {
+      "metric": "spearman",
+      "a": "joint/phase4_best",
+      "b": "highs_retrain/phase4_final",
+      "mean": -0.028807968944692702,
+      "ci": [
+        -0.0350303391383694,
+        -0.02160617197757025
+      ],
+      "n": 10,
+      "p": 0.001953125,
+      "holm": 0.046875
+    },
+    {
+      "metric": "spearman",
+      "a": "joint/phase4_best",
+      "b": "heads/phase4_best",
+      "mean": -0.12320190747783111,
+      "ci": [
+        -0.13971128177099879,
+        -0.10494508345252368
+      ],
+      "n": 10,
+      "p": 0.001953125,
+      "holm": 0.046875
+    },
+    {
+      "metric": "loss",
+      "a": "highs_retrain/phase4_final",
+      "b": "MF",
+      "mean": 0.41595455956329486,
+      "ci": [
+        0.31302772006084495,
+        0.5158295607787631
+      ],
+      "n": 10,
+      "p": 0.001953125,
+      "holm": 0.046875
+    },
+    {
+      "metric": "loss",
+      "a": "heads/phase4_best",
+      "b": "MF",
+      "mean": 0.45091810448424885,
+      "ci": [
+        0.34996774063776465,
+        0.5532159482498934
+      ],
+      "n": 10,
+      "p": 0.001953125,
+      "holm": 0.046875
+    },
+    {
+      "metric": "loss",
+      "a": "joint/phase4_best",
+      "b": "MF",
+      "mean": 0.4217515596303721,
+      "ci": [
+        0.3163909931956379,
+        0.5251965910238741
+      ],
+      "n": 10,
+      "p": 0.001953125,
+      "holm": 0.046875
+    },
+    {
+      "metric": "loss",
+      "a": "heads/phase4_best",
+      "b": "highs_retrain/phase4_final",
+      "mean": 0.034963544920954034,
+      "ci": [
+        0.01808456650118711,
+        0.053999629261593234
+      ],
+      "n": 10,
+      "p": 0.001953125,
+      "holm": 0.046875
+    },
+    {
+      "metric": "loss",
+      "a": "joint/phase4_best",
+      "b": "highs_retrain/phase4_final",
+      "mean": 0.005797000067077118,
+      "ci": [
+        -0.004955590006424529,
+        0.018185153675398497
+      ],
+      "n": 10,
+      "p": 0.41796875,
+      "holm": 1.0
+    },
+    {
+      "metric": "loss",
+      "a": "joint/phase4_best",
+      "b": "heads/phase4_best",
+      "mean": -0.02916654485387693,
+      "ci": [
+        -0.04893982428271548,
+        -0.013508705761386328
+      ],
+      "n": 10,
+      "p": 0.001953125,
+      "holm": 0.046875
+    }
+  ],
+  "instances": [
+    {
+      "seed": 200,
+      "idx": 0,
+      "hash": "a1426c65fa699c94",
+      "cache": "nodes_medium_200_00.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 164,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006097560975609756,
+              0.030487804878048808,
+              0.0,
+              0.7698523740137749
+            ],
+            "MF": [
+              0,
+              0,
+              0.9182321494157495,
+              0.3844182533190803
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.4524451457565328,
+              0.9836669827508513
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.30400337355297696,
+              0.9836669827508513
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.45894195584454445,
+              0.9836669827508513
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4903581727146912,
+            "SB_fraction": 0.28270170917692494,
+            "highest_cost_loss": 0.3844182533190803,
+            "uniform_loss": 0.45542995091296623,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.015336082014710706,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.15096107509875267
+            },
+            "heads/phase4_best": {
+              "fraction": 0.015336082014710706,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.15096107509875267
+            },
+            "joint/phase4_best": {
+              "fraction": 0.015336082014710706,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.15096107509875267
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 163,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006134969325153374,
+              0.030674846625766916,
+              0.0,
+              0.801225652986132
+            ],
+            "MF": [
+              0,
+              1,
+              0.9040600528704674,
+              0.40560341531174793
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.37996353378666714,
+              0.9988216054334986
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.2462134437295293,
+              0.9993978951966749
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.3897312695008341,
+              0.9108671952880676
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4934243324994467,
+            "SB_fraction": 0.4876752768350282,
+            "highest_cost_loss": 0.32702569705019013,
+            "uniform_loss": 0.30378842396071803,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.005206826624257084,
+              "shortlist_rho": -0.3,
+              "reranked_loss": 0.32702569705019013
+            },
+            "heads/phase4_best": {
+              "fraction": 0.0012985634844629574,
+              "shortlist_rho": -0.39999999999999997,
+              "reranked_loss": 0.32702569705019013
+            },
+            "joint/phase4_best": {
+              "fraction": 0.04997233070257655,
+              "shortlist_rho": -0.3,
+              "reranked_loss": 0.40560341531174793
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 159,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006289308176100629,
+              0.03144654088050314,
+              0.0,
+              0.7871964484770757
+            ],
+            "MF": [
+              0,
+              0,
+              0.879018390255553,
+              0.5291389500748866
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.37975579173632673,
+              0.9642464094433526
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.28248149032720327,
+              0.9642464094433526
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.439992834965369,
+              0.9642464094433526
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4642441664590794,
+            "SB_fraction": 0.2540661743847509,
+            "highest_cost_loss": 0.6705116626446426,
+            "uniform_loss": 0.5734675659677135,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.02163057509721256,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.0013506330604594607
+            },
+            "heads/phase4_best": {
+              "fraction": 0.02163057509721256,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.6705116626446426
+            },
+            "joint/phase4_best": {
+              "fraction": 0.02163057509721256,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.6705116626446426
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 157,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006369426751592357,
+              0.031847133757961776,
+              0.0,
+              0.8193235185724264
+            ],
+            "MF": [
+              0,
+              0,
+              0.8797251285359,
+              0.3462885051042077
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.4248196776214192,
+              0.9761079482467275
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.3334987192924789,
+              0.9826947981750536
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.46389211046955137,
+              0.9826947981750536
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.436282514208801,
+            "SB_fraction": 0.24877713906693022,
+            "highest_cost_loss": 0.5726445056928406,
+            "uniform_loss": 0.6855909460562569,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.027279407359481644,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.5726445056928406
+            },
+            "heads/phase4_best": {
+              "fraction": 0.030033221691146885,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.5726445056928406
+            },
+            "joint/phase4_best": {
+              "fraction": 0.030033221691146885,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.3462885051042077
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 200,
+      "idx": 1,
+      "hash": "7115ac1fb135e494",
+      "cache": "nodes_medium_200_01.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 155,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.0064516129032258064,
+              0.032258064516129004,
+              0.0,
+              0.8130287529757877
+            ],
+            "MF": [
+              0,
+              0,
+              0.8855039198738975,
+              0.814059588312879
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.4277303341819471,
+              0.998475698352343
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.30043827140601337,
+              0.998475698352343
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.42834584770068634,
+              0.998475698352343
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4963463162626197,
+            "SB_fraction": 0.43245355327932244,
+            "highest_cost_loss": 0.6698536651473586,
+            "uniform_loss": 0.6396438277363332,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.004736731133471384,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.5664105479658295
+            },
+            "heads/phase4_best": {
+              "fraction": 0.004736731133471384,
+              "shortlist_rho": 0.0,
+              "reranked_loss": 0.5664105479658295
+            },
+            "joint/phase4_best": {
+              "fraction": 0.004736731133471384,
+              "shortlist_rho": 0.39999999999999997,
+              "reranked_loss": 0.5664105479658295
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 151,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006622516556291391,
+              0.0331125827814569,
+              0.0,
+              0.8314374940939644
+            ],
+            "MF": [
+              0,
+              0,
+              0.8898501219937258,
+              0.6589211016668834
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.38530498431509236,
+              0.9857977081839762
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.2769187870338097,
+              0.9952904551704265
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.4399686301847333,
+              0.9952904551704265
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49744297628782497,
+            "SB_fraction": 0.31108740221143355,
+            "highest_cost_loss": 0.21489703980790476,
+            "uniform_loss": 0.632639629797025,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.028140792148842797,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.21489703980790476
+            },
+            "heads/phase4_best": {
+              "fraction": 0.01914233675117805,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.21489703980790476
+            },
+            "joint/phase4_best": {
+              "fraction": 0.01914233675117805,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.21489703980790476
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 147,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006802721088435374,
+              0.03401360544217691,
+              0.0,
+              0.8483665182849054
+            ],
+            "MF": [
+              0,
+              0,
+              0.8578719899659234,
+              0.7687096432071685
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.3523184912617398,
+              0.9974618197262984
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.23797308630968125,
+              0.9998560198004508
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.39137809881449803,
+              0.9312792186277618
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4991855755763533,
+            "SB_fraction": 0.373680144229173,
+            "highest_cost_loss": 0.5118886536149294,
+            "uniform_loss": 0.6374920799552956,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.016956608366023446,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.5209555244936883
+            },
+            "heads/phase4_best": {
+              "fraction": 0.0014427001870511843,
+              "shortlist_rho": 0.09999999999999999,
+              "reranked_loss": 0.6468763563390352
+            },
+            "joint/phase4_best": {
+              "fraction": 0.03551752618246183,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.5209555244936883
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 141,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.0070921985815602835,
+              0.03546099290780147,
+              0.0,
+              0.8690059408728612
+            ],
+            "MF": [
+              0,
+              0,
+              0.8006378697718224,
+              0.8372318001216024
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.2036645404340939,
+              0.6859044693983348
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.1226636414230061,
+              0.9997635537337564
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.2557001583971916,
+              0.6859044693983348
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.46554795236183344,
+            "SB_fraction": 0.3049032694911122,
+            "highest_cost_loss": 0.7589490339321733,
+            "uniform_loss": 0.7714355458670297,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.10131897503211452,
+              "shortlist_rho": 0.09999999999999999,
+              "reranked_loss": 0.7589490339321733
+            },
+            "heads/phase4_best": {
+              "fraction": 0.01624972479302962,
+              "shortlist_rho": -0.19999999999999998,
+              "reranked_loss": 0.7589490339321733
+            },
+            "joint/phase4_best": {
+              "fraction": 0.10131897503211452,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.7589490339321733
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 200,
+      "idx": 2,
+      "hash": "c651fd1610ff4fed",
+      "cache": "nodes_medium_200_02.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 166,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006024096385542169,
+              0.030120481927710885,
+              0.0,
+              0.8665032657925934
+            ],
+            "MF": [
+              0,
+              0,
+              0.9130903581664711,
+              0.6033598503616457
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.35045746404234257,
+              0.9341164864057331
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.2676089223524474,
+              0.999976315087993
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.3842579900440084,
+              0.9341164864057331
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4774404764860858,
+            "SB_fraction": 0.2337397273274267,
+            "highest_cost_loss": 0.6926308071383622,
+            "uniform_loss": 0.6813503337664599,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.04157465904441326,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.49195852004644725
+            },
+            "heads/phase4_best": {
+              "fraction": 0.00036664945942418525,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.49195852004644725
+            },
+            "joint/phase4_best": {
+              "fraction": 0.04157465904441326,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.49195852004644725
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 157,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006369426751592357,
+              0.031847133757961776,
+              0.0,
+              0.8221833123819762
+            ],
+            "MF": [
+              0,
+              0,
+              0.8480082362207654,
+              0.26575777357325536
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.24484460955476034,
+              0.9685437968391819
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.19726617009532435,
+              0.9998264334571696
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.271745669472026,
+              0.9998532160552017
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.44550379664815865,
+            "SB_fraction": 0.3837228507332371,
+            "highest_cost_loss": 0.17555218956390328,
+            "uniform_loss": 0.4736550538452301,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.04201267050225427,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.17555218956390328
+            },
+            "heads/phase4_best": {
+              "fraction": 0.0031969980975233726,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.17555218956390328
+            },
+            "joint/phase4_best": {
+              "fraction": 0.0054585201140919665,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.17555218956390328
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 160,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.00625,
+              0.03125,
+              0.0,
+              0.8561131215657685
+            ],
+            "MF": [
+              0,
+              0,
+              0.8923268487050277,
+              0.8052636925303832
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.29336106879174967,
+              0.9982450113529546
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.26398101488339387,
+              0.9979769327373074
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.33187331536388137,
+              0.9982450113529546
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4839719569258486,
+            "SB_fraction": 0.3921147915481643,
+            "highest_cost_loss": 0.3183085682207124,
+            "uniform_loss": 0.5769187283107338,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.006727895109956312,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.5636079334511108
+            },
+            "heads/phase4_best": {
+              "fraction": 0.01604292722540878,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.5636079334511108
+            },
+            "joint/phase4_best": {
+              "fraction": 0.006727895109956312,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.5636079334511108
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 148,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006756756756756757,
+              0.03378378378378377,
+              0.0,
+              0.8919979101498448
+            ],
+            "MF": [
+              0,
+              0,
+              0.8984996501775027,
+              0.8751588727916167
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.38003309431880866,
+              0.9857154828774645
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.3392056623120861,
+              0.999575954671964
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.4232889237683101,
+              0.999575954671964
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4415541504956523,
+            "SB_fraction": 0.3589696691769341,
+            "highest_cost_loss": 0.8058139392696954,
+            "uniform_loss": 0.7210157262820676,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.0411845072684647,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.4653493380098972
+            },
+            "heads/phase4_best": {
+              "fraction": 0.005037902043211298,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.4653493380098972
+            },
+            "joint/phase4_best": {
+              "fraction": 0.005037902043211298,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.4653493380098972
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 200,
+      "idx": 3,
+      "hash": "fc04fada7293ddc3",
+      "cache": "nodes_medium_200_03.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 165,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006060606060606061,
+              0.030303030303030276,
+              0.0,
+              0.8205491512737253
+            ],
+            "MF": [
+              0,
+              0,
+              0.9039430449069005,
+              0.566902695727953
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.4441535543504395,
+              0.996622534193637
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.2720433841797345,
+              0.996622534193637
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.4406406112253894,
+              0.9864609062839862
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.46150362197646283,
+            "SB_fraction": 0.3096285337497028,
+            "highest_cost_loss": 0.566902695727953,
+            "uniform_loss": 0.5992420740219117,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.008147476251153394,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.566902695727953
+            },
+            "heads/phase4_best": {
+              "fraction": 0.008147476251153394,
+              "shortlist_rho": 0.19999999999999998,
+              "reranked_loss": 0.566902695727953
+            },
+            "joint/phase4_best": {
+              "fraction": 0.02025644508067176,
+              "shortlist_rho": 0.49999999999999994,
+              "reranked_loss": 0.566902695727953
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 158,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006329113924050633,
+              0.03164556962025311,
+              0.0,
+              0.853416699697177
+            ],
+            "MF": [
+              1,
+              1,
+              0.8852225344142243,
+              0.0
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.403723079778325,
+              0.726906918586621
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.317566200508398,
+              0.999962965619361
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.4412155306309034,
+              0.726906918586621
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.44810943146487925,
+            "SB_fraction": 0.44810943146487925,
+            "highest_cost_loss": 0.76608314367741,
+            "uniform_loss": 0.485696788680974,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.08767613673360486,
+              "shortlist_rho": 0.0,
+              "reranked_loss": 0.76608314367741
+            },
+            "heads/phase4_best": {
+              "fraction": 0.0005455446540201317,
+              "shortlist_rho": 0.0,
+              "reranked_loss": 0.76608314367741
+            },
+            "joint/phase4_best": {
+              "fraction": 0.08767613673360486,
+              "shortlist_rho": 0.0,
+              "reranked_loss": 0.76608314367741
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 146,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.00684931506849315,
+              0.03424657534246578,
+              0.0,
+              0.8242638123117267
+            ],
+            "MF": [
+              0,
+              0,
+              0.9049829851638342,
+              0.7110515934171175
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.45662421794414515,
+              0.9986772622787246
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.32441942294159043,
+              0.9986772622787246
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.4563928547328237,
+              0.9986772622787246
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.44849081262104196,
+            "SB_fraction": 0.29876097938832574,
+            "highest_cost_loss": 0.45362125013292554,
+            "uniform_loss": 0.5293128883599485,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.0015853302870662267,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.3259227260219144
+            },
+            "heads/phase4_best": {
+              "fraction": 0.0015853302870662267,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.3259227260219144
+            },
+            "joint/phase4_best": {
+              "fraction": 0.0015853302870662267,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.3259227260219144
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 126,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.007936507936507936,
+              0.03968253968253965,
+              0.0,
+              0.8481617354989768
+            ],
+            "MF": [
+              0,
+              0,
+              0.915806524184477,
+              0.5665225298861656
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.47667941507311595,
+              0.9989827736741764
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.4087319085114361,
+              0.9999265885844045
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.5150086239220097,
+              0.9999265885844045
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4829130355301393,
+            "SB_fraction": 0.28335591677059413,
+            "highest_cost_loss": 0.495620261447155,
+            "uniform_loss": 0.5149957784636039,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.0067110700274095846,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.31429076293322644
+            },
+            "heads/phase4_best": {
+              "fraction": 0.000944455992308544,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.495620261447155
+            },
+            "joint/phase4_best": {
+              "fraction": 0.000944455992308544,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.495620261447155
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 200,
+      "idx": 4,
+      "hash": "4ca76e792c6debfb",
+      "cache": "nodes_medium_200_04.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 159,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006289308176100629,
+              0.03144654088050314,
+              0.0,
+              0.7988142989883714
+            ],
+            "MF": [
+              0,
+              0,
+              0.878612371626463,
+              0.5428680197471762
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.3148883448770003,
+              0.9865100152002916
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.20725161213279197,
+              0.9992428682912867
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.3225370193455935,
+              0.9865100152002916
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4957471866467268,
+            "SB_fraction": 0.3544789866384505,
+            "highest_cost_loss": 0.3027877334129293,
+            "uniform_loss": 0.5818691734210895,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.01598047483639889,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.58411031998281
+            },
+            "heads/phase4_best": {
+              "fraction": 0.006086593994777006,
+              "shortlist_rho": 0.39999999999999997,
+              "reranked_loss": 0.3027877334129293
+            },
+            "joint/phase4_best": {
+              "fraction": 0.01598047483639889,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.3027877334129293
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 158,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006329113924050633,
+              0.03164556962025311,
+              0.0,
+              0.8307746975627901
+            ],
+            "MF": [
+              0,
+              0,
+              0.9020078830593328,
+              0.630469025735118
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.310379868534545,
+              0.8829402358174797
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.2266934810354768,
+              0.984352849733607
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.359159911098806,
+              0.9768511275948375
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49414051537969206,
+            "SB_fraction": 0.342320592102614,
+            "highest_cost_loss": 0.27862750972769923,
+            "uniform_loss": 0.49991046221690627,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.04963165655898849,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.27862750972769923
+            },
+            "heads/phase4_best": {
+              "fraction": 0.021378153481314832,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.27862750972769923
+            },
+            "joint/phase4_best": {
+              "fraction": 0.026271286533001963,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.27862750972769923
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 167,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.005988023952095809,
+              0.029940119760479056,
+              0.0,
+              0.8051939377460271
+            ],
+            "MF": [
+              0,
+              0,
+              0.873457903470168,
+              0.32000214435528695
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.3106789862615561,
+              0.9964044719907134
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.252298329331011,
+              0.9999940248068362
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.35416172817875435,
+              0.9964184410336814
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.48253514421226573,
+            "SB_fraction": 0.2623759891728717,
+            "highest_cost_loss": 0.3611117560891399,
+            "uniform_loss": 0.4590451382845441,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.019514410116179232,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.3611117560891399
+            },
+            "heads/phase4_best": {
+              "fraction": 0.0013243346082771855,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.3611117560891399
+            },
+            "joint/phase4_best": {
+              "fraction": 0.004110031180834928,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.3611117560891399
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 161,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006211180124223602,
+              0.03105590062111796,
+              0.0,
+              0.7775407853374428
+            ],
+            "MF": [
+              0,
+              0,
+              0.8938664596273292,
+              0.822563961015179
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.38590694731999087,
+              0.9850720117253393
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.3631613756613757,
+              0.988004636697779
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.43806935817805387,
+              0.973856449293126
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49445280020037896,
+            "SB_fraction": 0.24932486738346182,
+            "highest_cost_loss": 0.6015288590003756,
+            "uniform_loss": 0.5889091938975934,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.020386206335696492,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.6015288590003756
+            },
+            "heads/phase4_best": {
+              "fraction": 0.019165238366731594,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.6015288590003756
+            },
+            "joint/phase4_best": {
+              "fraction": 0.02335097303243108,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.6015288590003756
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 200,
+      "idx": 5,
+      "hash": "d323fcdc4ece7b33",
+      "cache": "nodes_medium_200_05.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 151,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006622516556291391,
+              0.0331125827814569,
+              0.0,
+              0.8510295556160454
+            ],
+            "MF": [
+              0,
+              0,
+              0.9086964098989194,
+              0.6877501875625505
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.5329766469153014,
+              0.9993021109473029
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.4162007668177065,
+              0.9999936730401533
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.5307877309166956,
+              0.9999936730401533
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4964662743066829,
+            "SB_fraction": 0.4390866028282375,
+            "highest_cost_loss": 0.8019405355289064,
+            "uniform_loss": 0.6306355263052206,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.016607842577863387,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.6008291910427628
+            },
+            "heads/phase4_best": {
+              "fraction": 0.00034764647486212966,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.3015616252248997
+            },
+            "joint/phase4_best": {
+              "fraction": 0.00034764647486212966,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.6008291910427628
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 142,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.007042253521126761,
+              0.035211267605633756,
+              0.0,
+              0.8286686563760483
+            ],
+            "MF": [
+              0,
+              1,
+              0.8987533293796406,
+              0.5535306706710474
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.4287779945556392,
+              0.9992544867143855
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.32476932716669005,
+              0.9992544867143855
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.44898793145721533,
+              0.9992544867143855
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4952580315449018,
+            "SB_fraction": 0.45198417784697414,
+            "highest_cost_loss": 0.655574691335771,
+            "uniform_loss": 0.47538277128257533,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.0035155822573406047,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.0
+            },
+            "heads/phase4_best": {
+              "fraction": 0.0035155822573406047,
+              "shortlist_rho": 0.39999999999999997,
+              "reranked_loss": 0.0
+            },
+            "joint/phase4_best": {
+              "fraction": 0.0035155822573406047,
+              "shortlist_rho": 0.49999999999999994,
+              "reranked_loss": 0.0
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 143,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006993006993006993,
+              0.034965034965035,
+              0.0,
+              0.8201124730534989
+            ],
+            "MF": [
+              0,
+              1,
+              0.909796775993959,
+              0.6462390828160876
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.4326594766735612,
+              0.9385364435006672
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.26262352670803374,
+              0.9944295576474931
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.44222151088348266,
+              0.9944295576474931
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4916619324132442,
+            "SB_fraction": 0.4409622250070486,
+            "highest_cost_loss": 0.0,
+            "uniform_loss": 0.5360942210602988,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.05547509476370145,
+              "shortlist_rho": 0.09999999999999999,
+              "reranked_loss": 0.0
+            },
+            "heads/phase4_best": {
+              "fraction": 0.011697690866715956,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.0
+            },
+            "joint/phase4_best": {
+              "fraction": 0.011697690866715956,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.0
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 134,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.007462686567164179,
+              0.03731343283582089,
+              0.0,
+              0.7930346921108652
+            ],
+            "MF": [
+              0,
+              0,
+              0.9021533934338334,
+              0.2435309228122936
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.49881170588161955,
+              0.9905021296553769
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.38133891943789827,
+              0.9998338421454974
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.48838763575605687,
+              0.9366766006180446
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4797879385687663,
+            "SB_fraction": 0.37585126412626424,
+            "highest_cost_loss": 0.2435309228122936,
+            "uniform_loss": 0.4759470151441084,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.018800050719484297,
+              "shortlist_rho": 0.19999999999999998,
+              "reranked_loss": 0.4121599644255447
+            },
+            "heads/phase4_best": {
+              "fraction": 0.0009786075860766616,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.4121599644255447
+            },
+            "joint/phase4_best": {
+              "fraction": 0.03583115732872837,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.2435309228122936
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 200,
+      "idx": 6,
+      "hash": "119cc0eb11431585",
+      "cache": "nodes_medium_200_06.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 155,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.0064516129032258064,
+              0.032258064516129004,
+              0.0,
+              0.7699539666914433
+            ],
+            "MF": [
+              0,
+              0,
+              0.8475621153040508,
+              0.6654120121156636
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.36756147078727724,
+              0.9928550503222588
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.3083174889626502,
+              0.9998879440812953
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.37336534433308627,
+              0.9996554205749156
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4835292743304883,
+            "SB_fraction": 0.3879626854832042,
+            "highest_cost_loss": 0.07837167524011668,
+            "uniform_loss": 0.3756715952601902,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.011508070648163957,
+              "shortlist_rho": 0.39999999999999997,
+              "reranked_loss": 0.6654120121156636
+            },
+            "heads/phase4_best": {
+              "fraction": 0.0017502832009819464,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.19372551239353086
+            },
+            "joint/phase4_best": {
+              "fraction": 0.0018275055085590053,
+              "shortlist_rho": 0.09999999999999999,
+              "reranked_loss": 0.23624577353758702
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 151,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006622516556291391,
+              0.0331125827814569,
+              0.0,
+              0.749339087367031
+            ],
+            "MF": [
+              0,
+              0,
+              0.8833530846985012,
+              0.7302513029994926
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.2885186476124085,
+              0.9983492945091942
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.2188602300453119,
+              0.9983492945091942
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.31861972812826767,
+              0.9983492945091942
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4951480163810066,
+            "SB_fraction": 0.3641996357432879,
+            "highest_cost_loss": 0.007771743737914449,
+            "uniform_loss": 0.42372480765180454,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.009067915990369208,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.22999915118962222
+            },
+            "heads/phase4_best": {
+              "fraction": 0.009067915990369208,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.007771743737914449
+            },
+            "joint/phase4_best": {
+              "fraction": 0.009067915990369208,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.007771743737914449
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 156,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.00641025641025641,
+              0.03205128205128205,
+              0.0,
+              0.781720607836655
+            ],
+            "MF": [
+              0,
+              0,
+              0.8417221159773038,
+              0.7065213527020988
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.42224399804017626,
+              0.9488277376918605
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.3919678841807463,
+              0.9995188310752428
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.4486099476853534,
+              0.9834819614602823
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49932642539332617,
+            "SB_fraction": 0.3485668317576563,
+            "highest_cost_loss": 0.4298838417978965,
+            "uniform_loss": 0.554220241824766,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.03515143613426099,
+              "shortlist_rho": -0.09999999999999999,
+              "reranked_loss": 0.4298838417978965
+            },
+            "heads/phase4_best": {
+              "fraction": 0.002007606930142453,
+              "shortlist_rho": -0.09999999999999999,
+              "reranked_loss": 0.4298838417978965
+            },
+            "joint/phase4_best": {
+              "fraction": 0.015926486673350993,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.4298838417978965
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 145,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006896551724137931,
+              0.03448275862068961,
+              0.0,
+              0.7543582527170896
+            ],
+            "MF": [
+              0,
+              0,
+              0.8125688867894819,
+              0.5254596171244824
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.34811447016217917,
+              0.9999659342402266
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.3314478034955125,
+              0.9999659342402266
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.3795740828216029,
+              0.9971596811895918
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49672701236084327,
+            "SB_fraction": 0.36641218134945097,
+            "highest_cost_loss": 0.17977954760760528,
+            "uniform_loss": 0.45251743741830774,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.00917822826342987,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.17977954760760528
+            },
+            "heads/phase4_best": {
+              "fraction": 0.00917822826342987,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.17977954760760528
+            },
+            "joint/phase4_best": {
+              "fraction": 0.008834127921585952,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.17977954760760528
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 200,
+      "idx": 7,
+      "hash": "b614218fc3983fa6",
+      "cache": "nodes_medium_200_07.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 161,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006211180124223602,
+              0.03105590062111796,
+              0.0,
+              0.8149578328579106
+            ],
+            "MF": [
+              0,
+              0,
+              0.8921698872785832,
+              0.16247244169740238
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.39533873936047853,
+              0.8507407505238382
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.3137853692201519,
+              0.9864931347803929
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.38849493903841736,
+              0.8507407505238382
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4970881385224268,
+            "SB_fraction": 0.2950876079666773,
+            "highest_cost_loss": 0.7349959138147389,
+            "uniform_loss": 0.4569000106115533,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.07065205740717734,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.16247244169740238
+            },
+            "heads/phase4_best": {
+              "fraction": 0.016496823023876454,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.3141525318057028
+            },
+            "joint/phase4_best": {
+              "fraction": 0.07065205740717734,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.16247244169740238
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 159,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006289308176100629,
+              0.03144654088050314,
+              0.0,
+              0.7476539249621935
+            ],
+            "MF": [
+              0,
+              0,
+              0.8835464559550287,
+              0.5948166764778019
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.3649181991879628,
+              0.7885402522440139
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.26094160496775737,
+              0.9368892660651402
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.40276450919512785,
+              0.9368892660651402
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.45273983977621385,
+            "SB_fraction": 0.22298085604609164,
+            "highest_cost_loss": 0.18174917223332554,
+            "uniform_loss": 0.3372081365055434,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.12210247650375973,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.18174917223332554
+            },
+            "heads/phase4_best": {
+              "fraction": 0.026799130430970087,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.18174917223332554
+            },
+            "joint/phase4_best": {
+              "fraction": 0.026799130430970087,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.18174917223332554
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 157,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006369426751592357,
+              0.031847133757961776,
+              0.0,
+              0.775959667189611
+            ],
+            "MF": [
+              0,
+              0,
+              0.8951091237231686,
+              0.13015315075080236
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.3767140704172067,
+              0.976583024116288
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.2541134589026228,
+              0.9973512402833474
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.41541438485726156,
+              0.9973512402833474
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4905080252297267,
+            "SB_fraction": 0.35012021924104425,
+            "highest_cost_loss": 0.14043069404588615,
+            "uniform_loss": 0.2997975250838044,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.03185626713219292,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.14043069404588615
+            },
+            "heads/phase4_best": {
+              "fraction": 0.005402497889671918,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.14043069404588615
+            },
+            "joint/phase4_best": {
+              "fraction": 0.005402497889671918,
+              "shortlist_rho": 0.49999999999999994,
+              "reranked_loss": 0.14043069404588615
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 137,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.0072992700729927005,
+              0.03649635036496346,
+              0.0,
+              0.8302049878255916
+            ],
+            "MF": [
+              1,
+              1,
+              0.8745542964885097,
+              0.0
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.40357402878637966,
+              0.9695258672784797
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.27264453861519217,
+              0.9995733841710027
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.42776802882371606,
+              0.9995733841710027
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49848979306365476,
+            "SB_fraction": 0.49848979306365476,
+            "highest_cost_loss": 0.0,
+            "uniform_loss": 0.4706624733736624,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.03246369087994628,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "heads/phase4_best": {
+              "fraction": 0.003685206376853403,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "joint/phase4_best": {
+              "fraction": 0.003685206376853403,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 200,
+      "idx": 8,
+      "hash": "1695769d0f1e4b58",
+      "cache": "nodes_medium_200_08.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 166,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006024096385542169,
+              0.030120481927710885,
+              0.0,
+              0.9004938147248915
+            ],
+            "MF": [
+              0,
+              0,
+              0.8936296082533729,
+              0.7628490773634418
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.331295787395636,
+              0.9967427494591045
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.23276163991841076,
+              0.9967427494591045
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.33475349410707617,
+              0.9967427494591045
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4983601011915578,
+            "SB_fraction": 0.2704937496906069,
+            "highest_cost_loss": 0.6284453256105913,
+            "uniform_loss": 0.7255792791252749,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.007799642268653477,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.6750534744388644
+            },
+            "heads/phase4_best": {
+              "fraction": 0.007799642268653477,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.6284453256105913
+            },
+            "joint/phase4_best": {
+              "fraction": 0.007799642268653477,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.6750534744388644
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 165,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006060606060606061,
+              0.030303030303030276,
+              0.0,
+              0.8830193194294579
+            ],
+            "MF": [
+              0,
+              1,
+              0.8804744476798547,
+              0.8246687806832815
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.303977773622205,
+              0.9750827388573978
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.21007132743835655,
+              0.9996935115797454
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.36123473940106327,
+              0.9999887729407124
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49114026058501326,
+            "SB_fraction": 0.4513228007329856,
+            "highest_cost_loss": 0.0,
+            "uniform_loss": 0.5704322323008266,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.03992771759547945,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "heads/phase4_best": {
+              "fraction": 0.005198735074630868,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.0
+            },
+            "joint/phase4_best": {
+              "fraction": 0.005164025357564647,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.0
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 142,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.007042253521126761,
+              0.035211267605633756,
+              0.0,
+              0.8886080254908981
+            ],
+            "MF": [
+              0,
+              0,
+              0.9208995978549471,
+              0.9208864042857641
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.4052402497113315,
+              0.9858117244230262
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.35715887349090825,
+              0.9996347298055661
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.4666119017332682,
+              0.9996347298055661
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.47106121391696204,
+            "SB_fraction": 0.3105615930642169,
+            "highest_cost_loss": 0.5028933694683301,
+            "uniform_loss": 0.7722471654090934,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.028366864797306976,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.7147978598799845
+            },
+            "heads/phase4_best": {
+              "fraction": 0.003989098891666134,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.7147978598799845
+            },
+            "joint/phase4_best": {
+              "fraction": 0.003989098891666134,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.7147978598799845
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 136,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.007352941176470588,
+              0.03676470588235292,
+              0.0,
+              0.8985566135654015
+            ],
+            "MF": [
+              0,
+              0,
+              0.9103716425743046,
+              0.6333448702111011
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.39064930108296353,
+              0.9733942812907048
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.3183388197127999,
+              0.9882871286480601
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.4238490530031964,
+              0.9733942812907048
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49949970686369305,
+            "SB_fraction": 0.28013179296571955,
+            "highest_cost_loss": 0.6333448702111011,
+            "uniform_loss": 0.7449804999389995,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.036172793751357804,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.6333448702111011
+            },
+            "heads/phase4_best": {
+              "fraction": 0.013150621504275754,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.6333448702111011
+            },
+            "joint/phase4_best": {
+              "fraction": 0.036172793751357804,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.6333448702111011
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 200,
+      "idx": 9,
+      "hash": "d9780e0c168c0c74",
+      "cache": "nodes_medium_200_09.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 166,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006024096385542169,
+              0.030120481927710885,
+              0.0,
+              0.7989926100335959
+            ],
+            "MF": [
+              0,
+              0,
+              0.9387083445376498,
+              0.3015450408667807
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.4471342091282933,
+              0.9876593529796238
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.2715913190049255,
+              0.9998391086606057
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.4520059552308308,
+              0.9413309736545115
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4992251822505438,
+            "SB_fraction": 0.3114229454674905,
+            "highest_cost_loss": 0.45937544377226214,
+            "uniform_loss": 0.43931676804738673,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.014335859057764794,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.34390020272806254
+            },
+            "heads/phase4_best": {
+              "fraction": 0.0025282192258959694,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.45937544377226214
+            },
+            "joint/phase4_best": {
+              "fraction": 0.040383687251420386,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.3015450408667807
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 157,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006369426751592357,
+              0.031847133757961776,
+              0.0,
+              0.8008045210095065
+            ],
+            "MF": [
+              0,
+              0,
+              0.9465048778521327,
+              0.4699072445257354
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.42338702175032095,
+              0.9759909353280932
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.29989952802981906,
+              0.983115437640391
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.4752975396771253,
+              0.983115437640391
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.44771511979302464,
+            "SB_fraction": 0.3294731859423746,
+            "highest_cost_loss": 0.08180548379644792,
+            "uniform_loss": 0.395815150570086,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.0434365391142591,
+              "shortlist_rho": -0.09999999999999999,
+              "reranked_loss": 0.5059270486644072
+            },
+            "heads/phase4_best": {
+              "fraction": 0.028784528680508757,
+              "shortlist_rho": -0.09999999999999999,
+              "reranked_loss": 0.5059270486644072
+            },
+            "joint/phase4_best": {
+              "fraction": 0.028784528680508757,
+              "shortlist_rho": -0.09999999999999999,
+              "reranked_loss": 0.5059270486644072
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 162,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006172839506172839,
+              0.030864197530864224,
+              0.0,
+              0.7744402703021523
+            ],
+            "MF": [
+              0,
+              1,
+              0.877834089090424,
+              0.6082726358626498
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.3332740582673898,
+              0.9989755418566717
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.21833970540292227,
+              0.9989755418566717
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.38687283099126263,
+              0.9811123148953214
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.36312734396066526,
+            "SB_fraction": 0.36271612276281634,
+            "highest_cost_loss": 0.03318843145007322,
+            "uniform_loss": 0.38806923230230395,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.007587313956418318,
+              "shortlist_rho": 0.49999999999999994,
+              "reranked_loss": 0.5435581787497819
+            },
+            "heads/phase4_best": {
+              "fraction": 0.007587313956418318,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.5435581787497819
+            },
+            "joint/phase4_best": {
+              "fraction": 0.04558571457138093,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.5435581787497819
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 160,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.00625,
+              0.03125,
+              0.0,
+              0.8170861319716652
+            ],
+            "MF": [
+              0,
+              1,
+              0.8711795382632135,
+              0.08790295428718498
+            ],
+            "highs_retrain/phase4_final": [
+              0,
+              0,
+              -0.37738192898160083,
+              0.9521281761905976
+            ],
+            "heads/phase4_best": [
+              0,
+              0,
+              -0.2849349583968124,
+              0.9811700462584785
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              -0.43067795617016297,
+              0.9811700462584785
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4692248357947222,
+            "SB_fraction": 0.43580312370713886,
+            "highest_cost_loss": 0.5772187729798175,
+            "uniform_loss": 0.3584043698678274,
+            "highs_retrain/phase4_final": {
+              "fraction": 0.058729264147694735,
+              "shortlist_rho": 0.39999999999999997,
+              "reranked_loss": 0.5772187729798175
+            },
+            "heads/phase4_best": {
+              "fraction": 0.020341148980296528,
+              "shortlist_rho": 0.39999999999999997,
+              "reranked_loss": 0.5772187729798175
+            },
+            "joint/phase4_best": {
+              "fraction": 0.020341148980296528,
+              "shortlist_rho": 0.39999999999999997,
+              "reranked_loss": 0.5772187729798175
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "exploratory": {
+    "highs_retrain/phase4_final": {
+      "fraction": {
+        "mean": 0.030361829970358113,
+        "ci": [
+          0.023646285107354482,
+          0.03928551563019681
+        ],
+        "n": 10
+      },
+      "SB_fraction": {
+        "mean": 0.34764690997310693,
+        "ci": [
+          0.32949501799611736,
+          0.3690475580916861
+        ],
+        "n": 10
+      },
+      "reranked_loss": {
+        "mean": 0.39011890587853637,
+        "ci": [
+          0.30613425764960706,
+          0.4642740832079992
+        ],
+        "n": 10
+      },
+      "delta_vs_MF": {
+        "mean": -0.15262624017333906,
+        "ci": [
+          -0.22772160008475145,
+          -0.06511232133752781
+        ],
+        "n": 10
+      },
+      "shortlist_rho": {
+        "mean": 0.5925,
+        "ci": [
+          0.5075000000000001,
+          0.6824999999999999
+        ],
+        "n": 10
+      }
+    },
+    "heads/phase4_best": {
+      "fraction": {
+        "mean": 0.00934995168717791,
+        "ci": [
+          0.00655032163311293,
+          0.012209668243799942
+        ],
+        "n": 10
+      },
+      "SB_fraction": {
+        "mean": 0.34764690997310693,
+        "ci": [
+          0.32949501799611736,
+          0.3690475580916861
+        ],
+        "n": 10
+      },
+      "reranked_loss": {
+        "mean": 0.3881802679461889,
+        "ci": [
+          0.2964625664838615,
+          0.47480063594677574
+        ],
+        "n": 10
+      },
+      "delta_vs_MF": {
+        "mean": -0.15456487810568648,
+        "ci": [
+          -0.2646458432763222,
+          -0.039319893006416556
+        ],
+        "n": 10
+      },
+      "shortlist_rho": {
+        "mean": 0.5499999999999999,
+        "ci": [
+          0.425,
+          0.6699999999999999
+        ],
+        "n": 10
+      }
+    },
+    "joint/phase4_best": {
+      "fraction": {
+        "mean": 0.022461738336797432,
+        "ci": [
+          0.016544254003030934,
+          0.02865709481190216
+        ],
+        "n": 10
+      },
+      "SB_fraction": {
+        "mean": 0.34764690997310693,
+        "ci": [
+          0.32949501799611736,
+          0.3690475580916861
+        ],
+        "n": 10
+      },
+      "reranked_loss": {
+        "mean": 0.3790942011209573,
+        "ci": [
+          0.28973640771327314,
+          0.46226411185822713
+        ],
+        "n": 10
+      },
+      "delta_vs_MF": {
+        "mean": -0.16365094493091809,
+        "ci": [
+          -0.26356020030622196,
+          -0.05734342759608216
+        ],
+        "n": 10
+      },
+      "shortlist_rho": {
+        "mean": 0.6174999999999999,
+        "ci": [
+          0.5449999999999998,
+          0.695
+        ],
+        "n": 10
+      }
+    }
+  }
+}
