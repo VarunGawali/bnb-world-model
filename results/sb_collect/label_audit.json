@@ -1,0 +1,22 @@
+{
+ "results/sb_collect/easy": {
+  "nodes": 320,
+  "label_frac_mean": 0.37451592735014855,
+  "label_frac_median": 0.39094866812229156,
+  "action_set_frac_mean": 0.2367208404139322,
+  "share_label_frac_lt_0.1": 0.0,
+  "share_label_is_most_fractional": 0.053125,
+  "share_stored_label_eq_sb_argmax": 1.0,
+  "spearman_sb_vs_frac_mean": 0.7035598508327452
+ },
+ "results/sb_collect/medium": {
+  "nodes": 50,
+  "label_frac_mean": 0.3327396762371063,
+  "label_frac_median": 0.34050166606903076,
+  "action_set_frac_mean": 0.17251251339576013,
+  "share_label_frac_lt_0.1": 0.0,
+  "share_label_is_most_fractional": 0.02,
+  "share_stored_label_eq_sb_argmax": 1.0,
+  "spearman_sb_vs_frac_mean": 0.8585895525047583
+ }
+}
