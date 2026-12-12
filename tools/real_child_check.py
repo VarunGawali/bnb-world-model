@@ -200,8 +200,24 @@ def run_instance(tier, seed, idx, ckpts, args, rng):
             valid = torch.zeros(n, dtype=torch.bool)
             valid[torch.as_tensor(frac_idx)] = True
             imag, real, pol_s = [], [], []
+            ext = {k: [] for k in ("imag_bprod", "imag_bmin", "imag_bsum", "real_vprod", "real_vmin")}
             with torch.no_grad():
+                # parent value estimate (same scale as the bound / value heads)
+                bv0 = torch.zeros(h.size(0), dtype=torch.long)
+                fm0 = torch.as_tensor(np.abs(x - np.round(x)) > 1e-4)
+                v_par = float(m.value_pred(z, h, bv0, frac_mask=fm0 if bool(fm0.any()) else None).reshape(-1)[0])
+                dvec = torch.tensor([1.0, -1.0])
                 for v in cands:
+                    # SB-style product of predicted bound gains (imagined children)
+                    zf, _, _ = m.dynamics_step_full_batched(
+                        z.expand(2, -1), h[v].unsqueeze(0).expand(2, -1),
+                        h.unsqueeze(0).expand(2, -1, -1), None, dvec)
+                    # parent reference from the same (bound) head, same scale
+                    g = (m.dynamics_bound_pred(zf).reshape(-1)
+                         - float(m.dynamics_bound_pred(z).reshape(-1)[0])).clamp_min(1e-6)
+                    ext["imag_bprod"].append(float(g[0] * g[1]))
+                    ext["imag_bmin"].append(float(g.min()))
+                    ext["imag_bsum"].append(float(g.sum()))
                     pol_s.append(float(pol[v]))
                     imag.append(float(m.rollout_candidate(
                         z, h, v, depth=1, gamma=cfg.lookahead_gamma,
@@ -209,16 +225,23 @@ def run_instance(tier, seed, idx, ckpts, args, rng):
                         ctg_weight=0.0, branch_factor=cfg.branch_factor,
                         use_reward_return=True)))
                     tot = 0.0
+                    vg = []
                     for val in (0.0, 1.0):
                         l2, u2, cr = child_lps[(v, val)]
                         if not cr.feasible:
                             tot += args.closed_bonus
+                            vg.append(1.0)           # closed child: full normalised gain
                             continue
                         hc, zc = s._encode(cr.sol, l2, u2)
                         fm = torch.as_tensor(np.abs(cr.x - np.round(cr.x)) > 1e-4)
                         tot += child_score(m, zc, hc, fm, cfg.lookahead_gamma, 1.0)
+                        bvc = torch.zeros(hc.size(0), dtype=torch.long)
+                        vc = float(m.value_pred(zc, hc, bvc, frac_mask=fm if bool(fm.any()) else None).reshape(-1)[0])
+                        vg.append(max(vc - v_par, 1e-6))
                     real.append(tot)
-            rec["scores"][name] = {"policy": pol_s, "imagined": imag, "real": real}
+                    ext["real_vprod"].append(vg[0] * vg[1])
+                    ext["real_vmin"].append(min(vg))
+            rec["scores"][name] = {"policy": pol_s, "imagined": imag, "real": real, **ext}
         rows.append(rec)
     return rows, info
 
@@ -228,7 +251,8 @@ def summarize(rows, names):
     out = {}
     methods = [("mf", lambda r: r["mf"]), ("sb_oracle", lambda r: r["sb"])]
     for nm in names:
-        for key in ("policy", "imagined", "real"):
+        for key in ("policy", "imagined", "real", "imag_bprod", "imag_bmin", "imag_bsum",
+                    "real_vprod", "real_vmin"):
             methods.append((f"{nm}:{key}", (lambda r, nm=nm, key=key: r["scores"][nm][key])))
     for label, f in methods:
         reg, hit, sbhit = [], [], []
