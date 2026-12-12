@@ -250,6 +250,11 @@ missing). **All checkpoints so far imitate this label.**
 targets = stored SB):** no gain — pair linear Δρ −0.067, MLP −0.016;
 parent-only equally bad; shuffled ±0. Inconclusive for lookahead given the
 labels; redo on product-SB data if needed.
+**Full-solver easy benchmark, raw policy (2026-12-12, CPU, `results/v3/`):**
+30 instances, 300 s: MF solves 100% (SGM 1,455 nodes, 6.5 s); joint-v2 raw
+policy 67% (4,638 nodes, 100.5 s); old raw policy 60% (5,416, 141.8 s); both
+far worse than MF (p < 1e-6), joint vs old n.s. — consistent with the
+label diagnosis (policy imitates an anti-fractional score).
 **Product-SB collector (Codex, `tools/collect_sb_product.py`, archived report):**
 features captured from the solver's own `_encode` (round-trip logits exact),
 labels = product SB (pilot: winner fractionality 0.375 / 0.333, ρ(SB, frac)
