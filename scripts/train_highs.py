@@ -506,6 +506,7 @@ def run(args, cfg, device):
             patience=tc.get("patience", 6),
             dyn_loader=dyn_l,
             dyn_weight=tc.get("phase4_dyn_weight", 0.5),
+            train_all=args.phase4_all,
         )
         print("[Phase 4] Done. Best checkpoint: phase4_best.pt")
 
@@ -538,6 +539,9 @@ def main():
                         help="Phase 4 trains all parameters and adds 0.5 * L_dyn from "
                              "raw path batches (encoded online). Without it Phase 4 "
                              "fine-tunes the heads only.")
+    parser.add_argument("--phase4_all", action="store_true",
+                        help="Ablation: Phase 4 trains all parameters WITHOUT the "
+                             "dynamics loss (compare with --phase4_dyn).")
     parser.add_argument("--gnn_checkpoint", action="store_true",
                         help="Enable gradient checkpointing on GNN layers during Phase 3 "
                              "joint training. Reduces GATv2 activation memory ~5-10x at "

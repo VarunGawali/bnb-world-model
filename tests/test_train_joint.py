@@ -95,3 +95,14 @@ def test_phase3_train_encoder_flag_is_honoured():
         Trainer(model, torch.device("cpu"), Path(tmp), amp=False).train_dynamics(
             dl, dl, epochs=1, train_encoder=True)
         assert _moved(enc, model.encoder)
+
+
+def test_phase4_train_all_without_dynamics_loss_is_the_ablation():
+    with tempfile.TemporaryDirectory() as tmp:
+        model, tl, _ = _setup(tmp)
+        enc, dyn = _snap(model.encoder), _snap(model.dynamics)
+        tr = Trainer(model, torch.device("cpu"), Path(tmp), amp=False)
+        tr.train_joint(tl, tl, epochs=1, train_all=True)
+        assert _moved(enc, model.encoder)          # encoder trains
+        assert not _moved(dyn, model.dynamics)     # no dynamics loss -> no gradient
+        assert "p4_dyn_loss" not in tr.history

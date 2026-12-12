@@ -786,7 +786,7 @@ class Trainer:
     # ------------------------------------------------------------------
     def train_joint(self, train_loader, val_loader, epochs, lr=1e-4,
                     pos_weight=None, patience=None, dyn_loader=None,
-                    dyn_weight=0.5):
+                    dyn_weight=0.5, train_all=False):
         """End-to-end fine-tuning: policy + value + integrality (+ dynamics).
 
         With `dyn_loader` (a RawSequenceDataset loader, i.e. raw path graphs
@@ -802,13 +802,18 @@ class Trainer:
         anchored to their real next dual bound inside L_dyn instead.
         """
         joint_all = dyn_loader is not None
+        # train_all without a dyn_loader: the ablation "joint fine-tune without
+        # the dynamics loss" (encoder trains, dynamics gets no gradient).
         for name, p in self.model.named_parameters():
-            frozen = (not joint_all) and (
+            frozen = (not joint_all and not train_all) and (
                 name.startswith("encoder") or "dynamics" in name
                 or "dyn_bound" in name or "dyn_reward" in name)
             p.requires_grad = not frozen
         n_tr = sum(p.numel() for p in self.model.parameters() if p.requires_grad)
-        print(f"[Phase4] {'joint with dynamics loss' if joint_all else 'heads only (encoder + dynamics frozen)'}"
+        mode = ("joint with dynamics loss" if joint_all else
+                "all parameters, NO dynamics loss (ablation)" if train_all else
+                "heads only (encoder + dynamics frozen)")
+        print(f"[Phase4] {mode}"
               f"; trainable params {n_tr:,}")
         dyn_iter = iter(dyn_loader) if joint_all else None
 
