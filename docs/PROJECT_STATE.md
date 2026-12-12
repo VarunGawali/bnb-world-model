@@ -220,6 +220,27 @@ run (17.02% → 16.72%) only through wall-clock timing noise at 300 s.
   overfit (516 features, ~79 training parents). Needs the lab trajectories
   (thousands of nodes with per-candidate SB scores) to decide.
 
+**Fresh strong-branching evaluation (Codex, 2026-12-12,
+`tools/sb_imitation_eval.py`, `results/sb_eval/`,
+`agent-bridge/archive/2026-12-12-ablation-suite/report.md`):** 293 easy /
+80 medium nodes on fresh seeds, full product-SB over all fractional candidates.
+SB loss (1 − SB(pick)/max SB, lower better): MF 0.661 / 0.576; old phase4
+0.959 / 0.969; heads v2 0.983 / 0.993; joint v2 0.952 / 0.971 (random 0.81).
+Raw policies have **negative** within-node Spearman with SB (−0.15 … −0.47),
+acc@1 ≈ 0. Reranking MF's top 5 with joint v2: 0.418 / 0.321 (replicated on
+20 new easy instances, Holm p = 0.00012; medium not significant; not better
+than "highest cost among MF top 5").
+**Diagnosis (Claude, verified on the same records):** every policy's argmax
+has fractionality 0.02–0.05 (SB winner 0.39, MF 0.49) — the policy learned
+to pick **near-integral variables**. Solver features match training-data
+feature means (not a layout bug). Suspect: the HiGHS collector's stored SB
+scores (collector script missing) reward one-sided gains (sum/max) rather
+than the product → this would also explain why the deployed rows needed the
+80 % MF blend. Audit queued (lab job 009b, `tools/label_audit.py`).
+Implication: **retrain the policy on product-SB labels** (fresh collection
+with our HiGHS SB, e.g. built on `sb_imitation_eval.py`); job 009's raw-policy
+shortlist is affected.
+
 **Learned cut-mode choice (2026-12-11, `tools/cut_policy.py`,
 `results/cut_policy/`):** 330 easy instances (train seeds 10–29 = 200, test
 seeds 0, 2, 3, 30–39 = 130), each solved under none / none_b (exact repeat) /
