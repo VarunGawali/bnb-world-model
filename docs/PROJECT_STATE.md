@@ -237,6 +237,25 @@ feature means (not a layout bug). Suspect: the HiGHS collector's stored SB
 scores (collector script missing) reward one-sided gains (sum/max) rather
 than the product → this would also explain why the deployed rows needed the
 80 % MF blend. Audit queued (lab job 009b, `tools/label_audit.py`).
+**Label audit (lab job 009b, 2026-12-12, `results/jobs/009b-label-audit/`):**
+stored HiGHS labels are not near-integral (label fractionality 0.28 / 0.40 /
+0.36 easy/medium/hard), but the **stored SB scores are anti-correlated with
+fractionality within a node** (Spearman −0.31 / −0.15 / −0.28) and very flat
+(max/median ≈ 1.75), whereas true product SB gives +0.70 (Codex pilot) and the
+Ecole/SCIP data +0.14. The policy is trained with soft KL on the whole stored
+score vector → learns that anti-fractional order → near-integral picks. The
+stored scores are not product SB; their formula is unrecoverable (collector
+missing). **All checkpoints so far imitate this label.**
+**Pair correction at scale (lab job 009, 30,583 train / 3,836 test nodes,
+targets = stored SB):** no gain — pair linear Δρ −0.067, MLP −0.016;
+parent-only equally bad; shuffled ±0. Inconclusive for lookahead given the
+labels; redo on product-SB data if needed.
+**Product-SB collector (Codex, `tools/collect_sb_product.py`, archived report):**
+features captured from the solver's own `_encode` (round-trip logits exact),
+labels = product SB (pilot: winner fractionality 0.375 / 0.333, ρ(SB, frac)
++0.70 / +0.86). Lab job 009c collects ~800 easy × 150 + 120 medium × 100
+nodes (~10 h, CPU). Job 010 (no-dyn ablation on old labels) moved to
+`jobs/drafts/` — redo on the new data.
 Implication: **retrain the policy on product-SB labels** (fresh collection
 with our HiGHS SB, e.g. built on `sb_imitation_eval.py`); job 009's raw-policy
 shortlist is affected.
