@@ -29,11 +29,12 @@ run() {   # run train_highs.py, keep a filtered log
 }
 case "$STAGE" in
   p12)
-    run --ckpt_dir "$CK" --phase 1 2 --training.batch_size 32
+    run --ckpt_dir "$CK" --phase 1 2 --training.batch_size 32 \
+        --training.epochs_phase1 15 --training.epochs_phase2 10
     for f in phase1_best phase2_best; do echo "$CK/$f.pt" >> "$JOB_OUT/push_paths.txt"; done ;;
   p3)
     run --ckpt_dir "$CK" --phase 3 --phase3_raw --training.phase3_path_len 16 \
-        --training.phase3_seq_batch_size 4
+        --training.phase3_seq_batch_size 4 --training.epochs_phase3 20
     echo "$CK/phase3_best.pt" >> "$JOB_OUT/push_paths.txt" ;;
   joint|nodyn)
     mkdir -p "$CK/$STAGE"
