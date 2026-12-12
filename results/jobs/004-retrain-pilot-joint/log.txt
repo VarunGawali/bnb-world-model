@@ -1,0 +1,32 @@
+== plan: Phase 4, 1 epoch, 300 trajectory files, modes joint, GPU 1
+== data (read-only): /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories
+   easy: 451 files
+   medium: 2000 files
+   hard: 800 files
+== joint: start 2026-12-11 15:52:36
+[W1211 15:54:49.741888688 CUDACachingAllocator.cpp:508] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 22478848, total: 16702046208).
+[W1211 15:54:49.752109832 CUDACachingAllocator.cpp:508] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 22478848, total: 16702046208).
+[W1211 15:54:50.838114478 CUDACachingAllocator.cpp:508] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 22478848, total: 16702046208).
+[W1211 15:54:50.170559011 CUDACachingAllocator.cpp:508] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 22478848, total: 16702046208).
+[W1211 15:54:50.178229926 CUDACachingAllocator.cpp:508] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 22478848, total: 16702046208).
+[W1211 15:54:50.263221601 CUDACachingAllocator.cpp:508] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 22478848, total: 16702046208).
+[W1211 15:54:50.338317372 CUDACachingAllocator.cpp:508] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 22478848, total: 16702046208).
+[W1211 15:54:50.379621593 CUDACachingAllocator.cpp:508] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 22478848, total: 16702046208).
+[W1211 15:54:50.392277098 CUDACachingAllocator.cpp:508] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 22478848, total: 16702046208).
+[W1211 15:54:51.391939791 CUDACachingAllocator.cpp:508] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 22478848, total: 16702046208).
+[W1211 15:54:51.404191773 CUDACachingAllocator.cpp:508] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 22478848, total: 16702046208).
+[W1211 15:54:51.618216608 CUDACachingAllocator.cpp:508] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 22478848, total: 16702046208).
+[W1211 15:54:51.706189416 CUDACachingAllocator.cpp:508] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 22478848, total: 16702046208).
+[W1211 15:54:51.741797492 CUDACachingAllocator.cpp:508] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 22478848, total: 16702046208).
+[W1211 15:54:51.743112648 CUDACachingAllocator.cpp:508] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 22478848, total: 16702046208).
+  Saved best Phase 4 model
+[Phase 4] Done. Best checkpoint: phase4_best.pt
+
+All selected phases complete.
+Checkpoints saved to: checkpoints/retrain_v2_pilot/joint
+== joint: 150 s
+== seconds per mode (1 epoch, 300 files incl. val)
+joint 150
+== peak GPU memory (MiB)
+15779, 83
+== done

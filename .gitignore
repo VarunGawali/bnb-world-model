@@ -36,3 +36,9 @@ env/
 # OS
 .DS_Store
 Thumbs.db
+
+# local run logs
+/results_*.log
+/.runner.lock
+/STOP
+/.cutworld_keys/

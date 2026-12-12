@@ -1,0 +1,52 @@
+{
+ "/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/easy": {
+  "nodes": 2806,
+  "label_frac_mean": 0.2820252226745273,
+  "label_frac_median": 0.25,
+  "action_set_frac_mean": 0.34699535119144603,
+  "share_label_frac_lt_0.1": 0.13863150392017107,
+  "share_label_is_most_fractional": 0.40484675694939415,
+  "share_stored_label_eq_sb_argmax": 1.0,
+  "spearman_sb_vs_frac_mean": -0.31044311882685577
+ },
+ "/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium": {
+  "nodes": 3000,
+  "label_frac_mean": 0.3954618970583833,
+  "label_frac_median": 0.4175923615694046,
+  "action_set_frac_mean": 0.4207376005864471,
+  "share_label_frac_lt_0.1": 0.03266666666666666,
+  "share_label_is_most_fractional": 0.15533333333333332,
+  "share_stored_label_eq_sb_argmax": 1.0,
+  "spearman_sb_vs_frac_mean": -0.15413153768673743
+ },
+ "/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/hard": {
+  "nodes": 3000,
+  "label_frac_mean": 0.36333511261381984,
+  "label_frac_median": 0.36549466848373413,
+  "action_set_frac_mean": 0.38609246354777527,
+  "share_label_frac_lt_0.1": 0.034666666666666665,
+  "share_label_is_most_fractional": 0.12933333333333333,
+  "share_stored_label_eq_sb_argmax": 1.0,
+  "spearman_sb_vs_frac_mean": -0.2778761920624312
+ },
+ "/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/trajectories/SC-easy": {
+  "nodes": 251,
+  "label_frac_mean": 0.6256773295152857,
+  "label_frac_median": 0.6417661309242249,
+  "action_set_frac_mean": 0.6671919601424883,
+  "share_label_frac_lt_0.1": 0.08764940239043825,
+  "share_label_is_most_fractional": 0.12749003984063745,
+  "share_stored_label_eq_sb_argmax": 1.0,
+  "spearman_sb_vs_frac_mean": 0.14031089908839572
+ },
+ "/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/trajectories/SC-medium": {
+  "nodes": 368,
+  "label_frac_mean": 0.566762450789617,
+  "label_frac_median": 0.6048152446746826,
+  "action_set_frac_mean": 0.5853518002061076,
+  "share_label_frac_lt_0.1": 0.16304347826086957,
+  "share_label_is_most_fractional": 0.11141304347826086,
+  "share_stored_label_eq_sb_argmax": 1.0,
+  "spearman_sb_vs_frac_mean": 0.15990485678106717
+ }
+}
