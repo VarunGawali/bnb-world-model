@@ -174,6 +174,13 @@ run (17.02% → 16.72%) only through wall-clock timing noise at 300 s.
   (z error 65× copy). Joint v2 is the first checkpoint whose dynamics beats
   the copy baseline on held-out easy/medium paths; latents contracted (spread
   0.10 → 0.065) but did not collapse. Does not transfer to hard yet.
+- Real-child check, 99 easy parent nodes (seeds 0, 2; same shortlists;
+  `results/real_child/easy_retrain_v2.md`), mean regret in subtree work:
+  MF 28.0, SB oracle 15.5; policy: phase3 22.8, old phase4 22.9, heads v2
+  23.5, **joint v2 19.9** (best so far; vs old phase4 −3.0, CI [−8.4, 2.1],
+  p = 0.20; vs MF −8.1, p = 0.001; vs SB +4.4, p = 0.74). Imagined-child
+  ranking with joint v2: 26.5, worse than its own policy (+6.6, p < 0.001)
+  → dynamics now fits, but the child score (r̂ + γV − w·S) is the bottleneck.
 
 **Learned cut-mode choice (2026-12-11, `tools/cut_policy.py`,
 `results/cut_policy/`):** 330 easy instances (train seeds 10–29 = 200, test
