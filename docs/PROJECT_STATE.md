@@ -447,6 +447,18 @@ GPU retrain):**
 
 ## 6. Plan
 
+**Next-week target (2026-12-12): one clean positive result + an ablation per
+component.** Main line: lookahead correction at scale (lab job 009). Backup
+lines running in parallel:
+- B1 full-solver result: joint-v2 policy vs old policy vs MF on easy (CPU,
+  `results/v3/`), then medium on the lab GPU.
+- B2 dynamics as representation learning: job 010 = joint settings without
+  L_dyn; if joint (with L_dyn) beats it on policy quality, the dynamics loss
+  is justified even without lookahead.
+- B3 standard imitation ablation (Codex task 2026-12-12-ablation-suite):
+  acc@1/acc@5/SB-rank on fresh SB-labelled nodes for every checkpoint.
+- Cuts: zero-half root cuts (−31% nodes easy) as the cut component's result.
+
 **Next (CPU, here):**
 1. ~~Zero-half separator~~ done (§2): 13% of root gap on easy. Next: add it to
    the solver as a cut mode and measure end-to-end on easy (solvable: nodes
