@@ -42,6 +42,31 @@ gpu_free_mb() {
   nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits -i "$GPU" 2>/dev/null | head -1
 }
 
+abort_rebase() {   # never leave a half-finished rebase/merge behind
+  [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ] && git rebase --abort >/dev/null 2>&1
+  [ -f .git/MERGE_HEAD ] && git merge --abort >/dev/null 2>&1
+  return 0
+}
+
+reapply_results() {   # $1 = job; HEAD holds its local results commit
+  local job=$1 saved
+  saved=$(git rev-parse HEAD) || return 1
+  git branch -f "runner-backup/$job" "$saved" >/dev/null 2>&1
+  git reset -q --hard "origin/$BRANCH" || return 1
+  local paths="results/jobs/$job"
+  local pp="results/jobs/$job/push_paths.txt"
+  git checkout "$saved" -- "results/jobs/$job" 2>/dev/null || return 1
+  if [ -f "$pp" ]; then
+    while IFS= read -r p; do
+      [ -n "$p" ] && git checkout "$saved" -- "$p" 2>/dev/null && paths="$paths $p"
+    done < "$pp"
+  fi
+  # record the job as done if GitHub still has it queued
+  [ -f "jobs/queue/$job.sh" ] && mkdir -p jobs/done && git mv -f "jobs/queue/$job.sh" "jobs/done/$job.sh"
+  git add -f $paths >/dev/null 2>&1
+  git commit -q -m "lab runner: results of $job"
+}
+
 push_results() {   # $1 = job name
   local job=$1 tries=0
   git add -A jobs/ >/dev/null 2>&1
@@ -63,6 +88,13 @@ push_results() {   # $1 = job name
     if git pull -q --rebase origin "$BRANCH" && git push -q origin "$BRANCH"; then
       log "pushed results of $job"; return 0
     fi
+    abort_rebase
+    # A conflict means the queue changed on GitHub while the job ran. GitHub's
+    # jobs/ wins: re-apply only this job's results (+ listed files) on top.
+    if git fetch -q origin "$BRANCH"; then
+      reapply_results "$job" && git push -q origin "$BRANCH" && {
+        log "pushed results of $job (re-applied on top of origin)"; return 0; }
+    fi
     tries=$((tries + 1)); sleep $((tries * 30))
   done
   log "PUSH FAILED for $job — results are committed locally; will retry next cycle"
@@ -72,6 +104,7 @@ push_results() {   # $1 = job name
 log "runner started in $ROOT on branch $BRANCH (GPU $GPU, poll ${POLL}s, max ${MAX_HOURS}h/job)"
 while true; do
   [ -f "$ROOT/STOP" ] && { log "STOP file found; exiting"; exit 0; }
+  abort_rebase
 
   if ! git pull -q --ff-only origin "$BRANCH"; then
     log "git pull failed (local changes or network); retrying later"
