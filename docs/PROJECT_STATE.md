@@ -644,3 +644,13 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
 - 2026-12-14 — [Six-paper review](research/tree-value-backups.md) and replay of
   99 easy parents. Imagined scoring vs joint-v2 policy reduced work on 18,
   increased it on 46 and tied on 35. No new training or solver runs.
+
+### 2026-12-14 — linear-space re-score of the 99 real-child parents
+- `tools/linear_work_rescore.py` replays `results/real_child/easy_scoring_variants.json`
+  exactly (work labels and saved `real` scores reproduce) and re-scores with S/C heads
+  aggregated as 1 + Σ expm1 instead of Σ log. Note: `docs/research/linear-work-rescore.md`.
+- Result (joint-v2): S linear 24.04, C linear 24.41 vs policy 19.94; log sum 22.0;
+  calibrated ≈23.4. No variant beats policy. With true counts, log-sum regret is only
+  0.56, so the log bug is not the cause.
+- Cause: heads have ~0 within-parent signal (corr −0.02 after removing parent mean,
+  0.69 overall). Next: counterfactual per-candidate work labels + within-parent ranking loss.
