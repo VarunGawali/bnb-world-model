@@ -1,6 +1,6 @@
 # Project state
 
-Last updated: 2026-12-11. Update this file at the end of every work session.
+Last updated: 2026-12-14. Update this file at the end of every work session.
 
 ## 1. Where things stand
 
@@ -13,8 +13,9 @@ Last updated: 2026-12-11. Update this file at the end of every work session.
   (`paper/MTP_Presentation_updated.pptx`, 28 slides) are updated to the
   corrected results, with constructive framing (positives first) and a
   current-goal slide.
-- **Code:** the evaluation harness is fixed and trustworthy; the model has two
-  known training flaws (§4) that explain why lookahead does not help.
+- **Lookahead** still trails the policy on the recorded easy shortlist (§2).
+  The v2 training fixes improved transition fit. The [backup review](research/tree-value-backups.md)
+  proposes testing a remaining-work target on real children before deeper imagination.
 
 ## 2. Corrected results (all numbers valid)
 
@@ -362,8 +363,14 @@ and "optimal" only when no open/unresolved node remains. Tests:
 
 ## 4. Known issues
 
-**Training flaws (explain why lookahead adds nothing; need one retrain).**
-*Fixed in code 2026-12-11, retrain pending* (`tests/test_train_joint.py`): Phase 4
+**Rollout target mismatch (2026-12-14).** The reward head predicts changes in
+normalized bound progress and the terminal value head predicts progress already
+achieved. The work heads predict log counts, so their sums can reverse rankings
+by total work. These are design risks, not established causes of the measured
+regret. See the [derivation and controls](research/tree-value-backups.md).
+
+**Historical training flaws in the old phase 4.**
+*Fixed in code 2026-12-11, joint v2 results in §2* (`tests/test_train_joint.py`): Phase 4
 freezes encoder + dynamics unless `--phase4_dyn` (then adds 0.5·L_dyn from raw
 path batches); the parent-equality value-consistency term is removed; Phase 3
 honours `--phase3_train_encoder`; `train_highs.py` `strict=` crash fixed.
@@ -491,6 +498,11 @@ GPU retrain):**
   benchmarks) goes to the lab PC.
 
 ## 6. Plan
+
+**Proposed follow-up after product-SB evaluation (2026-12-14).** On held-out
+instances, compare direct work prediction with one- and two-level tree backups
+using real child LPs and a fixed continuation rule. Substitute imagined states
+only after the real-state score helps. See [protocol](research/tree-value-backups.md#decision-protocol).
 
 **Next-week target (2026-12-12): one clean positive result + an ablation per
 component.** Main line: lookahead correction at scale (lab job 009). Backup
@@ -629,3 +641,6 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
   007 joint (≤8 ep) → `checkpoints/retrain_v2/{heads,joint}/` pushed back.
   Training data lives read-only in the old folder
   (`varun/bnb-world-model/bnb-world-model/data/highs_trajectories`).
+- 2026-12-14 — [Six-paper review](research/tree-value-backups.md) and replay of
+  99 easy parents. Imagined scoring vs joint-v2 policy reduced work on 18,
+  increased it on 46 and tied on 35. No new training or solver runs.
