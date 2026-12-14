@@ -1,0 +1,10 @@
+   4000 /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium
+   2249 /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/trajectories/SC-medium
+   1910 /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/cut_transitions
+   1600 /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/hard
+   1259 /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/trajectories/SC-easy
+    800 /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/data_with_cuts/SC-medium
+    800 /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/data_with_cuts/SC-hard
+    790 /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/data_with_cuts/SC-easy
+    717 /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/easy
+    538 /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/trajectories/SC-hard

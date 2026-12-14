@@ -1,0 +1,2 @@
+[Phase4] joint with dynamics loss; trainable params 1,494,406
+[Phase4] Epoch 01 | TotalLoss=6.2796 | ValAcc=0.342
