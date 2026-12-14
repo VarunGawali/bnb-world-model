@@ -221,6 +221,21 @@ run (17.02% → 16.72%) only through wall-clock timing noise at 300 s.
   overfit (516 features, ~79 training parents). Needs the lab trajectories
   (thousands of nodes with per-candidate SB scores) to decide.
 
+**Linear-space re-score of the 99 saved parents (2026-12-14,
+`tools/rescore_linear.py`, `results/lookahead_scoring/rescore_linear.md`):**
+size (S) and cost-to-go (C) heads of joint v2 on real and imagined children,
+aggregated as log-sum (current, = product of sizes), linear sum
+−(N⁻+N⁺) (tree backup), calibrated linear, and worst child. **No variant beats
+the policy** (19.94): S_real log 22.0 → linear 24.0; C_real 22.0 → 24.4;
+imagined 25.8–26.4; max-child 19.3–19.7 (CI ±12). Cause: the heads are
+calibrated *across* children (ρ with true log1p work +0.70, means 2.7 vs 2.7)
+but blind *within* a parent (ρ +0.03 real, +0.13 imagined). The log-space bug
+is real but not the bottleneck; same between-node-variance problem as the
+bound heads. → within-parent work targets (ranking loss on matched subtree
+counts, Codex fix #3) on the product-SB data are required before any
+backup/λ-return scheme can help. (Wilcoxon p-values ignore instance
+clustering; use the bootstrap CIs.)
+
 **Fresh strong-branching evaluation (Codex, 2026-12-12,
 `tools/sb_imitation_eval.py`, `results/sb_eval/`,
 `agent-bridge/archive/2026-12-12-ablation-suite/report.md`):** 293 easy /
