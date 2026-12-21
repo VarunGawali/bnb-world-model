@@ -1,6 +1,6 @@
 # Project state
 
-Last updated: 2026-12-14. Update this file at the end of every work session.
+Last updated: 2026-12-21. Update this file at the end of every work session.
 
 ## 1. Where things stand
 
@@ -281,6 +281,13 @@ Implication: **retrain the policy on product-SB labels** (fresh collection
 with our HiGHS SB, e.g. built on `sb_imitation_eval.py`); job 009's raw-policy
 shortlist is affected.
 
+**Next decision after a fixing (2026-12-21, [review and calculation](research/algorithmic-reasoning-child-decisions.md)).**
+Saved product-SB prefixes at `dfcf33e`, 20 easy (seed 1000) and 5 medium (seed 1100).
+The parent list minus the chosen column retained a child winner on 344/345
+edges. The parent's runner-up won on 98/345. Both children were expanded
+for 103 parents, with disjoint winner sets on 94. These are descriptive
+expert labels, with no measurement of model accuracy or solver speed.
+
 **Learned cut-mode choice (2026-12-11, `tools/cut_policy.py`,
 `results/cut_policy/`):** 330 easy instances (train seeds 10–29 = 200, test
 seeds 0, 2, 3, 30–39 = 130), each solved under none / none_b (exact repeat) /
@@ -514,6 +521,13 @@ GPU retrain):**
 
 ## 6. Plan
 
+**Proposed dynamics check after product-SB evaluation (2026-12-21).**
+Compare a frozen policy on parent, imagined and real child embeddings with
+the same inherited candidate list. Swap sibling directions as a control.
+If the real child helps, isolate one [child policy loss](research/algorithmic-reasoning-child-decisions.md#one-proposed-change)
+before changing architecture. This measures the next decision. Ranking
+current branches by expected work remains a separate question.
+
 **Proposed follow-up after product-SB evaluation (2026-12-14).** On held-out
 instances, compare direct work prediction with one- and two-level tree backups
 using real child LPs and a fixed continuation rule. Substitute imagined states
@@ -659,3 +673,5 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
 - 2026-12-14 — [Six-paper review](research/tree-value-backups.md) and replay of
   99 easy parents. Imagined scoring vs joint-v2 policy reduced work on 18,
   increased it on 46 and tied on 35. No new training or solver runs.
+- 2026-12-21 — [Algorithmic reasoning and state abstraction](research/algorithmic-reasoning-child-decisions.md).
+  Reviewed 16 papers and 345 saved transitions. No training or solver runs.
