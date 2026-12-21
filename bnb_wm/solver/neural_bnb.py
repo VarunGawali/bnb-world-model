@@ -522,6 +522,11 @@ class NeuralBnBSolver:
         vf[:, 14] = sol_frac.astype(np.float32)
         vf[:, 15] = lp_obj / (abs(lp_obj) + 1e-8)
         vf[:, 16] = n_tight_per_var / st["n_rows_f"]
+        # Local bounds (which variables are fixed at this node) for models
+        # trained with them; older checkpoints keep the constant 0/1 columns.
+        if float(getattr(self.model.encoder, "bound_features", 0.0)) > 0.5:
+            vf[:, 17] = np.asarray(vlb, dtype=np.float32)
+            vf[:, 18] = np.asarray(vub, dtype=np.float32)
 
         y = np.asarray(sol["y"], dtype=np.float64)
         y_max = max(float(np.abs(y).max()), 1e-8)

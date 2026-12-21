@@ -114,6 +114,12 @@ class BipartiteGNN(nn.Module):
         self.register_buffer("con_mean", torch.zeros(con_dim))
         self.register_buffer("con_std",  torch.ones(con_dim))
         self.con_dim = con_dim
+        # Feature-layout version flag, saved with the checkpoint. 1 = variable
+        # feature columns 17/18 carry the node's LOCAL bounds (lb, ub), so the
+        # encoding knows which variables are fixed. Checkpoints saved before
+        # this flag existed load with 0 and keep the old constant 0/1 columns
+        # (bit-identical inference). See NeuralBnBSolver._encode.
+        self.register_buffer("bound_features", torch.ones(()))
 
         # Input projections
         self.var_proj = nn.Linear(var_dim, hidden_dim)

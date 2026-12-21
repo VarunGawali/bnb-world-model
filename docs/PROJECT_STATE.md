@@ -475,6 +475,13 @@ GPU retrain):**
 
 ## 5. Decisions
 
+- **Local-bound features (2026-12-21):** the encoder never saw a node's
+  fixings (variable feature cols 17/18 were constant 0/1). New models carry
+  `encoder.bound_features = 1` and get the node's lb/ub in cols 17/18;
+  checkpoints saved before this load with 0 and stay bit-identical. The
+  product-SB collector records the new layout (protocol 2), so all v3 data and
+  models use it. Architecture decisions: `docs/research/architecture-review-2026-12-21.md`.
+
 - Continue the project; no withdrawal. Honest results, constructive framing.
 - No retraining was possible before the report deadline; retraining is now the
   first step of the next phase.

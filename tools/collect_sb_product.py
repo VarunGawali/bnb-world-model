@@ -45,6 +45,11 @@ class BudgetLP(LPBackend):
     """Interrupt a whole expansion if any probe runs out of wall time."""
 
     def __init__(self, A, b, c, deadline):
+        # HiGHS shares one thread scheduler per process: changing "threads"
+        # after another Highs object has started it makes every later run
+        # return an error. Reset the scheduler first (needed only when this
+        # runs in a process that already used HiGHS, e.g. the test suite).
+        highspy.Highs.resetGlobalScheduler(True)
         super().__init__(highspy, A, b, c)
         self.deadline = deadline
         self._model.setOptionValue("threads", 1)
@@ -59,13 +64,21 @@ class BudgetLP(LPBackend):
         return result
 
 
-class CaptureFeatures:
-    """Return the solver's actual encoder inputs without running a GNN."""
+class _CaptureEncoder:
+    """Return the solver's actual encoder inputs without running a GNN.
 
-    @staticmethod
-    def encoder(x, edge_index, node_type, batch, edge_attr):
+    bound_features = 1: record the node's local bounds in variable feature
+    columns 17/18 (the layout every model trained on this data uses)."""
+
+    bound_features = 1.0
+
+    def __call__(self, x, edge_index, node_type, batch, edge_attr):
         n = int((node_type == 0).sum())
         return x[:n].numpy().copy(), x[n:, :5].numpy().copy()
+
+
+class CaptureFeatures:
+    encoder = _CaptureEncoder()
 
 
 def checked_objective(A, b, c, x):
@@ -184,7 +197,7 @@ def collect(job):
     start = time.perf_counter()
     path = directory / f"traj_{tier}_{seed}_{idx}.npz"
     A, b, c = instance(tier, seed, idx)
-    protocol = json.dumps([1, tier, seed, idx, instance_hash(A, b, c), max_nodes,
+    protocol = json.dumps([2, tier, seed, idx, instance_hash(A, b, c), max_nodes,
                            time_limit, FRAC, EPS, highspy.Highs().version()])
     if path.exists():
         with np.load(path) as saved:

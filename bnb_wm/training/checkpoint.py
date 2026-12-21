@@ -131,9 +131,12 @@ def load_weights_only(model, path, device=None):
 
     # h_cons_proj is zero-initialised by design (no-op at load time).
     # Allow it to be absent from old checkpoints.
-    _ZERO_INIT_OK = {"dynamics.h_cons_proj.weight"}
+    _ZERO_INIT_OK = {"dynamics.h_cons_proj.weight", "encoder.bound_features"}
 
     missing, unexpected = model.load_state_dict(state, strict=False)
+    if "encoder.bound_features" in missing:
+        # Saved before local-bound features existed: keep the old layout.
+        model.encoder.bound_features.fill_(0.0)
     missing_bad = [k for k in missing if k not in _ZERO_INIT_OK]
     if missing_bad:
         raise RuntimeError(f"[load_weights_only] missing keys after migration: {missing_bad}")
