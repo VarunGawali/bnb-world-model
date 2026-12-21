@@ -288,6 +288,13 @@ edges. The parent's runner-up won on 98/345. Both children were expanded
 for 103 parents, with disjoint winner sets on 94. These are descriptive
 expert labels, with no measurement of model accuracy or solver speed.
 
+**Graph locality ([analysis](research/graph-locality-and-cut-generation.md), 2026-12-21).**
+Of 103 matched sibling pairs in the same pilot, the next SB winner was a
+remaining parent candidate sharing a tight row with the chosen variable
+in 39 down vs 8 up children. Restricting both rankings to candidates common
+to parent and both children gave 33 vs 8. This motivates a directional
+feature for the one-step check, with no hard neighborhood restriction.
+
 **Learned cut-mode choice (2026-12-11, `tools/cut_policy.py`,
 `results/cut_policy/`):** 330 easy instances (train seeds 10–29 = 200, test
 seeds 0, 2, 3, 30–39 = 130), each solved under none / none_b (exact repeat) /
@@ -675,3 +682,5 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
   increased it on 46 and tied on 35. No new training or solver runs.
 - 2026-12-21 — [Algorithmic reasoning and state abstraction](research/algorithmic-reasoning-child-decisions.md).
   Reviewed 16 papers and 345 saved transitions. No training or solver runs.
+- 2026-12-21 — [Graph dynamics and cuts](research/graph-locality-and-cut-generation.md).
+  Matched 103 sibling pairs and checked five sources. No solver or training changes.
