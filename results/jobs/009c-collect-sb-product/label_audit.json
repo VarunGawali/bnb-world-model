@@ -1,0 +1,22 @@
+{
+ "data/sb_product/easy": {
+  "nodes": 200,
+  "label_frac_mean": 0.3773291903734207,
+  "label_frac_median": 0.38850484788417816,
+  "action_set_frac_mean": 0.23869886095500498,
+  "share_label_frac_lt_0.1": 0.0,
+  "share_label_is_most_fractional": 0.045,
+  "share_stored_label_eq_sb_argmax": 1.0,
+  "spearman_sb_vs_frac_mean": 0.6812746298626964
+ },
+ "data/sb_product/medium": {
+  "nodes": 200,
+  "label_frac_mean": 0.3464205302298069,
+  "label_frac_median": 0.3485967665910721,
+  "action_set_frac_mean": 0.17313322170874962,
+  "share_label_frac_lt_0.1": 0.0,
+  "share_label_is_most_fractional": 0.02,
+  "share_stored_label_eq_sb_argmax": 1.0,
+  "spearman_sb_vs_frac_mean": 0.8614179365600576
+ }
+}
