@@ -106,3 +106,35 @@ def test_classical_mf_is_most_fractional_and_exact():
     r = s.solve(A, b, c)
     assert r.status == "optimal" and abs(r.objective - opt) < 1e-6
     assert picks and all(picks)
+
+
+def test_hybrid_updates_pc_from_neural_children_and_counts_calls():
+    A, b, c = gen_instance(100, 200, np.random.default_rng(2), 0.05)
+    s = NeuralBnBSolver(_model(), torch.device("cpu"),
+                        _cfg(branch_mode="hybrid", neural_max_depth=0))
+    picks = []
+    select = s._select_branch_var
+
+    def record(*args):
+        v, tokens = select(*args)
+        picks.append(v)
+        return v, tokens
+
+    s._select_branch_var = record
+    r = s.solve(A, b, c)
+    assert len(picks) == 1
+    j = picks[0]
+    assert s._pc._cnt_up[j] == s._pc._cnt_dn[j] == 1
+    assert r.diagnostics["policy_calls_by_depth"] == {0: 1}
+    assert r.diagnostics["hybrid_pc_time"] > 0
+    t = r.diagnostics["timing"]
+    assert r.model_time == t["encode"] + t["branch"]
+
+
+def test_extreme_policy_scores_still_pick_a_fractional_variable():
+    from types import SimpleNamespace
+    s = NeuralBnBSolver(_model(), torch.device("cpu"), _cfg())
+    s._policy_scores = lambda *args: torch.tensor([0., -20000., -15000.])
+    pick, _ = s._select_branch_var(None, None, np.array([0., .1, .4]),
+                                  np.array([1, 2]), SimpleNamespace(past_tokens=None), 0.)
+    assert pick == 2

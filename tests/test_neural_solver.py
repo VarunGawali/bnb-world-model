@@ -71,3 +71,25 @@ def test_history_window_caps_token_buffer(model):
     toks = solver._child_tokens(torch.randn(1, 32), torch.randn(10, 32), 0, past)
     assert toks[1.0].size(1) == 4                           # slid, not grown
     torch.testing.assert_close(toks[1.0][:, :3], past[:, 1:])
+
+
+@pytest.mark.parametrize("blend", [None, 0.2])
+def test_policy_skips_unused_history(model, monkeypatch, blend):
+    def forbidden(*args, **kwargs):
+        pytest.fail("unused dynamics call")
+
+    monkeypatch.setattr(model, "dynamics_step", forbidden)
+    monkeypatch.setattr(model, "dynamics_step_full", forbidden)
+    _, result = _solve(model, branch_mode="policy", mf_blend_alpha=blend)
+    assert result.status == "optimal" and result.n_nodes > 1
+
+
+@pytest.mark.parametrize("options", [dict(cut_mode="latent"), dict(node_selection="subtree")])
+def test_history_still_available_to_consumers(model, options):
+    from types import SimpleNamespace
+    cfg = SolverConfig(branch_mode="policy", **options)
+    solver = NeuralBnBSolver(model, torch.device("cpu"), cfg)
+    _, tokens = solver._select_branch_var(
+        torch.randn(3, 32), torch.randn(1, 32), np.full(3, 0.5),
+        np.arange(3), SimpleNamespace(past_tokens=None), 0.0)
+    assert all(t is not None for t in tokens.values())

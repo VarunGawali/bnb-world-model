@@ -299,13 +299,16 @@ class NeuralBnBSolver:
                 t_br = time.perf_counter()
                 sc = self._pc.scores(frac_idx, lp.x)
                 branch_var = int(frac_idx[int(np.argmax(sc))])
-                self._timing["branch"] += time.perf_counter() - t_br
-                self._diag["hybrid_pc_nodes"] = self._diag.get("hybrid_pc_nodes", 0) + 1
+                self._diag["hybrid_pc_time"] += time.perf_counter() - t_br
+                self._diag["hybrid_pc_nodes"] += 1
                 next_id = self._push_children(heap, node, branch_var, lp, global_ub,
                                               None, None, {1.0: None, -1.0: None}, next_id)
                 continue
 
             # encode
+            if cfg.branch_mode == "hybrid":
+                counts = self._diag["policy_calls_by_depth"]
+                counts[node.depth] = counts.get(node.depth, 0) + 1
             t_enc = time.perf_counter()
             h_vars, z = self._encode(lp.sol, node.var_lb, node.var_ub)
             self._timing["encode"] += time.perf_counter() - t_enc
@@ -374,7 +377,7 @@ class NeuralBnBSolver:
     def _reset_instance_state(self):
         from bnb_wm.solver.classical_bnb import _Pseudocosts
         self._cut_rng = np.random.default_rng(self.cfg.cut_random_seed)
-        self._pc = _Pseudocosts(self._n)          # PC-0 statistics (hybrid mode)
+        self._pc = _Pseudocosts(self._n) if self.cfg.branch_mode == "hybrid" else None
         self._lp: Optional[LPBackend] = None
         self._gomory_pool: Optional[list[CutData]] = None
         self._struct_cache = None
@@ -401,6 +404,9 @@ class NeuralBnBSolver:
             "ors_nodes": 0, "ors_cands_seen": 0, "ors_cands_survived": 0,
             "ors_single_survivor": 0, "ors_choice_changed": 0,
         }
+
+        if self._pc is not None:
+            self._diag.update(hybrid_pc_time=0.0, hybrid_pc_nodes=0, policy_calls_by_depth={})
 
     def _result(self, status, obj, sol, n_nodes, t0, gap) -> SolveResult:
         lp = self._lp
@@ -990,17 +996,18 @@ class NeuralBnBSolver:
 
         scores = self._policy_scores(h_vars, z, x_lp)
         frac_t = torch.as_tensor(frac_idx, dtype=torch.long, device=self.device)
+        if cfg.branch_mode in ("policy", "hybrid"):
+            # An arbitrarily negative logit must never select a fixed variable.
+            v = int(frac_idx[int(scores[frac_t].argmax())])
+            if not self._needs_history():
+                return v, same
+            return v, self._child_tokens(z, h_vars, v, node.past_tokens)
+
         masked = torch.full_like(scores, -1e4)
         masked[frac_t] = scores[frac_t]
 
         def _advance(var):
-            if not self._needs_history():          # nothing reads the tokens
-                return same
             return self._child_tokens(z, h_vars, var, node.past_tokens)
-
-        if cfg.branch_mode in ("policy", "hybrid"):
-            v = int(masked.argmax())
-            return v, _advance(v)
 
         if leaf_prob > cfg.leaf_prob_skip:
             self._diag["leaf_gate_skips"] += 1
@@ -1161,7 +1168,7 @@ class NeuralBnBSolver:
     def _pc_observe(self, node, child_obj):
         """Pseudocost update from a solved child LP (ClassicalBnBSolver convention).
         child_obj None = certified infeasible child."""
-        if node.branch_var is None or node.parent_lb is None:
+        if self._pc is None or node.branch_var is None or node.parent_lb is None:
             return
         j = node.branch_var
         f = (1.0 - node.branch_frac) if node.branch_dir > 0 else node.branch_frac
