@@ -243,6 +243,22 @@ run (17.02% → 16.72%) only through wall-clock timing noise at 300 s.
   overfit (516 features, ~79 training parents). Needs the lab trajectories
   (thousands of nodes with per-candidate SB scores) to decide.
 
+**Model-free diving baselines (2026-12-23, `tools/dive_baselines.py`,
+`results/dive_baselines/`, CPU):** first-solution primal gap to SCIP
+(easy: optimal ref, 60 s; medium: 120 s incumbent), same exact repair:
+| method | easy gap / time / LPs | medium gap / time / LPs |
+|---|---|---|
+| greedy | 9.87% / 0.003 s / 0 | 7.30% / 0.016 s / 0 |
+| root rounding | 6.37% / 0.011 s / 1 | 6.28% / 0.079 s / 1 |
+| LP dive k = 1 | **2.78%** / 0.065 s / 26.5 | **1.69%** / 0.37 s / 39.9 |
+| LP dive k = 4 | 3.17% / 0.027 s / 7.7 | 3.66% / 0.18 s / 11.3 |
+| LP dive k = 16 | 6.06% / 0.016 s / 3.0 | 5.36% / 0.12 s / 4.0 |
+Reading: a full LP dive costs < 0.4 s on medium (≈ 9 ms per LP), cheaper
+than one CPU encoder call per step. **Imagined diving cannot win on time
+here; it must win on decision quality** (beat k = 1 at similar cost, or k = 4
+at its cost using one root encoding + dynamics-only steps). Skipping LPs
+alone (k = 4, 16) costs 1.9–3.7 pt of gap on medium.
+
 **Dynamics-loss ablation on the old labels (lab job 010, recovered
 2026-12-23):** identical Phase-4 settings (easy + medium, batch 16, 10 epochs,
 from the same phase3_best), with vs without 0.5·L_dyn. Val policy accuracy
