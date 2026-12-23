@@ -35,7 +35,7 @@ plt.rcParams.update({
 ROWS = {
     "scip_default":       ("SCIP default",            "#000000", "X"),
     "scip_pscost":        ("SCIP, branching only",    "#666666", "X"),
-    "mf":                 ("Most-fractional",         "#888888", "o"),
+    "mf":                 ("Pseudocost (PC-0)",       "#888888", "o"),
     "sb1":                ("SB-1",                    "#bbbbbb", "o"),
     "sb4":                ("SB-4",                    "#555555", "o"),
     "sb8":                ("SB-8",                    "#222222", "o"),

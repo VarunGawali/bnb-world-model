@@ -29,7 +29,7 @@ SCIP, CLS, NEU = GROUPS
 MEDIUM = [
     ("SCIP default", SCIP, 2260, 0.73, 17.61),
     ("SCIP, branching only", SCIP, 5289, 1.00, 17.05),
-    ("Most-fractional", CLS, 4645, 3.20, 17.87),
+    ("Pseudocost (PC-0)", CLS, 4645, 3.20, 17.87),
     ("SB-1", CLS, 4660, 3.51, 18.04),
     ("SB-4", CLS, 3492, 3.48, 17.59),
     ("SB-8", CLS, 3140, 3.81, 17.76),
@@ -43,7 +43,7 @@ MEDIUM = [
 HARD = [
     ("SCIP default", SCIP, 1343, 2.82, 34.31),
     ("SCIP, branching only", SCIP, 970, 2.07, 34.09),
-    ("Most-fractional", CLS, 2307, 0.81, 31.64),
+    ("Pseudocost (PC-0)", CLS, 2307, 0.81, 31.64),
     ("SB-1", CLS, 1830, 1.79, 32.46),
     ("SB-4", CLS, 588, 2.49, 33.79),
     ("SB-8", CLS, 465, 2.86, 34.09),
@@ -119,9 +119,9 @@ def primal_gap_bars(out):
 # label offsets (points) per method, chosen to avoid collisions
 LABELS = {
     "medium": {"SCIP default": (10, -16), "SCIP, branching only": (-14, -18),
-               "Most-fractional": (-34, 30), "SB-1": (12, 16), "Policy (imitation)": (12, -12),
+               "Pseudocost (PC-0)": (-34, 30), "SB-1": (12, 16), "Policy (imitation)": (12, -12),
                "+ MF-blend": (12, -4), "+ Rollout (K=3)": (10, 8), "Neural-Best": (-14, 12)},
-    "hard": {"SCIP default": (10, 8), "SB-8": (10, 14), "Most-fractional": (-12, -16),
+    "hard": {"SCIP default": (10, 8), "SB-8": (10, 14), "Pseudocost (PC-0)": (-12, -16),
              "Policy (imitation)": (-12, -18), "+ MF-blend": (10, 12),
              "+ Rollout (K=3)": (-12, -16), "Neural-Best": (-14, -16)},
 }

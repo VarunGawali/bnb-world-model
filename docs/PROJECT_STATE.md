@@ -694,6 +694,8 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
 
 ## 7. Session log
 
+- 2026-12-23: report, deck and figures relabelled: solver-level "Most-fractional" → "Pseudocost (PC-0)" with a definition; MF-blend unchanged.
+
 - 2026-09 → 11: rebuttal work — diagnosed and fixed the time-limit bug, built
   benchmark/analysis tooling, ran corrected benchmark on the server, wrote the
   MTech report, full code read-through, updated the presentation, created this
