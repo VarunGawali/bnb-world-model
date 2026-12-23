@@ -1,0 +1,86 @@
+{
+ "held_out_files": 491,
+ "paths": 300,
+ "results": {
+  "checkpoints/highs_retrain/phase3_best.pt": {
+   "components": {
+    "z_mse": 0.027009974903582284,
+    "z_copy_mse": 0.02081005328063232,
+    "z_rel_err": 1.4081982548897292,
+    "z_cos": 0.9994004811843237,
+    "z_spread": 0.10307803057134152,
+    "hv_mse": 20.57416950861613,
+    "hv_copy_mse": 0.16131716781295835,
+    "bound_huber": 0.1503246651437803,
+    "reward_huber": 1.5358063739538192,
+    "bound_target_abs": 0.941930220623811
+   },
+   "L_dyn_mean": 21.544244594573975,
+   "L_dyn_median": 21.578304290771484,
+   "n": 300,
+   "rel_change_encoder": 0.0,
+   "rel_change_dynamics": 0.0,
+   "rel_change_policy": 0.0
+  },
+  "checkpoints/retrain_v2/joint_nodyn/phase4_best.pt": {
+   "components": {
+    "z_mse": 0.3559398411214352,
+    "z_copy_mse": 0.039913372774608435,
+    "z_rel_err": 12.16328129936722,
+    "z_cos": 0.9867789010206859,
+    "z_spread": 0.19810846847792465,
+    "hv_mse": 13.925292456944783,
+    "hv_copy_mse": 0.18165606184241673,
+    "bound_huber": 0.10196601730848973,
+    "reward_huber": 0.584424559318771,
+    "bound_target_abs": 0.941930220623811
+   },
+   "L_dyn_mean": 14.724427270889283,
+   "L_dyn_median": 14.742764949798584,
+   "n": 300,
+   "rel_change_encoder": 0.08551763260218319,
+   "rel_change_dynamics": 0.0,
+   "rel_change_policy": 0.11283665487754896
+  },
+  "checkpoints/retrain_v2/joint/phase4_best.pt": {
+   "components": {
+    "z_mse": 0.002286511803783166,
+    "z_copy_mse": 0.003822159684204962,
+    "z_rel_err": 0.6447677395288499,
+    "z_cos": 0.9982656735181809,
+    "z_spread": 0.06500581858679652,
+    "hv_mse": 0.02639649190551912,
+    "hv_copy_mse": 0.03197494299539055,
+    "bound_huber": 0.003402020672468401,
+    "reward_huber": 0.0018883863635755914,
+    "bound_target_abs": 0.941930220623811
+   },
+   "L_dyn_mean": 0.0344831008107091,
+   "L_dyn_median": 0.018107418902218342,
+   "n": 300,
+   "rel_change_encoder": 0.0940964036973128,
+   "rel_change_dynamics": 0.23830184244562558,
+   "rel_change_policy": 0.1664643465443183
+  },
+  "checkpoints/retrain_v2/heads/phase4_best.pt": {
+   "components": {
+    "z_mse": 0.027009976419697827,
+    "z_copy_mse": 0.02081005118515653,
+    "z_rel_err": 1.4081989255486227,
+    "z_cos": 0.9994004815816879,
+    "z_spread": 0.1030780137826999,
+    "hv_mse": 20.57416955312093,
+    "hv_copy_mse": 0.1613171683003505,
+    "bound_huber": 0.15032463250684183,
+    "reward_huber": 1.5358063046137491,
+    "bound_target_abs": 0.941930220623811
+   },
+   "L_dyn_mean": 21.544244594573975,
+   "L_dyn_median": 21.578306198120117,
+   "n": 300,
+   "rel_change_encoder": 0.0,
+   "rel_change_dynamics": 0.0,
+   "rel_change_policy": 0.14616369338571986
+  }
+ }
+}
