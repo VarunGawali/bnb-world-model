@@ -27,10 +27,20 @@ common:
 
 rows:
   # ---- classical, same Python/HiGHS harness ----
+  # NOTE: "mf" is NOT most-fractional: the classical solver ignores
+  # branch_mode, so sb_init 0 = PC-0 (pseudocost product rule, priors 1, i.e.
+  # most-fractional until child LPs are observed). Kept for old results.
   mf:          {solver: classical, sb_init: 0, eta: 99}
+  pc0:         {solver: classical, sb_init: 0, eta: 99}
+  mf_true:     {solver: classical, sb_init: 0, eta: 99, branch_rule: mf}
   sb1:         {solver: classical, sb_init: 1, eta: 1}
   sb4:         {solver: classical, sb_init: 4, eta: 4}
   sb8:         {solver: classical, sb_init: 8, eta: 4}
+
+  # ---- hybrid: neural policy down to depth d, PC-0 (no encoder) below ----
+  hybrid_d0: {solver: neural, branch_mode: hybrid, neural_max_depth: 0, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0}
+  hybrid_d3: {solver: neural, branch_mode: hybrid, neural_max_depth: 3, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0}
+  hybrid_d6: {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0}
 
   # ---- SCIP (single thread) ----
   scip_default:    {solver: scip, variant: default, save_solution: true}
@@ -76,4 +86,6 @@ groups:
               paper_policy, paper_mf_blend, paper_policy_cuts, paper_rollout,
               paper_rollout_size, paper_neural_best]
   depth:     [paper_policy, rollout_k1, rollout_k2, rollout_k3]
+  # branching study after the v3 retrain (genuine MF vs PC-0 vs neural / hybrid)
+  branching: [mf_true, pc0, sb4, paper_policy, hybrid_d0, hybrid_d3, hybrid_d6]
   cuts:      [paper_policy, cuts_random, cuts_violation, cuts_attention]

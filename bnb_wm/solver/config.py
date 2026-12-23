@@ -35,6 +35,11 @@ class SolverConfig:
     # ------------------------------------------------------------------ #
     # "most_fractional" | "random" | "policy" | "rollout" | "dyn_pseudo"
     branch_mode: str = "rollout"
+    # branch_mode="hybrid": neural policy (no lookahead) at nodes with
+    # depth <= neural_max_depth; below that, PC-0 pseudocost branching with
+    # NO encoder call (the encoder is most of the per-node cost). Requires
+    # node_selection="bound" and cut_mode="none".
+    neural_max_depth: int = 0
 
     # ------------------------------------------------------------------ #
     # Lookahead (rollout)                                                  #

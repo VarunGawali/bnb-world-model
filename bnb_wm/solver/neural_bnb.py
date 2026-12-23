@@ -81,6 +81,11 @@ class Node:
     priority: float = 0.0
     past_tokens: Optional[torch.Tensor] = None
     warm_basis: Optional[tuple] = None
+    # branching that created this node (for pseudocost updates)
+    branch_var: Optional[int] = None
+    branch_dir: float = 0.0
+    branch_frac: float = 0.0
+    parent_lb: Optional[float] = None
 
     def __lt__(self, other):
         return self.priority > other.priority
@@ -178,6 +183,9 @@ class NeuralBnBSolver:
         self._A, self._b, self._c = A, b, c
         self._m0, self._n = A.shape
 
+        if cfg.branch_mode == "hybrid" and (cfg.node_selection != "bound"
+                                            or cfg.cut_mode != "none"):
+            raise ValueError("branch_mode='hybrid' needs node_selection='bound' and cut_mode='none'")
         self._reset_instance_state()
         self._lp_init()  # creates self._lp
 
@@ -250,6 +258,7 @@ class NeuralBnBSolver:
             # prunes; a time limit or solver failure must not drop the node.
             if not lp.feasible:
                 if lp.status == "infeasible":
+                    self._pc_observe(node, None)
                     self._diag["g3_infeasible"] += 1
                     continue
                 if lp.status == "time_limit":
@@ -259,6 +268,7 @@ class NeuralBnBSolver:
                 unresolved.append(node)
                 self._diag["lp_unresolved"] += 1
                 continue
+            self._pc_observe(node, lp.obj)
             if lp.obj >= global_ub - 1e-6:
                 self._diag["g3_dominated"] += 1
                 continue
@@ -280,14 +290,25 @@ class NeuralBnBSolver:
                     global_ub, best_sol, status = obj, sol, "feasible"
                     self._diag["primal_heur_hits"] += 1
 
+            frac_idx = np.where((lp.x > 1e-4) & (lp.x < 1 - 1e-4))[0]
+            if len(frac_idx) == 0:
+                continue
+
+            if cfg.branch_mode == "hybrid" and node.depth > cfg.neural_max_depth:
+                # Below the neural depth: PC-0 pseudocost branching, no encoder.
+                t_br = time.perf_counter()
+                sc = self._pc.scores(frac_idx, lp.x)
+                branch_var = int(frac_idx[int(np.argmax(sc))])
+                self._timing["branch"] += time.perf_counter() - t_br
+                self._diag["hybrid_pc_nodes"] = self._diag.get("hybrid_pc_nodes", 0) + 1
+                next_id = self._push_children(heap, node, branch_var, lp, global_ub,
+                                              None, None, {1.0: None, -1.0: None}, next_id)
+                continue
+
             # encode
             t_enc = time.perf_counter()
             h_vars, z = self._encode(lp.sol, node.var_lb, node.var_ub)
             self._timing["encode"] += time.perf_counter() - t_enc
-
-            frac_idx = np.where((lp.x > 1e-4) & (lp.x < 1 - 1e-4))[0]
-            if len(frac_idx) == 0:
-                continue
             n_frac = int(len(frac_idx))
 
             # Gate 6: neural prune (UNSAFE)
@@ -331,31 +352,8 @@ class NeuralBnBSolver:
             self._timing["branch"] += time.perf_counter() - t_br
 
             # children (lazy LPs)
-            for direction, fix in ((1.0, 1.0), (-1.0, 0.0)):
-                vlb = node.var_lb.copy()
-                vub = node.var_ub.copy()
-                if fix == 1.0:
-                    vlb[branch_var] = 1.0
-                else:
-                    vub[branch_var] = 0.0
-                if np.any(vlb > vub + 1e-9):
-                    continue
-                if node.lb >= global_ub - 1e-6:
-                    continue
-
-                priority = self._child_priority(
-                    z, h_vars, branch_var, direction, node, lp.obj)
-
-                heapq.heappush(heap, Node(
-                    lb=node.lb,
-                    depth=node.depth + 1,
-                    var_lb=vlb, var_ub=vub,
-                    node_id=next_id, parent_id=node.node_id,
-                    priority=priority,
-                    past_tokens=child_tokens[direction],
-                    warm_basis=lp.basis,
-                ))
-                next_id += 1
+            next_id = self._push_children(heap, node, branch_var, lp, global_ub,
+                                          z, h_vars, child_tokens, next_id)
 
         trace.maybe(n_nodes, global_ub, heap, unresolved, force=True)
         self._diag["trace"] = trace.points
@@ -374,7 +372,9 @@ class NeuralBnBSolver:
     # ==================================================================
 
     def _reset_instance_state(self):
+        from bnb_wm.solver.classical_bnb import _Pseudocosts
         self._cut_rng = np.random.default_rng(self.cfg.cut_random_seed)
+        self._pc = _Pseudocosts(self._n)          # PC-0 statistics (hybrid mode)
         self._lp: Optional[LPBackend] = None
         self._gomory_pool: Optional[list[CutData]] = None
         self._struct_cache = None
@@ -994,9 +994,11 @@ class NeuralBnBSolver:
         masked[frac_t] = scores[frac_t]
 
         def _advance(var):
+            if not self._needs_history():          # nothing reads the tokens
+                return same
             return self._child_tokens(z, h_vars, var, node.past_tokens)
 
-        if cfg.branch_mode == "policy":
+        if cfg.branch_mode in ("policy", "hybrid"):
             v = int(masked.argmax())
             return v, _advance(v)
 
@@ -1123,6 +1125,56 @@ class NeuralBnBSolver:
             v1mag = v.max(dim=1).values.tolist()
 
         return q_shallow, v1mag
+
+    def _push_children(self, heap, node, branch_var, lp, global_ub,
+                       z, h_vars, child_tokens, next_id):
+        """Create the two children (lazy LPs) of branching on branch_var."""
+        x_j = float(lp.x[branch_var])
+        frac = x_j - np.floor(x_j)
+        for direction, fix in ((1.0, 1.0), (-1.0, 0.0)):
+            vlb = node.var_lb.copy()
+            vub = node.var_ub.copy()
+            if fix == 1.0:
+                vlb[branch_var] = 1.0
+            else:
+                vub[branch_var] = 0.0
+            if np.any(vlb > vub + 1e-9):
+                continue
+            if node.lb >= global_ub - 1e-6:
+                continue
+            priority = (-lp.obj if z is None else
+                        self._child_priority(z, h_vars, branch_var, direction, node, lp.obj))
+            heapq.heappush(heap, Node(
+                lb=node.lb,
+                depth=node.depth + 1,
+                var_lb=vlb, var_ub=vub,
+                node_id=next_id, parent_id=node.node_id,
+                priority=priority,
+                past_tokens=child_tokens[direction],
+                warm_basis=lp.basis,
+                branch_var=int(branch_var), branch_dir=direction,
+                branch_frac=frac, parent_lb=float(lp.obj),
+            ))
+            next_id += 1
+        return next_id
+
+    def _pc_observe(self, node, child_obj):
+        """Pseudocost update from a solved child LP (ClassicalBnBSolver convention).
+        child_obj None = certified infeasible child."""
+        if node.branch_var is None or node.parent_lb is None:
+            return
+        j = node.branch_var
+        f = (1.0 - node.branch_frac) if node.branch_dir > 0 else node.branch_frac
+        gain = (abs(self._c[j]) * 10.0 if child_obj is None
+                else max(child_obj - node.parent_lb, 0.0))
+        self._pc.update(j, int(node.branch_dir), gain, max(f, 1e-9))
+
+    def _needs_history(self) -> bool:
+        """Does any component read the dynamics token history?"""
+        cfg = self.cfg
+        return not (cfg.branch_mode in ("policy", "most_fractional", "random", "hybrid")
+                    and cfg.node_selection == "bound"
+                    and cfg.cut_mode != "latent")
 
     def _child_priority(self, z, h_vars, branch_var, direction, node, lp_obj):
         cfg = self.cfg

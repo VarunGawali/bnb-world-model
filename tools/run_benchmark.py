@@ -145,6 +145,7 @@ def _run_ours(kind, cfg_dict, A, b, c, tl, nl, ref_x):
     cfg_dict = dict(cfg_dict)
     sb_init = cfg_dict.pop("sb_init", None)
     eta = cfg_dict.pop("eta", None)
+    branch_rule = cfg_dict.pop("branch_rule", "pc")
     tl = cfg_dict.pop("time_limit", tl)
     if kind == "classical":
         from bnb_wm.solver.classical_bnb import ClassicalBnBSolver
@@ -152,7 +153,8 @@ def _run_ours(kind, cfg_dict, A, b, c, tl, nl, ref_x):
                            ors_cascade=False, katz_weight=0.0,
                            node_selection="bound", primal_heuristic=True,
                            time_limit=tl, node_limit=nl, exact=True)
-        solver = ClassicalBnBSolver(config=cfg, sb_init=sb_init, eta=eta)
+        solver = ClassicalBnBSolver(config=cfg, sb_init=sb_init, eta=eta,
+                                    branch_rule=branch_rule)
         model_time, decision_lps = 0.0, None
     else:
         from bnb_wm.solver.neural_bnb import NeuralBnBSolver
@@ -179,7 +181,7 @@ def _run_ours(kind, cfg_dict, A, b, c, tl, nl, ref_x):
         "cuts_added": int(r.cuts_added),
         "cut_validity": _cut_check(cuts, {"own_incumbent": sol, "reference": ref_x}),
         "trace": d.pop("trace", []),
-        "resolved_config": d.pop("config", None) or {**cfg_dict, "sb_init": sb_init, "eta": eta},
+        "resolved_config": d.pop("config", None) or {**cfg_dict, "sb_init": sb_init, "eta": eta, "branch_rule": branch_rule},
         "diagnostics": d,
     }
     if sol is not None:

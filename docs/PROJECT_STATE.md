@@ -30,7 +30,7 @@ benchmark config was added (2026-11-13), and every version of
 candidates with `pc.score` when no SB budget is set. So every **solver-level**
 "MF / Most-fractional" row (tables below, zero-half and cut-policy studies,
 the MTech report and deck) is **PC-0: product pseudocost, no SB
-initialisation** (ties → lowest-index fractional variable). Node-level MF and
+initialisation** (pseudocost sums start at 1, so with no observations every candidate scores f·(1−f): it *starts as most-fractional* and becomes pseudocost branching as child LPs are observed). Node-level MF and
 the neural "MF-blend" rows use true fractionality. A genuine MF solver row
 does not exist yet.
 
@@ -503,6 +503,16 @@ GPU retrain):**
   imagined states.
 
 ## 5. Decisions
+
+- **Code prep for the two backup tracks (2026-12-23, no lab jobs):**
+  `ClassicalBnBSolver(branch_rule="mf")` = genuine most-fractional (rows
+  `mf_true`, `pc0`; old `mf` kept = PC-0); `NeuralBnBSolver` no longer computes
+  dynamics history that nothing reads (policy / hybrid / MF with best-bound
+  order; results identical, tested); `branch_mode="hybrid"` = neural policy to
+  depth `neural_max_depth`, PC-0 with no encoder call below (rows
+  `hybrid_d0/d3/d6`, group `branching`); `tools/dive_baselines.py` =
+  model-free primal baselines (greedy, root rounding, LP diving k = 1/4/16,
+  same exact repair). Tests: `tests/test_branch_rules.py`.
 
 - **Local-bound features (2026-12-21):** the encoder never saw a node's
   fixings (variable feature cols 17/18 were constant 0/1). New models carry

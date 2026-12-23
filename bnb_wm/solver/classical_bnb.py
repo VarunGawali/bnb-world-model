@@ -172,6 +172,13 @@ class ClassicalBnBSolver:
         Max SB candidates per node.  0 = pure pseudocost.  None = full SB.
     eta : int
         Reliability threshold.
+    branch_rule : "pc" (default) or "mf"
+        "pc": reliability / pseudocost product rule (with sb_init = 0 this is
+        "PC-0": pseudocosts start at 1, so it begins as most-fractional and
+        becomes pseudocost branching as child LPs are observed). Note that
+        config.branch_mode is NOT read by this solver.
+        "mf": genuine most-fractional branching (argmax min(f, 1-f)); no SB,
+        pseudocosts still recorded but unused.
     """
 
     def __init__(
@@ -179,7 +186,11 @@ class ClassicalBnBSolver:
         config: Optional[SolverConfig] = None,
         sb_init: int = 4,
         eta: int = 4,
+        branch_rule: str = "pc",
     ):
+        if branch_rule not in ("pc", "mf"):
+            raise ValueError(f"unknown branch_rule {branch_rule!r}")
+        self.branch_rule = branch_rule
         self.cfg = config or SolverConfig(
             branch_mode="most_fractional",
             cut_mode="none",
@@ -402,6 +413,11 @@ class ClassicalBnBSolver:
         pc = self._pc
         eta = self.eta
         sb_budget = self.sb_init  # None = unlimited
+
+        if self.branch_rule == "mf":
+            fr = np.minimum(lp.x[frac_idx] - np.floor(lp.x[frac_idx]),
+                            np.ceil(lp.x[frac_idx]) - lp.x[frac_idx])
+            return int(frac_idx[int(np.argmax(fr))])
 
         # Identify unreliable candidates
         unreliable = [j for j in frac_idx if not pc.is_reliable(j, eta)]
