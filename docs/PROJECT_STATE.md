@@ -1,6 +1,6 @@
 # Project state
 
-Last updated: 2026-12-21. Update this file at the end of every work session.
+Last updated: 2026-12-23. Update this file at the end of every work session.
 
 ## 1. Where things stand
 
@@ -17,7 +17,14 @@ Last updated: 2026-12-21. Update this file at the end of every work session.
   The v2 training fixes improved transition fit. The [backup review](research/tree-value-backups.md)
   proposes testing a remaining-work target on real children before deeper imagination.
 
-## 2. Corrected results (all numbers valid)
+## 2. Corrected results and baseline definitions
+
+**Baseline audit (2026-12-23).** The saved easy solver row `results/v3/easy_mf.jsonl`
+used product pseudocost branching (PC), updated from child LPs. The offline
+`sb_imitation_eval.py` uses genuine most-fractional (MF). All 30 saved easy
+runs evaluated PC with no SB probes. See [code and evidence](research/hybrid-branching-and-selective-inference.md#baseline-correction-before-interpreting-job-016).
+The historical medium and hard tables below retain their published labels
+pending verification of their generating code and manifests.
 
 Harness: `NeuralBnBSolver` / `ClassicalBnBSolver` after the time-limit fix,
 checkpoint `phase4_final.pt`, generator seeds 0, 2, 3 (seed 1 was the dev
@@ -117,7 +124,7 @@ Easy: ours beats our Gomory pool on 30/30 and SCIP's zero-half on 29/30
 violated odd sets found, ~14 cuts/inst; the incumbent-based gap is large).
 
 **Zero-half end-to-end (2026-12-11, `tools/zerohalf_e2e.py`,
-`results/zerohalf_e2e/`):** classical harness, MF branching, best bound; only
+`results/zerohalf_e2e/`):** classical harness, PC branching, best bound. Only
 the cut mode differs (zh_root = 10 rounds × 20 at the root; zh_tree = root +
 1 round per node to depth 10, budget 200). All solutions verified.
 | | none | Gomory | zh_root | zh_tree |
@@ -277,9 +284,9 @@ targets = stored SB):** no gain — pair linear Δρ −0.067, MLP −0.016;
 parent-only equally bad; shuffled ±0. Inconclusive for lookahead given the
 labels; redo on product-SB data if needed.
 **Full-solver easy benchmark, raw policy (2026-12-12, CPU, `results/v3/`):**
-30 instances, 300 s: MF solves 100% (SGM 1,455 nodes, 6.5 s); joint-v2 raw
+30 instances, 300 s: PC solves 100% (SGM 1,455 nodes, 6.5 s); joint-v2 raw
 policy 67% (4,638 nodes, 100.5 s); old raw policy 60% (5,416, 141.8 s); both
-far worse than MF (p < 1e-6), joint vs old n.s. — consistent with the
+far worse than PC (p < 1e-6), joint vs old n.s. — consistent with the
 label diagnosis (policy imitates an anti-fractional score).
 **Product-SB collector (Codex, `tools/collect_sb_product.py`, archived report):**
 features captured from the solver's own `_encode` (round-trip logits exact),
@@ -323,7 +330,7 @@ Reading: (1) on 130 test instances root zero-half is **not** time-neutral
 nodes (−25% SGM; 85/330 instances get *larger* trees). (2) The 17% oracle
 headroom is real w.r.t. timing noise (1%) but **no root feature predicts it**
 (all |Spearman| ≤ 0.16) → much of it is likely tree-search performance
-variability (cuts change LP solutions → different MF branching path), which
+variability (cuts change LP solutions → different PC branching path), which
 the exact-repeat control does not capture. (3) Benefit grows with difficulty:
 on instances where none takes > 10 s, zh_root is 0.96× time (nodes 0.72×),
 zh_r2 0.94×; on < 10 s instances cuts cost 4–13%. → next: a *dynamic*
@@ -401,6 +408,10 @@ and "optimal" only when no open/unresolved node remains. Tests:
 `tests/test_lp_status.py`.
 
 ## 4. Known issues
+
+The `mf` benchmark name is misleading. Implement a distinct pure MF arm
+before making new solver comparisons. Preserve raw records. Check older
+report labels against the benchmark revision before publication.
 
 **Rollout target mismatch (2026-12-14).** The reward head predicts changes in
 normalized bound progress and the terminal value head predicts progress already
@@ -545,6 +556,15 @@ GPU retrain):**
 
 ## 6. Plan
 
+**Two fallback studies (2026-12-23, proposed).** Inspect job 016 JSON for
+all four checkpoint paths, then separate offline imitation from solver time.
+Compare one [neural decision at the root](research/hybrid-branching-and-selective-inference.md)
+followed by PC against PC alone, pure MF and the cheap matched alternative.
+For [imagined diving](research/imagined-diving-and-dynamics-objectives.md)
+first measure stopping repair with deletion. Compare short dives against a
+direct scorer with identical locks, LP schedule, repair and time. Neither
+proposal requires changing the current lab queue.
+
 **Proposed dynamics check after product-SB evaluation (2026-12-21).**
 Compare a frozen policy on parent, imagined and real child embeddings with
 the same inherited candidate list. Swap sibling directions as a control.
@@ -560,7 +580,7 @@ only after the real-state score helps. See [protocol](research/tree-value-backup
 **Next-week target (2026-12-12): one clean positive result + an ablation per
 component.** Main line: lookahead correction at scale (lab job 009). Backup
 lines running in parallel:
-- B1 full-solver result: joint-v2 policy vs old policy vs MF on easy (CPU,
+- B1 full-solver result: joint-v2 policy vs old policy vs PC on easy (CPU,
   `results/v3/`), then medium on the lab GPU.
 - B2 dynamics as representation learning: job 010 = joint settings without
   L_dyn; if joint (with L_dyn) beats it on policy quality, the dynamics loss
@@ -586,8 +606,8 @@ lines running in parallel:
 **Next research direction: imagined diving** (learned primal heuristic).
 Fix variables one at a time; between real LP re-solves, advance the state with
 `dynamics_step_full` instead of solving an LP; track Set Cover row coverage
-exactly; greedy repair + redundancy removal at the end guarantees a feasible
-cover. Parameter `k` = imagined steps between real LPs (`k=1` ordinary learned
+exactly. Reject locks that leave an uncovered row with no free option.
+Repair and verify the cover. Parameter `k` = fixings between LP solves (`k=1` ordinary learned
 dive, `k=∞` fully imagined). Aim: good solutions fast (primal gap / primal
 integral), not optimality proofs.
 
@@ -701,3 +721,5 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
   Reviewed 16 papers and 345 saved transitions. No training or solver runs.
 - 2026-12-21 — [Graph dynamics and cuts](research/graph-locality-and-cut-generation.md).
   Matched 103 sibling pairs and checked five sources. No solver or training changes.
+- 2026-12-23 — [Hybrid branching](research/hybrid-branching-and-selective-inference.md) and [imagined diving](research/imagined-diving-and-dynamics-objectives.md).
+  Audited PC vs MF and [replayed 100 roots and 103 sibling pairs](research/fallback-evidence-2026-12-23.md). No new training or solver runs.
