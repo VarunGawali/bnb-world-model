@@ -31,8 +31,15 @@ candidates with `pc.score` when no SB budget is set. So every **solver-level**
 "MF / Most-fractional" row (tables below, zero-half and cut-policy studies,
 the MTech report and deck) is **PC-0: product pseudocost, no SB
 initialisation** (pseudocost sums start at 1, so with no observations every candidate scores f·(1−f): it *starts as most-fractional* and becomes pseudocost branching as child LPs are observed). Node-level MF and
-the neural "MF-blend" rows use true fractionality. A genuine MF solver row
-does not exist yet.
+the neural "MF-blend" rows use true fractionality. New solver comparisons
+use `mf_true` for genuine MF and `pc0` for the historical rule.
+
+**CPU pilot (2026-12-23, `ab760ea`).** [Branching and diving notes](research/branching-diving-pilot-2026-12-23.md).
+Easy seeds 0, 2, 3 (30 instances), median primal gap to saved optima:
+greedy 9.58%, root rounding 6.01%, single-repair k=1 / 4 dives 2.46% / 3.07%,
+bounded directed dives 3.24% / 4.88%. Different work budgets. All 180 covers
+independently verified. The seven branching rows passed a 32-node smoke run
+on one instance with the old checkpoint. No v3 solver result yet.
 
 Harness: `NeuralBnBSolver` / `ClassicalBnBSolver` after the time-limit fix,
 checkpoint `phase4_final.pt`, generator seeds 0, 2, 3 (seed 1 was the dev
@@ -49,7 +56,7 @@ primal gap; SGM nodes (shift 10) = throughput, not tree size.
 |---|---|---|---|---|
 | SCIP default | **0.73%** | 17.61% | — | 2,260 |
 | SCIP branching-only | 1.00% | **17.05%** | — | 5,289 |
-| Most-fractional | 3.20% | 17.87% | **0.043** | 4,645 |
+| PC-0 | 3.20% | 17.87% | **0.043** | 4,645 |
 | SB-1 / SB-4 / SB-8 | 3.51 / 3.48 / 3.81% | 18.04 / 17.59 / 17.76% | .047/.053/.056 | 4,660/3,492/3,140 |
 | Policy (imitation) | 6.11% | 23.25% | 0.066 | 2,711 |
 | + MF-blend | 4.47% | 18.72% | 0.054 | 1,960 |
@@ -64,7 +71,7 @@ primal gap; SGM nodes (shift 10) = throughput, not tree size.
 |---|---|---|---|---|
 | SCIP default | 2.82% | 34.31% | — | 1,343 |
 | SCIP branching-only | 2.07% | 34.09% | — | 970 |
-| Most-fractional | **0.81%** | **31.64%** | **0.019** | 2,307 |
+| PC-0 | **0.81%** | **31.64%** | **0.019** | 2,307 |
 | SB-1 / SB-4 / SB-8 | 1.79 / 2.49 / 2.86% | 32.46 / 33.79 / 34.09% | .028/.034/.043 | 1,830/588/465 |
 | Policy (imitation) | 3.38% | 35.47% | 0.039 | 2,711 |
 | + MF-blend | 1.95% | 31.91% | 0.029 | 1,566 |
@@ -396,7 +403,7 @@ policy; K = 3 significantly worse (p = 0.027). Not shown in report or deck
 - Neural-Best beats imitation on proven gap on 29/30 medium and 15/15 hard
   instances (Wilcoxon p ≤ 1e-4).
 - Hard tier: Neural-Best primal gap 1.69% beats SCIP (2.82 / 2.07%) and all
-  SB variants (1.79–2.86%); proven gap within 0.1 pt of most-fractional;
+  SB variants (1.79–2.86%); proven gap within 0.1 pt of PC-0;
   primal integral matches SB-1.
 - Every returned solution independently verified feasible; no uncertified prune.
 
@@ -417,9 +424,8 @@ and "optimal" only when no open/unresolved node remains. Tests:
 
 ## 4. Known issues
 
-The `mf` benchmark name is misleading. Implement a distinct pure MF arm
-before making new solver comparisons. Preserve raw records. Check older
-report labels against the benchmark revision before publication.
+The MTech report and deck still need the PC-0 label correction for the
+historical solver rows. Keep the raw records and node-level MF labels intact.
 
 **Rollout target mismatch (2026-12-14).** The reward head predicts changes in
 normalized bound progress and the terminal value head predicts progress already
@@ -462,9 +468,8 @@ GPU retrain):**
   metadata. `analyze_benchmark.py` merges on the same key and can mark a
   contradictory bound/incumbent pair "certified". `incumbent_check` has no
   [0, 1] bound check.
-- Policy and MF-blend modes call the dynamics model at every node for history
-  nobody reads (`neural_bnb.py` ~993) — slows those rows; reported policy /
-  MF-blend throughput is pessimistic.
+- Historical policy and MF-blend timings include unused dynamics history.
+  Fixed in `462d79a`. Rebenchmark on target hardware before claiming speedup.
 - README still claims 100% completion.
 
 **Bugs:**
@@ -574,14 +579,14 @@ GPU retrain):**
 
 ## 6. Plan
 
-**Two fallback studies (2026-12-23, proposed).** Inspect job 016 JSON for
-all four checkpoint paths, then separate offline imitation from solver time.
-Compare one [neural decision at the root](research/hybrid-branching-and-selective-inference.md)
-followed by PC against PC alone, pure MF and the cheap matched alternative.
+**Two fallback studies (2026-12-23).** Inspect job 016 JSON for all four
+checkpoint paths. It measures static imitation against MF and SB. PC-0
+depends on the LP history, so use the `branching` group on fresh instances
+to compare the validated policy, hybrid depths, PC-0, genuine MF and SB-4.
 For [imagined diving](research/imagined-diving-and-dynamics-objectives.md)
-first measure stopping repair with deletion. Compare short dives against a
-direct scorer with identical locks, LP schedule, repair and time. Neither
-proposal requires changing the current lab queue.
+compare the new [within-parent ranking proposal](research/branching-diving-pilot-2026-12-23.md#next-decision)
+against a direct scorer, keeping LP schedules, repair and time matched.
+No changes to the lab queue.
 
 **Proposed dynamics check after product-SB evaluation (2026-12-21).**
 Compare a frozen policy on parent, imagined and real child embeddings with
@@ -741,3 +746,5 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
   Matched 103 sibling pairs and checked five sources. No solver or training changes.
 - 2026-12-23 — [Hybrid branching](research/hybrid-branching-and-selective-inference.md) and [imagined diving](research/imagined-diving-and-dynamics-objectives.md).
   Audited PC vs MF and [replayed 100 roots and 103 sibling pairs](research/fallback-evidence-2026-12-23.md). No new training or solver runs.
+- 2026-12-23 — Verified shared branching changes, isolated PC timing and added
+  [paired CPU dive controls](research/branching-diving-pilot-2026-12-23.md). 514 tests passed, two known dataset failures. No lab jobs.

@@ -34,7 +34,7 @@ decisions, what changed) — that file is how context carries between sessions.
 |---|---|
 | `bnb_wm/model/` | `encoder.py`, `dynamics.py`, `heads.py`, `world_model.py` (`BnBWorldModel`) |
 | `bnb_wm/solver/neural_bnb.py` | `NeuralBnBSolver` — the solver used for all reported results |
-| `bnb_wm/solver/classical_bnb.py` | pseudocost (`sb_init: 0`, named "mf" in old configs — NOT most-fractional) / reliability (SB-η) baselines |
+| `bnb_wm/solver/classical_bnb.py` | `pc0` (legacy `mf`), genuine most-fractional (`mf_true`, `branch_rule="mf"`), reliability branching |
 | `bnb_wm/solver/lp_backend.py` | HiGHS wrapper, `LPResult.status`, shared search helpers |
 | `bnb_wm/solver/config.py` | `SolverConfig` (one flag per component) |
 | `bnb_wm/solver/gomory.py` | valid root Gomory cut generation |
@@ -45,6 +45,7 @@ decisions, what changed) — that file is how context carries between sessions.
 | `train.py`, `scripts/train_highs.py` | training entry points (see bugs: `train_highs.py` is broken) |
 | `scripts/collect_with_cuts_v2.py` | Ecole/SCIP trajectory collector |
 | `tools/run_benchmark.py` | parallel, resumable benchmark → JSONL; rows in `configs/benchmark_rows.yaml` |
+| `tools/dive_baselines.py` | CPU diving controls with optional saved optima and directed fixings |
 | `tools/analyze_benchmark.py` | tables, Wilcoxon, bootstrap CIs from the JSONL |
 | `tools/dynamics_check.py` | offline dynamics accuracy check |
 | `scripts/rebuttal_runs.sh` | the full corrected benchmark (resumable) |
