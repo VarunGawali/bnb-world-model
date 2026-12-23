@@ -23,8 +23,16 @@ Last updated: 2026-12-23. Update this file at the end of every work session.
 used product pseudocost branching (PC), updated from child LPs. The offline
 `sb_imitation_eval.py` uses genuine most-fractional (MF). All 30 saved easy
 runs evaluated PC with no SB probes. See [code and evidence](research/hybrid-branching-and-selective-inference.md#baseline-correction-before-interpreting-job-016).
-The historical medium and hard tables below retain their published labels
-pending verification of their generating code and manifests.
+**Verified for the medium / hard tables too (Claude, 2026-12-23):** the
+`mf` row has been `{solver: classical, sb_init: 0, eta: 99}` since the
+benchmark config was added (2026-11-13), and every version of
+`ClassicalBnBSolver` since 2026-09-23 ignores `branch_mode` and scores
+candidates with `pc.score` when no SB budget is set. So every **solver-level**
+"MF / Most-fractional" row (tables below, zero-half and cut-policy studies,
+the MTech report and deck) is **PC-0: product pseudocost, no SB
+initialisation** (ties → lowest-index fractional variable). Node-level MF and
+the neural "MF-blend" rows use true fractionality. A genuine MF solver row
+does not exist yet.
 
 Harness: `NeuralBnBSolver` / `ClassicalBnBSolver` after the time-limit fix,
 checkpoint `phase4_final.pt`, generator seeds 0, 2, 3 (seed 1 was the dev

@@ -34,7 +34,7 @@ decisions, what changed) — that file is how context carries between sessions.
 |---|---|
 | `bnb_wm/model/` | `encoder.py`, `dynamics.py`, `heads.py`, `world_model.py` (`BnBWorldModel`) |
 | `bnb_wm/solver/neural_bnb.py` | `NeuralBnBSolver` — the solver used for all reported results |
-| `bnb_wm/solver/classical_bnb.py` | MF / reliability (SB-η) baselines in the same harness |
+| `bnb_wm/solver/classical_bnb.py` | pseudocost (`sb_init: 0`, named "mf" in old configs — NOT most-fractional) / reliability (SB-η) baselines |
 | `bnb_wm/solver/lp_backend.py` | HiGHS wrapper, `LPResult.status`, shared search helpers |
 | `bnb_wm/solver/config.py` | `SolverConfig` (one flag per component) |
 | `bnb_wm/solver/gomory.py` | valid root Gomory cut generation |
