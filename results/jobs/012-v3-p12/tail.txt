@@ -1,0 +1,11 @@
+                                                                
+
+                                                            
+[Phase2] Epoch 10 | TrainLoss=0.0225 | ValSpearman=0.655 | LR=1.0e-05
+  Saved best Phase 2 model
+
+Best Spearman (Phase 2): 0.6550
+[Phase 2] Done. Best checkpoint: phase2_best.pt
+
+All selected phases complete.
+Checkpoints saved to: checkpoints/v3

@@ -1,0 +1,2 @@
+checkpoints/v3/phase1_best.pt
+checkpoints/v3/phase2_best.pt
