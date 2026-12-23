@@ -221,6 +221,16 @@ run (17.02% → 16.72%) only through wall-clock timing noise at 300 s.
   overfit (516 features, ~79 training parents). Needs the lab trajectories
   (thousands of nodes with per-candidate SB scores) to decide.
 
+**Dynamics-loss ablation on the old labels (lab job 010, recovered
+2026-12-23):** identical Phase-4 settings (easy + medium, batch 16, 10 epochs,
+from the same phase3_best), with vs without 0.5·L_dyn. Val policy accuracy
+on the stored labels: **joint 0.396 vs no-dyn 0.386** (+1.0 pt, single seed).
+Held-out dynamics fit: joint z error 0.64× copy, no-dyn **12.2×** (the
+encoder drifts away from the frozen dynamics without L_dyn; per-variable
+error 0.026 vs 13.9). Supports "the dynamics objective keeps the encoder and
+transition model aligned and slightly helps the policy", but the labels are
+the flawed stored scores → the decisive version is v3 jobs 014 vs 015.
+
 **Linear-space re-score of the 99 saved parents (2026-12-14,
 `tools/rescore_linear.py`, `results/lookahead_scoring/rescore_linear.md`):**
 size (S) and cost-to-go (C) heads of joint v2 on real and imagined children,
