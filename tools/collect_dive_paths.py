@@ -14,8 +14,8 @@ tools/collect_sb_product.py), so training and inference see identical inputs.
 Output: one `traj_dive_<tier>_<seed>_<idx>.npz` per instance in the
 trajectory schema RawSequenceDataset reads: var/con features, edges,
 `branching_vars` (column fixed at that node), `branch_dirs` (incoming
-direction, +1; root 0), `node_ids` / `parent_ids` (root 0 / -1; all dives
-share the root), `depths`, `dual_bounds` (node LP), `root_bound`,
+direction, +1; root 0), `node_ids` / `parent_ids` (each dive has its own
+root record with parent -1), `depths`, `dual_bounds` (node LP), `root_bound`,
 `primal_bound` (best repaired dive cost), `norm_dual_bounds`, `n_steps`.
 
     PYTHONPATH=. python tools/collect_dive_paths.py --tier easy --seeds 1400 1401 \
@@ -86,12 +86,9 @@ def run(job):
             if covered or len(cand) == 0:
                 break
             j = _pick(r.x, cand, beh, rng)
-            if depth == 0 and k > 0:
-                # all dives share the root node recorded by the first dive
-                parent = 0
-                lo[j] = 1.0
-                depth = 1
-                continue
+            # every dive records its own root: the action read for a transition
+            # is the PARENT's branching_vars, so a shared root would give the
+            # other dives the wrong first action
             vf, cf = s._encode(r.sol, lo, hi)
             nid = len(rows)
             rows.append(dict(var_features=vf, con_features=cf, node_id=nid,
@@ -118,7 +115,7 @@ def run(job):
         optimal_valid=np.bool_(False),
         norm_dual_bounds=(((np.array([r["bound"] for r in rows]) - root_lp) / gap)
                           if gap > 1e-9 else np.zeros(T)).astype(np.float32),
-        protocol=json.dumps([1, tier, seed, idx, max_steps, BEHAVIOURS]))
+        protocol=json.dumps([2, tier, seed, idx, max_steps, BEHAVIOURS]))
     data["var_features"][:] = [r["var_features"] for r in rows]
     data["con_features"][:] = [r["con_features"] for r in rows]
     data["edge_indices"][:] = [ei] * T

@@ -15,6 +15,13 @@ Last updated: 2026-12-24. Update this file at the end of every work session.
   test). In progress: 017b (fine-tune dynamics on dive transitions → re-test
   diving), 018–020 (dynamics loss as a from-scratch training auxiliary).
 - **Deadline:** finish with a positive, honest result before the new year.
+- **Dive collector bug (found by Codex, fixed 2026-12-24):** all dives shared
+  one root, but the loader reads the action from the parent, so other dives'
+  first transitions had the wrong action (24/40 in Codex's sample). Fixed (own
+  root per dive, protocol 2) with `tests/test_collect_dive_paths.py`. Job 017b
+  (old collector) should be killed if running; the corrected run is
+  `jobs/drafts/021-dive-dynamics.sh` (new data folder), **held** until the
+  horizon diagnostics are reviewed. Main contribution: hybrid branching.
 
 - **ICLR 2027 submission** (`paper/anonymous-submission.tex`) received ratings
   2, 1, 2 (reviewers Z9wQ, LPxe, u5bB). Main objections: small custom
