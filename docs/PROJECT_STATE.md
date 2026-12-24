@@ -281,6 +281,28 @@ PC-0 (2× smaller than SB-4), and the hybrid (neural branching in the top 4
 levels, PC-0 below) proves optimality **2× faster than PC-0** on easy. Model
 time with d ≤ 3: 0.3 s per instance. CPU inference; medium on GPU next.
 
+**Imagined diving test (2026-12-24, `tools/imagined_dive.py`,
+`results/imagined_dive/`, CPU):** learned dive = frozen v3 embeddings + a
+ranking head trained to put columns that are 1 in a SCIP solution first
+(1,940 train / 467 val states from 50 easy + 30 medium instances; val top-1
+in solution 0.75 vs 0.33 random). Every variant solves the real LP after each
+fixing; same exact repair. Gap to SCIP (easy optimal, medium 120 s incumbent):
+| dive | easy gap / time | medium gap / time |
+|---|---|---|
+| LP dive k = 1 (no model) | 2.78% / 0.07 s | **1.69%** / 0.39 s |
+| learned, root embeddings only | 4.20% / 0.10 s | 5.94% / 0.68 s |
+| learned, **imagined** embeddings (dynamics) | **11.38%** / 0.24 s | **17.16%** / 1.08 s |
+| learned, re-encoded every step | **1.69%** / 0.76 s | 5.09% / 11.2 s |
+Reading: (1) **the current dynamics model makes the dive much worse** —
+imagined embeddings are worse than not updating at all (+7.2 pt easy,
++11.2 pt medium vs root-only, p ≤ 2e-6). It was trained on short branching
+paths (≤ 16, mixed directions on SB-chosen columns); 20–40 consecutive
+fixings to 1 are far outside that distribution. (2) A learned dive with real
+embeddings **beats LP diving on easy** (1.69% vs 2.78%, p = 0.03) but is 11×
+slower and loses on medium (head trained on only 30 medium instances). Not a
+deployable result; dynamics needs dive-transition training before any
+diving claim.
+
 **Model-free diving baselines (2026-12-23, `tools/dive_baselines.py`,
 `results/dive_baselines/`, CPU):** first-solution primal gap to SCIP
 (easy: optimal ref, 60 s; medium: 120 s incumbent), same exact repair:
