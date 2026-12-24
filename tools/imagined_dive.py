@@ -251,11 +251,11 @@ def _eval_job(job):
     from tools.real_child_check import load_model
     from tools.run_benchmark import instance
     torch.set_num_threads(1)
-    tier, seed, idx, labels_dir, head_path, modes = job
+    tier, seed, idx, labels_dir, head_path, modes, ckpt = job
     A, b, c = instance(tier, seed, idx)
     A = np.asarray(A, float)
     _, ref, opt = _load_ref(labels_dir, tier, seed, idx)
-    m = load_model(CKPT)
+    m = load_model(ckpt)
     head = Head()
     head.load_state_dict(torch.load(head_path))
     head.eval()
@@ -269,7 +269,7 @@ def _eval_job(job):
 
 def evaluate(a):
     from scipy.stats import wilcoxon
-    jobs = [(a.tier, s, i, a.labels, a.head, a.modes) for s in a.seeds for i in range(a.n)]
+    jobs = [(a.tier, s, i, a.labels, a.head, a.modes, a.ckpt) for s in a.seeds for i in range(a.n)]
     with ProcessPoolExecutor(a.workers) as ex:
         recs = list(ex.map(_eval_job, jobs))
     out = Path(a.out)
@@ -311,6 +311,8 @@ def main():
         p.add_argument("--out", required=True)
         if name == "eval":
             p.add_argument("--head", required=True)
+            p.add_argument("--ckpt", default=CKPT,
+                           help="model for embeddings / dynamics (encoder must match the head's)")
             p.add_argument("--modes", nargs="+",
                            default=["lp_k1", "learn_root", "learn_imag", "learn_enc"])
     t = sp.add_parser("train")
