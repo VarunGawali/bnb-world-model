@@ -16,14 +16,18 @@ Last updated: 2026-12-24. Update this file at the end of every work session.
   test). Jobs 018–020 compare training with and without the auxiliary loss.
   The [conditional label audit](research/optimality-aware-diving.md) found that
   root membership can misrank later fixings even with optimal references.
+- **[Completion-cost diving](research/completion-cost-validation.md)** improved
+  medium cover costs vs the old head and one LP dive. Four LP dives were
+  faster on all 30 new medium instances and cheaper on 19. No equal-time
+  learned advantage established.
 - **Deadline:** finish with a positive, honest result before the new year.
 - **Dive collector bug (found by Codex, fixed 2026-12-24):** all dives shared
   one root, but the loader reads the action from the parent, so other dives'
   first transitions had the wrong action (24/40 in Codex's sample). Fixed (own
   root per dive, protocol 2) with `tests/test_collect_dive_paths.py`. Job 017b
-  finished with the old collector. Exclude it from conclusions. Corrected
-  job 021 was queued after 020 using a new data folder. Its transition
-  training leaves the membership labels of the dive scorer unchanged.
+  used the old collector. Its output was discarded. Corrected
+  job 021 was queued after 020 using a new data folder. It trains the
+  transition separately from the scoring head.
 
 - **ICLR 2027 submission** (`paper/anonymous-submission.tex`) received ratings
   2, 1, 2 (reviewers Z9wQ, LPxe, u5bB). Main objections: small custom
@@ -409,12 +413,23 @@ Gap to SCIP (easy optimal; medium 120 s incumbent, negative = better):
 | imagine, refresh every 4 | 2.31% | 2.15% |
 Paired vs LP diving: easy copy_r2 −1.16 pt [−1.86, −0.45] (p = 0.004, 18/30);
 medium copy_r2 −1.98 pt [−3.65, −0.44] (p = 0.08, 9/15) — beats SCIP's
-120 s incumbent on 9/15 medium instances (LP dive: 4/15). **The corrected
-objective fixes the learned dive** (medium re-encoded 5.09% → 0.68%; copy
-dives now at or below LP diving and SCIP's incumbent on most instances).
+120 s incumbent on 9/15 medium instances (LP dive: 4/15). **The new head improves medium diving**
+(re-encoded 5.09% → 0.68%). The amount of training data, state sampling
+and candidate selection also changed. The loss alone was not isolated.
 **Dynamics still hurts:** imagine − copy +2.09 pt [+1.08, +3.21] (r2) and
-+2.20 pt (r4) on medium, n.s. worse on easy. Learned dives cost 2.8–4.9 s on
-CPU vs 0.36 s for LP diving (encoder-bound; much less on GPU).
++2.20 pt (r4) on medium, n.s. worse on easy. Copy dives cost 2.8–4.9 s on
+CPU vs 0.36 s for LP diving. GPU timing is unmeasured.
+
+**[Independent CPU comparison](research/completion-cost-validation.md) (2026-12-24).**
+30 easy and 30 medium instances, seeds 740000–740029 and 740100–740129,
+index 0, frozen v3, refresh every two steps. Relative cover costs, no SCIP
+reference on these seeds. Completion / copy beat one LP dive by 0.75% on
+easy and 1.39% on medium on average. On medium it beat membership / copy
+on 27/30 (mean −5.15%). Imagining increased medium cost by 0.93% vs copying.
+A deterministic LP dive plus three randomized dives took 1.76 s in total
+vs 6.03 s for completion / copy. The learned dive cost 0.78% more on
+average than the best of four on medium (95% paired interval −0.13 to +1.64%).
+These are fixed numbers of attempts. Training seed manifests are missing.
 
 **Copy-vs-imagine control (2026-12-24, Codex P0; `results/imagined_dive/*_copy_control.*`):**
 same refresh schedule (real encoding every K steps), in between either
@@ -443,7 +458,7 @@ steps 0, 4, 8, … produced a similar mean gap to full re-encoding
 (1.68% vs 1.69%, paired difference −0.016 points [−0.75, +0.79]) with
 5.8 vs 21.6 mean encoder calls. Equivalence remains untested. Copy K = 4
 took 0.219 s vs 0.065 s for LP diving in the easy control run. On
-medium all learned dives had larger mean gaps and longer mean times
+medium all membership-head dives had larger mean gaps and longer mean times
 than LP diving. The head is now tracked at `results/imagined_dive/head.pt`.
 Repeat the matched comparison after 021 before making a deployment claim.
 
@@ -801,9 +816,9 @@ GPU retrain):**
 
 **[Proposed test after 021](research/optimality-aware-diving.md#4-a-minimal-experiment-sequence) (2026-12-24).**
 Compare one imagined update with copying the latest embeddings at identical
-two-step refreshes. Keep the LP mask, head and repair fixed. If the
-re-encoded scorer trails LP diving, test matched final repair costs as
-within-state ranking labels before further architecture changes.
+two-step refreshes. Verify the frozen encoder matches v3 and keep the LP
+mask rule, completion-cost head and repair fixed. Include multiple LP dives
+in a common time budget for any deployment comparison.
 
 **Two fallback studies (2026-12-23).** Inspect job 016 JSON for all four
 checkpoint paths. It measures static imitation against MF and SB. PC-0
@@ -980,3 +995,5 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
   Reviewed 21 primary works, audited 100 small and 30 easy instances and reanalyzed saved dives. No lab changes.
 - 2026-12-24 — Verified the matched copy controls and restored medium bounds at
   `452b135`. Added paired intervals in §2. No training or queue changes.
+- 2026-12-24 — [Checked completion-cost diving](research/completion-cost-validation.md)
+  against frozen membership and LP controls on 60 new instances. No lab changes.
