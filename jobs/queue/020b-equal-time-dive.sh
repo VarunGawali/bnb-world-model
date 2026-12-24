@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 022 — equal-time test of the learned dive on GPU (completion-cost head,
+# 020b — equal-time test of the learned dive on GPU (completion-cost head,
 # head_cc.pt; real encodings refreshed every 2 / 4 steps, copy in between)
 # against LP dives given the same wall-clock budget (deterministic first,
 # then randomised top-3 restarts; best cover kept). Instances disjoint from
