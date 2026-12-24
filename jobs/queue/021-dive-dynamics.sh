@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 021 (HELD in drafts until the horizon diagnostics are reviewed; collector
+# 021 (queued 2026-12-24 after the horizon diagnostics; collector
 # shared-root bug fixed 2026-12-24, so data goes to a NEW folder) — fine-tune the v3 dynamics model on DIVE transitions (long chains of
 # fixings to 1), so imagined diving sees in-distribution transitions.
 #  1. collect dive paths (CPU, 4 workers, minutes): 300 easy + 100 medium
