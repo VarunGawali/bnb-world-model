@@ -205,6 +205,141 @@ def train(a):
     torch.save(head.state_dict(), a.out)
 
 
+# ------------------------------------------------------- completion-cost labels
+def _continue(A, c, s, lo, basis, max_steps=400):
+    """LP dive (largest LP value) from the given fixings, then exact repair."""
+    lo = lo.copy()
+    hi = np.ones_like(lo)
+    for _ in range(max_steps):
+        r = s._lp_solve(lo, hi, basis)
+        if not r.feasible:
+            break
+        basis = r.basis
+        if ((A @ lo) >= 1).all():
+            break
+        cand = np.flatnonzero((r.x > FRAC) & (r.x < 1 - FRAC) & (lo < 0.5))
+        if len(cand) == 0:
+            lo = np.maximum(lo, np.round(r.x))
+            break
+        lo[int(cand[np.argmax(r.x[cand])])] = 1.0
+    return float(c @ _repair(A, c, lo > 0.5))
+
+
+def _collect_cc_job(job):
+    """Completion-cost labels: at each visited state, the top-K candidates by LP
+    value are each fixed and continued with LP diving + repair; the label is the
+    final cover cost (conditional on the state actually reached)."""
+    from tools.real_child_check import load_model
+    from tools.run_benchmark import instance
+    torch.set_num_threads(1)
+    tier, seed, idx, k, every = job
+    A, b, c = instance(tier, seed, idx)
+    A = np.asarray(A, float)
+    m = load_model(CKPT)
+    s = _solver(m, A, b, c)
+    n = A.shape[1]
+    lo, hi = np.zeros(n), np.ones(n)
+    basis, rows = None, []
+    rng = np.random.default_rng(seed * 7919 + idx)
+    with torch.no_grad():
+        for step in range(400):
+            r = s._lp_solve(lo, hi, basis)
+            if not r.feasible:
+                break
+            basis = r.basis
+            if ((A @ lo) >= 1).all():
+                break
+            cand = np.flatnonzero((r.x > FRAC) & (r.x < 1 - FRAC) & (lo < 0.5))
+            if len(cand) == 0:
+                break
+            order = cand[np.argsort(-r.x[cand], kind="stable")]
+            if step % every == 0 and len(order) >= 2:
+                top = order[:k]
+                costs = []
+                for j in top:
+                    lj = lo.copy()
+                    lj[j] = 1.0
+                    costs.append(_continue(A, c, s, lj, basis))
+                costs = np.array(costs)
+                if np.ptp(costs) > 1e-9:
+                    h, z = s._encode(r.sol, lo, hi)
+                    rows.append(dict(h=h[top].half().numpy(), z=z.half().numpy(), F=costs,
+                                     inst=f"{tier}_{seed}_{idx}"))
+            # behaviour: largest LP value, 30% uniform among the top 3
+            j = int(order[0]) if rng.random() >= 0.3 else int(rng.choice(order[:3]))
+            lo[j] = 1.0
+    return rows
+
+
+def collect_cc(a):
+    jobs = [(a.tier, s, i, a.k, a.every) for s in a.seeds for i in range(a.n)]
+    out = []
+    with ProcessPoolExecutor(a.workers) as ex:
+        for rows in ex.map(_collect_cc_job, jobs):
+            out.extend(rows)
+    np.savez(a.out, h=np.array([r["h"] for r in out], dtype=object),
+             z=np.stack([r["z"] for r in out]), F=np.array([r["F"] for r in out], dtype=object),
+             inst=np.array([r["inst"] for r in out]))
+    print(f"{len(out)} labelled states from {len(jobs)} instances -> {a.out}")
+
+
+def train_cc(a):
+    """Cost-weighted pairwise ranking within each state:
+    sum over pairs F_i < F_j of w_ij * softplus(s_j - s_i),
+    w_ij = (F_j - F_i) / min F  (relative completion-cost difference)."""
+    H, Z, F, I = [], [], [], []
+    for f in a.data:
+        d = np.load(f, allow_pickle=True)
+        H += list(d["h"]); Z += list(d["z"]); F += list(d["F"]); I += list(d["inst"])
+    insts = sorted(set(I))
+    rng = np.random.default_rng(0)
+    val = set(rng.choice(insts, max(1, len(insts) // 5), replace=False))
+    tr = [i for i, x in enumerate(I) if x not in val]
+    va = [i for i, x in enumerate(I) if x in val]
+    head = Head()
+    opt = torch.optim.AdamW(head.parameters(), lr=1e-3, weight_decay=1e-4)
+
+    def state_loss(i):
+        h = torch.tensor(H[i].astype(np.float32)); z = torch.tensor(Z[i].astype(np.float32))
+        Fi = torch.tensor(np.asarray(F[i], np.float32))
+        sc = head(h, z)
+        w = (Fi[None, :] - Fi[:, None]).clamp_min(0) / Fi.min()     # w[i, j] > 0 iff F_i < F_j
+        return (w * torch.nn.functional.softplus(sc[None, :] - sc[:, None])).sum() / w.sum().clamp_min(1e-9)
+
+    def regret(ids):
+        """relative completion-cost regret of the head's top choice (0 = best)."""
+        with torch.no_grad():
+            out = []
+            for i in ids:
+                sc = head(torch.tensor(H[i].astype(np.float32)), torch.tensor(Z[i].astype(np.float32)))
+                Fi = np.asarray(F[i]); out.append((Fi[int(sc.argmax())] - Fi.min()) / Fi.min())
+            return float(np.mean(out))
+
+    base_first = float(np.mean([(np.asarray(F[i])[0] - np.min(F[i])) / np.min(F[i]) for i in va]))
+    best, state, bad = np.inf, None, 0
+    for ep in range(a.epochs):
+        rng.shuffle(tr)
+        for k in range(0, len(tr), 64):
+            opt.zero_grad()
+            l = torch.stack([state_loss(i) for i in tr[k:k + 64]]).mean()
+            l.backward()
+            opt.step()
+        with torch.no_grad():
+            v = float(torch.stack([state_loss(i) for i in va]).mean())
+        print(f"epoch {ep + 1}: val rank loss {v:.4f}  val regret of top choice {100*regret(va):.2f}% "
+              f"(largest-LP choice {100*base_first:.2f}%)", flush=True)
+        if v < best - 1e-5:
+            best, bad, state = v, 0, {k: t.clone() for k, t in head.state_dict().items()}
+        else:
+            bad += 1
+            if bad >= 5:
+                break
+    head.load_state_dict(state)
+    print(f"final val regret {100*regret(va):.2f}% vs largest-LP {100*base_first:.2f}%; "
+          f"{len(tr)} train / {len(va)} val states")
+    torch.save(head.state_dict(), a.out)
+
+
 # ------------------------------------------------------------------ eval
 def _repair(A, c, chosen):
     from tools.dive_baselines import repair
@@ -396,6 +531,18 @@ def main():
                            help="model for embeddings / dynamics (encoder must match the head's)")
             p.add_argument("--modes", nargs="+",
                            default=["lp_k1", "learn_root", "learn_imag", "learn_enc"])
+    cc = sp.add_parser("collect_cc")
+    cc.add_argument("--tier", default="easy")
+    cc.add_argument("--seeds", type=int, nargs="+", required=True)
+    cc.add_argument("--n", type=int, default=10)
+    cc.add_argument("--k", type=int, default=8)
+    cc.add_argument("--every", type=int, default=1)
+    cc.add_argument("--workers", type=int, default=4)
+    cc.add_argument("--out", required=True)
+    tc = sp.add_parser("train_cc")
+    tc.add_argument("--data", nargs="+", required=True)
+    tc.add_argument("--epochs", type=int, default=60)
+    tc.add_argument("--out", required=True)
     hz = sp.add_parser("horizon")
     hz.add_argument("--tier", default="easy")
     hz.add_argument("--seeds", type=int, nargs="+", required=True)
@@ -411,7 +558,7 @@ def main():
     t.add_argument("--out", required=True)
     a = ap.parse_args()
     {"labels": labels, "collect": collect, "train": train, "eval": evaluate,
-     "horizon": horizon}[a.cmd](a)
+     "horizon": horizon, "collect_cc": collect_cc, "train_cc": train_cc}[a.cmd](a)
 
 
 if __name__ == "__main__":
