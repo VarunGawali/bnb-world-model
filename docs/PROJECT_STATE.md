@@ -243,6 +243,30 @@ run (17.02% → 16.72%) only through wall-clock timing noise at 300 s.
   overfit (516 features, ~79 training parents). Needs the lab trajectories
   (thousands of nodes with per-candidate SB scores) to decide.
 
+**v3 retrain on product-SB labels (lab jobs 009c, 012–016, 2026-12-24):**
+data: 800 easy × ≤150 + 120 medium × 100 expanded nodes (920 files), labels
+verified (winner fractionality 0.38 / 0.35, ρ(SB, frac) +0.68 / +0.86, no
+winner below 0.1). Phase 1 val acc 0.309 (all fractional candidates); Phase 2
+value Spearman 0.655; Phase 3 one-step latent MSE 0.0037, bound MAE 0.076
+(depth 8: 0.016 / 0.177). (Jobs 012/013 report exit 2 only from a final `ls`
+of not-yet-existing subfolders; training completed.)
+**Fresh-node evaluation (job 016, `results/jobs/016-v3-eval/sb_eval/`, same
+cached nodes as the Codex ablation suite), SB loss (lower better):**
+| | easy (293 nodes) | medium (80 nodes) |
+|---|---|---|
+| random | 0.809 | 0.825 |
+| genuine MF | 0.661 | 0.576 |
+| old checkpoint (retrain_v2 joint) | 0.952 | 0.971 |
+| **v3 policy** | **0.159** | **0.094** |
+acc@1 0.45 / 0.55 (MF 0.05), acc@5 0.90 / 0.95, Spearman 0.92 / 0.95;
+v3 − MF significant on every metric (Holm p ≤ 0.0008). **The label fix
+works: first policy that ranks like strong branching.**
+Dynamics ablation (014 vs 015): Phase 4 did not improve the policy in either
+arm (val acc fell after epoch 1 → best = epoch 1 ≈ Phase 1); joint, no-dyn and
+Phase 1 are indistinguishable → no evidence for or against L_dyn as a policy
+auxiliary on v3. PC-0 comparison needs the solver (running: group
+`branching`, easy, CPU).
+
 **Model-free diving baselines (2026-12-23, `tools/dive_baselines.py`,
 `results/dive_baselines/`, CPU):** first-solution primal gap to SCIP
 (easy: optimal ref, 60 s; medium: 120 s incumbent), same exact repair:
