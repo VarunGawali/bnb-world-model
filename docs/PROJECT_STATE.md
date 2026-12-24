@@ -646,6 +646,20 @@ policy; K = 3 significantly worse (p = 0.027). Not shown in report or deck
 Raw JSONL results live only on the user's server (`results/rebuttal/`) —
 ask for them to be committed (`git add -f`) for per-run plots/analysis.
 
+**Seed manifest (instance = `tools/run_benchmark.instance(tier, seed, idx)`):**
+| use | easy seeds | medium seeds |
+|---|---|---|
+| v3 encoder/policy training data (job 009c) | 1200–1239 × idx 0–19 | 1300–1311 × idx 0–9 |
+| membership dive head (`head.pt`) | 1200–1204 × 0–9 | 1300–1302 × 0–9 |
+| completion-cost head (`head_cc.pt`) | 1200–1209 × 0–9 | 1300–1305 × 0–9 |
+| dive-path collector (job 021) | 1400–1429 × 0–9 | 1500–1509 × 0–9 |
+| product-SB pilot (Codex) | 1000 × 0–19 | 1100 × 0–4 |
+| solver / dive evaluation | 0, 2, 3 × 0–9 | 0, 2, 3 × 0–4 |
+| fresh branching replication | 50–52 × 0–9 | – |
+| fresh-node SB evaluation | 100–104, 200–201 | 100–101 |
+| Codex completion-cost validation | 740000–740029 × 0 | 740100–740129 × 0 |
+All evaluation seeds are disjoint from all training seeds. (Seed 1 = old dev seed.)
+
 ## 3. The evaluation bug (fixed)
 
 HiGHS `time_limit` is checked against a run clock that is cumulative over all
