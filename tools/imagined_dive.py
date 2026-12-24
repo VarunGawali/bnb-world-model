@@ -235,7 +235,9 @@ def _dive(A, b, c, s, model, head, mode, max_steps=400):
                 j = int(cand[np.argmax(r.x[cand])])
             else:
                 # learn_imag_rK: real encoding every K steps, imagination between
-                every = (int(mode.split("_r")[1]) if mode.startswith("learn_imag_r")
+                # learn_copy_rK: same refresh schedule, but REUSE the last real
+                # embeddings in between (the no-dynamics control)
+                every = (int(mode.split("_r")[1]) if mode.startswith(("learn_imag_r", "learn_copy_r"))
                          else 1 if mode == "learn_enc" else None)
                 if h is None or (every is not None and since >= every):
                     h, z = s._encode(r.sol, lo, hi)
