@@ -21,6 +21,7 @@ Last updated: 2026-12-24. Update this file at the end of every work session.
   faster on all 30 new medium instances and cheaper on 19. No equal-time
   learned advantage established.
 - **Deadline:** finish with a positive, honest result before the new year.
+- **Write-up (2026-12-24):** `paper/mtech_report.tex` has a new §"Corrected Supervision and Selective Neural Branching" (diagnosis, v3 data, fresh-node table, easy/medium solver tables, cuts, completion-cost diving, dynamics), rewritten abstract, contributions, conclusion and future scope. Four red `\pending{}` markers await lab jobs 018–021 and 020b. Deck not yet updated.
 - **Dive collector bug (found by Codex, fixed 2026-12-24):** all dives shared
   one root, but the loader reads the action from the parent, so other dives'
   first transitions had the wrong action (24/40 in Codex's sample). Fixed (own
