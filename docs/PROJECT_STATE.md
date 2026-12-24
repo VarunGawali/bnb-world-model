@@ -264,8 +264,22 @@ works: first policy that ranks like strong branching.**
 Dynamics ablation (014 vs 015): Phase 4 did not improve the policy in either
 arm (val acc fell after epoch 1 → best = epoch 1 ≈ Phase 1); joint, no-dyn and
 Phase 1 are indistinguishable → no evidence for or against L_dyn as a policy
-auxiliary on v3. PC-0 comparison needs the solver (running: group
-`branching`, easy, CPU).
+auxiliary on v3. **Solver-level easy benchmark with the v3 policy (2026-12-24, group
+`branching`, 30 instances, 300 s, CPU, `results/v3_branching/`):** every run
+optimal, all 210 solutions feasible, all objectives equal to PC-0's.
+| row | SGM nodes | SGM time | time ratio vs PC-0 [95% CI] | faster than PC-0 |
+|---|---|---|---|---|
+| genuine MF | 1,868 | 9.9 s | 1.30 [1.16, 1.46] | 7/30 |
+| PC-0 | 1,455 | 7.4 s | 1 | – |
+| SB-4 | 607 | 7.9 s | 1.06 [0.87, 1.29] | 14/30 |
+| v3 policy (every node) | **279** | 6.3 s | 0.87 [0.75, 1.00] | 16/30 |
+| hybrid d ≤ 0 | 1,124 | 5.9 s | 0.82 [0.72, 0.93] | 21/30 |
+| **hybrid d ≤ 3** | 493 | **3.1 s** | **0.49 [0.41, 0.58]** | **27/30** (p = 3e-8) |
+| hybrid d ≤ 6 | 343 | 3.6 s | 0.55 [0.45, 0.68] | 24/30 |
+**First clear positive result:** the v3 policy builds 5× smaller trees than
+PC-0 (2× smaller than SB-4), and the hybrid (neural branching in the top 4
+levels, PC-0 below) proves optimality **2× faster than PC-0** on easy. Model
+time with d ≤ 3: 0.3 s per instance. CPU inference; medium on GPU next.
 
 **Model-free diving baselines (2026-12-23, `tools/dive_baselines.py`,
 `results/dive_baselines/`, CPU):** first-solution primal gap to SCIP
