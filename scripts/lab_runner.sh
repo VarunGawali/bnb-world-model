@@ -56,6 +56,11 @@ reapply_results() {   # $1 = job; HEAD holds its local results commit
   local paths="results/jobs/$job"
   local pp="results/jobs/$job/push_paths.txt"
   git checkout "$saved" -- "results/jobs/$job" 2>/dev/null || return 1
+  # every other results file the job's commit added or changed
+  local f
+  for f in $(git diff --name-only "origin/$BRANCH" "$saved" -- results/ 2>/dev/null); do
+    git checkout "$saved" -- "$f" 2>/dev/null && paths="$paths $f"
+  done
   if [ -f "$pp" ]; then
     while IFS= read -r p; do
       [ -n "$p" ] && git checkout "$saved" -- "$p" 2>/dev/null && paths="$paths $p"

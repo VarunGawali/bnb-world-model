@@ -7,7 +7,7 @@
 #     from evaluation (0-39, 100-104) and from the product-SB data
 #  2. Phase 3 from the v3 joint checkpoint, encoder frozen, on dive paths +
 #     the product-SB branching paths, paths <= 48, <= 10 epochs, lr 2e-4
-# Writes data/dive_paths_v2/ (not pushed), checkpoints/v3dive/ (best pushed), $JOB_OUT.
+# Writes data/dive_paths_v2/ (not pushed), checkpoints/v3dive2/ (best pushed), $JOB_OUT.
 set -u
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 CK=checkpoints/v3dive2

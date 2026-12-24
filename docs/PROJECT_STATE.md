@@ -300,6 +300,23 @@ PC-0 (2× smaller than SB-4), and the hybrid (neural branching in the top 4
 levels, PC-0 below) proves optimality **2× faster than PC-0** on easy. Model
 time with d ≤ 3: 0.3 s per instance. CPU inference; medium on GPU next.
 
+**Solver-level medium benchmark with the v3 policy (lab job 017, GPU,
+15 instances, 300 s; parsed from the job log, `results/v3_branching/medium_summary.md`):**
+no method closes an instance; equal-time proven gap:
+| row | SGM nodes | primal gap | proven gap | better than PC-0 | p |
+|---|---|---|---|---|---|
+| genuine MF | 6,988 | 1.60% | 17.55% | 4/15 | 0.06 |
+| PC-0 | 6,599 | 1.15% | 17.07% | – | – |
+| SB-4 | 3,978 | 1.23% | 16.73% | 10/15 | 0.42 |
+| **v3 policy** | 4,015 | 1.37% | **15.55%** | **15/15** | **6e-5** |
+| hybrid d ≤ 3 | 6,716 | 1.13% | 15.99% | 13/15 | 0.02 |
+| **hybrid d ≤ 6** | 7,544 | 1.32% | **15.29%** | **14/15** | **2e-4** |
+The v3 policy proves a tighter bound than PC-0 on every medium instance;
+primal gaps stay comparable. (The JSONL was dropped by the runner's
+conflict recovery, which re-applied only `results/jobs/<job>/`; recovery job
+017c restores it from `runner-backup/017-v3-branching-medium`; runner fixed to
+re-apply every changed file under `results/`.)
+
 **Imagined diving test (2026-12-24, `tools/imagined_dive.py`,
 `results/imagined_dive/`, CPU):** learned dive = frozen v3 embeddings + a
 ranking head trained to put columns that are 1 in a SCIP solution first
