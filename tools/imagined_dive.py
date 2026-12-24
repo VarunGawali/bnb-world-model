@@ -87,10 +87,10 @@ class Head(torch.nn.Module):
         return self.net(torch.cat([h, zb, h * zb], -1)).squeeze(-1)
 
 
-def _solver(model, A, b, c):
+def _solver(model, A, b, c, device="cpu"):
     from bnb_wm.solver.config import SolverConfig
     from bnb_wm.solver.neural_bnb import NeuralBnBSolver
-    s = NeuralBnBSolver(model, torch.device("cpu"), SolverConfig())
+    s = NeuralBnBSolver(model, torch.device(device), SolverConfig())
     s._A, s._b, s._c = A, b, c
     s._m0, s._n = A.shape
     s._reset_instance_state()
@@ -340,6 +340,110 @@ def train_cc(a):
     torch.save(head.state_dict(), a.out)
 
 
+# ------------------------------------------------------------- equal time
+def _lp_dive_once(A, c, s, rng=None, max_steps=400):
+    """One LP dive: largest LP value (rng None) or uniform among the 3 largest."""
+    n = A.shape[1]
+    lo, hi = np.zeros(n), np.ones(n)
+    basis = None
+    for _ in range(max_steps):
+        r = s._lp_solve(lo, hi, basis)
+        if not r.feasible:
+            break
+        basis = r.basis
+        if ((A @ lo) >= 1).all():
+            break
+        cand = np.flatnonzero((r.x > FRAC) & (r.x < 1 - FRAC) & (lo < 0.5))
+        if len(cand) == 0:
+            lo = np.maximum(lo, np.round(r.x))
+            break
+        order = cand[np.argsort(-r.x[cand], kind="stable")]
+        lo[int(order[0] if rng is None else rng.choice(order[:3]))] = 1.0
+    return float(c @ _repair(A, c, lo > 0.5))
+
+
+def _equal_time_job(job):
+    from tools.real_child_check import load_model
+    from tools.run_benchmark import instance
+    torch.set_num_threads(1)
+    tier, seed, idx, head_path, ckpt, device, modes = job
+    A, b, c = instance(tier, seed, idx)
+    A = np.asarray(A, float)
+    m = load_model(ckpt).to(device)
+    head = Head().to(device)
+    head.load_state_dict(torch.load(head_path, map_location=device))
+    head.eval()
+    rec = dict(tier=tier, seed=seed, idx=idx, device=device, learned={}, lp={})
+    # warm-up (CUDA context, kernels) outside the timed region
+    s = _solver(m, A, b, c, device)
+    with torch.no_grad():
+        r = s._lp_solve(np.zeros(A.shape[1]), np.ones(A.shape[1]), None)
+        s._encode(r.sol, np.zeros(A.shape[1]), np.ones(A.shape[1]))
+    if device != "cpu":
+        torch.cuda.synchronize()
+    for mode in modes:
+        s = _solver(m, A, b, c, device)
+        cost, t, lps, encs, _ = _dive(A, b, c, s, m, head, mode)
+        if device != "cpu":
+            torch.cuda.synchronize()
+        rec["learned"][mode] = dict(cost=cost, time=t, lps=lps, encodes=encs)
+    # LP dives: deterministic first, then randomised restarts; record the
+    # best-so-far cost after each dive with its cumulative time
+    s = _solver(m, A, b, c, "cpu")
+    rng = np.random.default_rng([seed, idx, 17])
+    t0, best, trace = time.perf_counter(), np.inf, []
+    budget = max(v["time"] for v in rec["learned"].values())
+    k = 0
+    while True:
+        best = min(best, _lp_dive_once(A, c, s, None if k == 0 else rng))
+        k += 1
+        trace.append((time.perf_counter() - t0, best))
+        if (trace[-1][0] >= budget and k >= 4) or k >= 200:
+            break
+    rec["lp"]["trace"] = trace
+    return rec
+
+
+def equal_time(a):
+    from scipy.stats import wilcoxon
+    jobs = [(t, sd, i, a.head, a.ckpt, a.device, a.modes)
+            for t, seeds, n in ((a.tier, a.seeds, a.n),) for sd in seeds for i in range(n)]
+    with ProcessPoolExecutor(a.workers) as ex:
+        recs = list(ex.map(_equal_time_job, jobs))
+    out = Path(a.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"args": vars(a), "records": recs}, indent=1))
+
+    def lp_at(rec, budget):
+        best = rec["lp"]["trace"][0][1]
+        for t, bst in rec["lp"]["trace"]:
+            if t <= budget:
+                best = bst
+        return best
+
+    lines = [f"{a.tier}: {len(recs)} instances, learned dives on {a.device}; LP dives on CPU "
+             f"(first deterministic, then randomised top-3 restarts)",
+             f"{'learned mode':15s} {'mean s':>7s} {'cost':>8s} {'LP same-time cost':>18s} "
+             f"{'learned better / worse':>23s} {'mean rel diff':>14s} {'p':>8s}"]
+    for mode in a.modes:
+        L = np.array([r["learned"][mode]["cost"] for r in recs])
+        T = np.array([r["learned"][mode]["time"] for r in recs])
+        E = np.array([lp_at(r, t) for r, t in zip(recs, T)])
+        d = (L - E) / E
+        p = wilcoxon(L - E).pvalue if np.any(L - E) else float("nan")
+        lines.append(f"{mode:15s} {T.mean():7.3f} {L.mean():8.3f} {E.mean():18.3f} "
+                     f"{int((L < E - 1e-9).sum()):>11d} / {int((L > E + 1e-9).sum()):<9d} "
+                     f"{100*d.mean():+13.2f}% {p:8.3g}")
+    b4 = np.array([r["lp"]["trace"][min(3, len(r["lp"]["trace"]) - 1)][1] for r in recs])
+    t4 = np.array([r["lp"]["trace"][min(3, len(r["lp"]["trace"]) - 1)][0] for r in recs])
+    t1 = np.array([r["lp"]["trace"][0][0] for r in recs])
+    lines.append(f"LP single dive: mean {t1.mean():.3f} s, cost {np.mean([r['lp']['trace'][0][1] for r in recs]):.3f}; "
+                 f"best of 4: mean {t4.mean():.3f} s, cost {b4.mean():.3f}")
+    s = "\n".join(lines)
+    out.with_suffix(".md").write_text(f"```\n{s}\n```\n")
+    print(s)
+
+
 # ------------------------------------------------------------------ eval
 def _repair(A, c, chosen):
     from tools.dive_baselines import repair
@@ -543,6 +647,16 @@ def main():
     tc.add_argument("--data", nargs="+", required=True)
     tc.add_argument("--epochs", type=int, default=60)
     tc.add_argument("--out", required=True)
+    et = sp.add_parser("equal_time")
+    et.add_argument("--tier", default="medium")
+    et.add_argument("--seeds", type=int, nargs="+", required=True)
+    et.add_argument("--n", type=int, default=1)
+    et.add_argument("--head", required=True)
+    et.add_argument("--ckpt", default=CKPT)
+    et.add_argument("--device", default="cuda")
+    et.add_argument("--modes", nargs="+", default=["learn_copy_r2", "learn_copy_r4"])
+    et.add_argument("--workers", type=int, default=4)
+    et.add_argument("--out", required=True)
     hz = sp.add_parser("horizon")
     hz.add_argument("--tier", default="easy")
     hz.add_argument("--seeds", type=int, nargs="+", required=True)
@@ -558,7 +672,8 @@ def main():
     t.add_argument("--out", required=True)
     a = ap.parse_args()
     {"labels": labels, "collect": collect, "train": train, "eval": evaluate,
-     "horizon": horizon, "collect_cc": collect_cc, "train_cc": train_cc}[a.cmd](a)
+     "horizon": horizon, "collect_cc": collect_cc, "train_cc": train_cc,
+     "equal_time": equal_time}[a.cmd](a)
 
 
 if __name__ == "__main__":
