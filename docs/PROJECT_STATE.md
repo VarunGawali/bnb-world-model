@@ -1,8 +1,20 @@
 # Project state
 
-Last updated: 2026-12-23. Update this file at the end of every work session.
+Last updated: 2026-12-24. Update this file at the end of every work session.
 
 ## 1. Where things stand
+
+- **2026-12-24 — first clear positive result.** The v3 policy (retrained on
+  correct product-SB labels; the old labels were anti-fractional) ranks like
+  strong branching on fresh nodes (SB loss 0.16 / 0.09 vs MF 0.66 / 0.58) and,
+  in the solver on easy, builds 5× smaller trees than PC-0; the **hybrid**
+  (neural branching to depth 3, PC-0 below) proves optimality **2× faster than
+  PC-0** (27/30 instances, p = 3e-8). Medium study running (lab job 017).
+- **Dynamics not yet justified:** Phase-4 joint vs no-dyn inconclusive; the
+  current dynamics model makes learned dives much worse (imagined diving
+  test). In progress: 017b (fine-tune dynamics on dive transitions → re-test
+  diving), 018–020 (dynamics loss as a from-scratch training auxiliary).
+- **Deadline:** finish with a positive, honest result before the new year.
 
 - **ICLR 2027 submission** (`paper/anonymous-submission.tex`) received ratings
   2, 1, 2 (reviewers Z9wQ, LPxe, u5bB). Main objections: small custom
