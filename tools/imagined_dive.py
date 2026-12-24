@@ -217,6 +217,7 @@ def _dive(A, b, c, s, model, head, mode, max_steps=400):
     basis, lps, encs, dyn = None, 0, 0, 0
     t0 = time.perf_counter()
     h = z = tok = None
+    since = 0
     with torch.no_grad():
         for step in range(max_steps):
             r = s._lp_solve(lo, hi, basis)
@@ -233,15 +234,20 @@ def _dive(A, b, c, s, model, head, mode, max_steps=400):
             if mode == "lp_k1":
                 j = int(cand[np.argmax(r.x[cand])])
             else:
-                if h is None or mode == "learn_enc":
+                # learn_imag_rK: real encoding every K steps, imagination between
+                every = (int(mode.split("_r")[1]) if mode.startswith("learn_imag_r")
+                         else 1 if mode == "learn_enc" else None)
+                if h is None or (every is not None and since >= every):
                     h, z = s._encode(r.sol, lo, hi)
                     encs += 1
+                    since, tok = 0, None
                 sc = head(h[cand], z)
                 j = int(cand[int(sc.argmax())])
-                if mode == "learn_imag":
+                if mode.startswith("learn_imag"):
                     z, hn, tok = model.dynamics_step_full(z, h[j:j + 1], h, tok, 1.0)
                     h = hn
                     dyn += 1
+                since += 1
             lo[j] = 1.0
     x = _repair(A, c, lo > 0.5)
     return float(c @ x), time.perf_counter() - t0, lps, encs, dyn
@@ -295,6 +301,79 @@ def evaluate(a):
     print(s)
 
 
+def _horizon_job(job):
+    from scipy.stats import spearmanr
+    from tools.real_child_check import load_model
+    from tools.run_benchmark import instance
+    torch.set_num_threads(1)
+    tier, seed, idx, head_path, ckpt, checkpoints_t = job
+    A, b, c = instance(tier, seed, idx)
+    m = load_model(ckpt)
+    head = Head()
+    head.load_state_dict(torch.load(head_path))
+    head.eval()
+    s = _solver(m, A, b, c)
+    n = A.shape[1]
+    lo, hi = np.zeros(n), np.ones(n)
+    basis, tok, out = None, None, []
+    with torch.no_grad():
+        r = s._lp_solve(lo, hi, basis)
+        basis = r.basis
+        h0, z0 = s._encode(r.sol, lo, hi)
+        hi_, zi_ = h0, z0
+        for t in range(1, max(checkpoints_t) + 1):
+            cand = np.flatnonzero((r.x > FRAC) & (r.x < 1 - FRAC) & (lo < 0.5))
+            if len(cand) == 0 or ((A @ lo) >= 1).all():
+                break
+            hr, zr = s._encode(r.sol, lo, hi)          # real state before fixing
+            j = int(cand[int(head(hr[cand], zr).argmax())])   # follow the re-encoded dive
+            zi_, hi_n, tok = m.dynamics_step_full(zi_, hi_[j:j + 1], hi_, tok, 1.0)
+            hi_ = hi_n
+            lo[j] = 1.0
+            r = s._lp_solve(lo, hi, basis)
+            if not r.feasible:
+                break
+            basis = r.basis
+            if t in checkpoints_t:
+                cand = np.flatnonzero((r.x > FRAC) & (r.x < 1 - FRAC) & (lo < 0.5))
+                if len(cand) < 2:
+                    break
+                hr, zr = s._encode(r.sol, lo, hi)
+                mse = lambda a, b: float(((a - b) ** 2).mean())
+                sr, si, s0 = (head(x[cand], zz).numpy() for x, zz in ((hr, zr), (hi_, zi_), (h0, z0)))
+                out.append(dict(t=t,
+                                z_rel=mse(zi_, zr) / max(mse(z0, zr), 1e-12),
+                                h_rel=mse(hi_[cand], hr[cand]) / max(mse(h0[cand], hr[cand]), 1e-12),
+                                rho_imag=float(spearmanr(si, sr)[0]), rho_root=float(spearmanr(s0, sr)[0]),
+                                top1_imag=bool(si.argmax() == sr.argmax()),
+                                top1_root=bool(s0.argmax() == sr.argmax())))
+    return out
+
+
+def horizon(a):
+    ts = tuple(a.steps)
+    jobs = [(a.tier, s, i, a.head, a.ckpt, ts) for s in a.seeds for i in range(a.n)]
+    with ProcessPoolExecutor(a.workers) as ex:
+        res = [r for rows in ex.map(_horizon_job, jobs) for r in rows]
+    lines = [f"{a.tier}: imagined (from root) vs re-encoded state along the same dive; "
+             f"rel = MSE(imagined, real) / MSE(root copy, real), < 1 beats copying",
+             f"{'t':>3s} {'n':>4s} {'z rel':>7s} {'h rel':>7s} {'rho imag':>9s} {'rho root':>9s} "
+             f"{'top1 imag':>10s} {'top1 root':>10s}"]
+    for t in ts:
+        R = [r for r in res if r["t"] == t]
+        if not R:
+            continue
+        f = lambda k: np.nanmean([r[k] for r in R])
+        lines.append(f"{t:3d} {len(R):4d} {np.median([r['z_rel'] for r in R]):7.2f} "
+                     f"{np.median([r['h_rel'] for r in R]):7.2f} {f('rho_imag'):9.3f} {f('rho_root'):9.3f} "
+                     f"{f('top1_imag'):10.2f} {f('top1_root'):10.2f}")
+    s = "\n".join(lines)
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.out).write_text(json.dumps(res, indent=1))
+    Path(a.out).with_suffix(".md").write_text(f"```\n{s}\n```\n")
+    print(s)
+
+
 def main():
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -315,12 +394,22 @@ def main():
                            help="model for embeddings / dynamics (encoder must match the head's)")
             p.add_argument("--modes", nargs="+",
                            default=["lp_k1", "learn_root", "learn_imag", "learn_enc"])
+    hz = sp.add_parser("horizon")
+    hz.add_argument("--tier", default="easy")
+    hz.add_argument("--seeds", type=int, nargs="+", required=True)
+    hz.add_argument("--n", type=int, default=10)
+    hz.add_argument("--workers", type=int, default=4)
+    hz.add_argument("--head", required=True)
+    hz.add_argument("--ckpt", default=CKPT)
+    hz.add_argument("--steps", type=int, nargs="+", default=[1, 2, 4, 8, 16, 32])
+    hz.add_argument("--out", required=True)
     t = sp.add_parser("train")
     t.add_argument("--data", nargs="+", required=True)
     t.add_argument("--epochs", type=int, default=40)
     t.add_argument("--out", required=True)
     a = ap.parse_args()
-    {"labels": labels, "collect": collect, "train": train, "eval": evaluate}[a.cmd](a)
+    {"labels": labels, "collect": collect, "train": train, "eval": evaluate,
+     "horizon": horizon}[a.cmd](a)
 
 
 if __name__ == "__main__":
