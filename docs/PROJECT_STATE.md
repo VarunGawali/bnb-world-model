@@ -9,19 +9,21 @@ Last updated: 2026-12-24. Update this file at the end of every work session.
   strong branching on fresh nodes (SB loss 0.16 / 0.09 vs MF 0.66 / 0.58) and,
   in the solver on easy, builds 5× smaller trees than PC-0; the **hybrid**
   (neural branching to depth 3, PC-0 below) proves optimality **2× faster than
-  PC-0** (27/30 instances, p = 3e-8). Medium study running (lab job 017).
+  PC-0** (27/30 instances, p = 3e-8). On the [fresh easy set](../results/v3_branching/easy_fresh_summary.md),
+  depth 3 was faster on 29/30 (shifted time ratio 0.48). [Medium results](../results/v3_branching/medium_summary.md) are in §2.
 - **Dynamics not yet justified:** Phase-4 joint vs no-dyn inconclusive; the
   current dynamics model makes learned dives much worse (imagined diving
-  test). In progress: 017b (fine-tune dynamics on dive transitions → re-test
-  diving), 018–020 (dynamics loss as a from-scratch training auxiliary).
+  test). Jobs 018–020 compare training with and without the auxiliary loss.
+  The [conditional label audit](research/optimality-aware-diving.md) found that
+  root membership can misrank later fixings even with optimal references.
 - **Deadline:** finish with a positive, honest result before the new year.
 - **Dive collector bug (found by Codex, fixed 2026-12-24):** all dives shared
   one root, but the loader reads the action from the parent, so other dives'
   first transitions had the wrong action (24/40 in Codex's sample). Fixed (own
   root per dive, protocol 2) with `tests/test_collect_dive_paths.py`. Job 017b
-  (old collector) should be killed if running; the corrected run is
-  `jobs/drafts/021-dive-dynamics.sh` (new data folder), **held** until the
-  horizon diagnostics are reviewed. Main contribution: hybrid branching.
+  finished with the old collector. Exclude it from conclusions. Corrected
+  job 021 was queued after 020 using a new data folder. Its transition
+  training leaves the membership labels of the dive scorer unchanged.
 
 - **ICLR 2027 submission** (`paper/anonymous-submission.tex`) received ratings
   2, 1, 2 (reviewers Z9wQ, LPxe, u5bB). Main objections: small custom
@@ -358,8 +360,8 @@ MSE(root copy, real):
 predicted well** (beats copying, improving with depth), but the
 **per-variable embeddings that drive the ranking do not** (worse than copying
 on easy, only modestly better on medium), and ranking agreement is below the
-no-update copy at every horizon from t = 1 → failure is immediate in the
-per-variable transition, not accumulated drift.
+no-update copy at every measured horizon. Disagreement starts at step 1.
+This comparison cannot isolate its cause or exclude additional drift.
 (b) periodic re-encoding — gap to SCIP (encodes per dive):
 | dive | easy | medium |
 |---|---|---|
@@ -368,10 +370,19 @@ per-variable transition, not accumulated drift.
 | imagine, re-encode every 8 / 4 | 4.07% (3.6) / 3.11% (6.2) | 7.59% / 4.51% |
 | **imagine 1 step, re-encode every 2** | **1.52%** (10.6) | 4.30% (18.9) |
 | re-encode every step | 1.69% (21.6) | 5.09% (39.7) |
-On easy, alternating real and imagined states matches/beats full
-re-encoding with **half the encoder calls** and beats LP diving (−1.25 pt,
-p = 0.006); medium learned dives stay behind LP diving whatever the encoding
-(scorer limitation). Learned dives remain slower than LP diving on CPU.
+On easy, alternating real and imagined states uses **half the encoder calls**.
+The paired gap difference vs full re-encoding is −0.17 points (95% bootstrap
+interval −0.78 to +0.45). Its gap is lower than LP diving (−1.25 points,
+p = 0.006). All medium learned dives trail LP diving. Learned dives remain
+slower on CPU. The effect of imagining between refreshes is still unisolated.
+
+**[Conditional label audit](research/optimality-audit.md) (2026-12-24).**
+Replaying collection on easy seeds 0, 2, 3 gave 391/744 retained states with
+a fixing outside the reference. At one selected late state per eligible
+instance, 21/25 showed a strict reversal of membership vs permanent-fixing
+quality. This is a witness search on evaluation instances. Training prevalence
+is unknown. On small problems, optimal permanent fixings and the best
+LP continuation with unrestricted repair had disjoint best sets in 9/150 states.
 
 **Model-free diving baselines (2026-12-23, `tools/dive_baselines.py`,
 `results/dive_baselines/`, CPU):** first-solution primal gap to SCIP
@@ -725,6 +736,12 @@ GPU retrain):**
 
 ## 6. Plan
 
+**[Proposed test after 021](research/optimality-aware-diving.md#4-a-minimal-experiment-sequence) (2026-12-24).**
+Compare one imagined update with copying the latest embeddings at identical
+two-step refreshes. Keep the LP mask, head and repair fixed. If the
+re-encoded scorer trails LP diving, test matched final repair costs as
+within-state ranking labels before further architecture changes.
+
 **Two fallback studies (2026-12-23).** Inspect job 016 JSON for all four
 checkpoint paths. It measures static imitation against MF and SB. PC-0
 depends on the LP history, so use the `branching` group on fresh instances
@@ -896,3 +913,5 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
   Audited PC vs MF and [replayed 100 roots and 103 sibling pairs](research/fallback-evidence-2026-12-23.md). No new training or solver runs.
 - 2026-12-23 — Verified shared branching changes, isolated PC timing and added
   [paired CPU dive controls](research/branching-diving-pilot-2026-12-23.md). 514 tests passed, two known dataset failures. No lab jobs.
+- 2026-12-24 — [State transition graphs and diving](research/optimality-aware-diving.md).
+  Reviewed 21 primary works, audited 100 small and 30 easy instances and reanalyzed saved dives. No lab changes.
