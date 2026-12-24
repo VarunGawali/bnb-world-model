@@ -319,8 +319,10 @@ no method closes an instance; equal-time proven gap:
 | **v3 policy** | 4,015 | 1.37% | **15.55%** | **15/15** | **6e-5** |
 | hybrid d ≤ 3 | 6,716 | 1.13% | 15.99% | 13/15 | 0.02 |
 | **hybrid d ≤ 6** | 7,544 | 1.32% | **15.29%** | **14/15** | **2e-4** |
-The v3 policy proves a tighter bound than PC-0 on every medium instance;
-primal gaps stay comparable. (Verified against the restored JSONL: 105 records, 0 infeasible, identical proven gaps. The JSONL was first dropped by the runner's
+Both the standalone v3 policy and hybrid d ≤ 6 raised the dual lower bound
+relative to PC-0 on 15/15 matched instance hashes. The standalone policy
+narrowed the proven gap on 15/15 and d ≤ 6 on 14/15. This distinction
+matters because the incumbent also enters the gap. (Verified against the restored JSONL: 105 records, 0 infeasible, identical proven gaps. The JSONL was first dropped by the runner's
 conflict recovery, which re-applied only `results/jobs/<job>/`; recovery job
 017c restores it from `runner-backup/017-v3-branching-medium`; runner fixed to
 re-apply every changed file under `results/`.)
@@ -374,7 +376,7 @@ On easy, alternating real and imagined states uses **half the encoder calls**.
 The paired gap difference vs full re-encoding is −0.17 points (95% bootstrap
 interval −0.78 to +0.45). Its gap is lower than LP diving (−1.25 points,
 p = 0.006). All medium learned dives trail LP diving. Learned dives remain
-slower on CPU. The effect of imagining between refreshes is still unisolated.
+slower on CPU. See the matched copy control below for the incremental effect of imagination.
 
 **[Conditional label audit](research/optimality-audit.md) (2026-12-24).**
 Replaying collection on easy seeds 0, 2, 3 gave 391/744 retained states with
@@ -397,13 +399,29 @@ reuse the last real embeddings (copy, no dynamics) or imagine them:
 |---|---|---|
 | K = 2 | 1.52% / 1.98% (Δ −0.46, p = 0.34) | 4.30% / 5.87% (Δ −1.57, p = 0.21) |
 | K = 4 | 3.11% / **1.68%** (Δ +1.43, p = 0.004) | 4.51% / 5.10% (Δ −0.59, p = 0.56) |
-**No reliable dynamics contribution:** imagine ≈ copy at K = 2, and worse at
-K = 4 on easy. Copying with K = 4 already matches full re-encoding on easy
-(1.68% vs 1.69%) with a quarter of the encoder calls → the earlier 1.52%
-came from the refresh schedule, not from imagination. Learned dives still
-lose to LP diving on medium. Dynamics remains unjustified for diving with
-the current training (job 021 pending; Codex's optimality-aware proposal
-in `docs/research/optimality-aware-diving.md`).
+**No reliable gain from dynamics on these dives.** Paired mean gap
+differences in percentage points (imagine minus copy, negative favors
+imagination). Intervals are exploratory 95% percentile bootstraps over
+paired instances, 20,000 resamples per row using NumPy default_rng(0).
+W/T/L counts use a tolerance of 1e-8 percentage points.
+
+| Tier | K | W/T/L for imagination | Mean difference [interval] |
+|---|---:|---:|---:|
+| Easy | 2 | 14/4/12 | −0.46 [−1.27, +0.26] |
+| Easy | 4 | 7/3/20 | +1.43 [+0.60, +2.29] |
+| Medium | 2 | 9/0/6 | −1.57 [−3.25, +0.02] |
+| Medium | 4 | 7/0/8 | −0.59 [−1.93, +0.68] |
+
+At K = 2 the data allow improvement and harm. They cannot attribute the
+entire 1.52% easy result to the refresh schedule. At K = 4 on easy,
+imagining worsened the gap. Reusing embeddings between refreshes on
+steps 0, 4, 8, … produced a similar mean gap to full re-encoding
+(1.68% vs 1.69%, paired difference −0.016 points [−0.75, +0.79]) with
+5.8 vs 21.6 mean encoder calls. Equivalence remains untested. Copy K = 4
+took 0.219 s vs 0.065 s for LP diving in the easy control run. On
+medium all learned dives had larger mean gaps and longer mean times
+than LP diving. The head is now tracked at `results/imagined_dive/head.pt`.
+Repeat the matched comparison after 021 before making a deployment claim.
 
 **Model-free diving baselines (2026-12-23, `tools/dive_baselines.py`,
 `results/dive_baselines/`, CPU):** first-solution primal gap to SCIP
@@ -936,3 +954,5 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
   [paired CPU dive controls](research/branching-diving-pilot-2026-12-23.md). 514 tests passed, two known dataset failures. No lab jobs.
 - 2026-12-24 — [State transition graphs and diving](research/optimality-aware-diving.md).
   Reviewed 21 primary works, audited 100 small and 30 easy instances and reanalyzed saved dives. No lab changes.
+- 2026-12-24 — Verified the matched copy controls and restored medium bounds at
+  `452b135`. Added paired intervals in §2. No training or queue changes.
