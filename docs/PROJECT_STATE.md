@@ -392,6 +392,30 @@ value/size/ctg/integrality + 0.5·L_dyn, 15 epochs):** val policy acc 0.311
 evaluation (020) pending. Job 017b (old collector) was stopped; its output is
 discarded.
 
+**Completion-cost ranking head (2026-12-24, `tools/imagined_dive.py
+collect_cc / train_cc`, `results/imagined_dive/*_cc.*`, `head_cc.pt`):**
+labels = final repaired cover cost after fixing each of the top-8 candidates
+and completing with LP diving (2,501 easy + 1,159 medium states from 160
+training instances); cost-weighted pairwise ranking within each state.
+Gap to SCIP (easy optimal; medium 120 s incumbent, negative = better):
+| dive | easy | medium |
+|---|---|---|
+| LP dive k = 1 | 2.78% | 1.69% |
+| root embeddings only | 4.17% | 6.30% |
+| re-encode every step | 1.62% | 0.68% |
+| copy, refresh every 2 | **1.61%** | **−0.29%** |
+| imagine, refresh every 2 | 1.82% | 1.80% |
+| copy, refresh every 4 | 1.82% | −0.05% |
+| imagine, refresh every 4 | 2.31% | 2.15% |
+Paired vs LP diving: easy copy_r2 −1.16 pt [−1.86, −0.45] (p = 0.004, 18/30);
+medium copy_r2 −1.98 pt [−3.65, −0.44] (p = 0.08, 9/15) — beats SCIP's
+120 s incumbent on 9/15 medium instances (LP dive: 4/15). **The corrected
+objective fixes the learned dive** (medium re-encoded 5.09% → 0.68%; copy
+dives now at or below LP diving and SCIP's incumbent on most instances).
+**Dynamics still hurts:** imagine − copy +2.09 pt [+1.08, +3.21] (r2) and
++2.20 pt (r4) on medium, n.s. worse on easy. Learned dives cost 2.8–4.9 s on
+CPU vs 0.36 s for LP diving (encoder-bound; much less on GPU).
+
 **Copy-vs-imagine control (2026-12-24, Codex P0; `results/imagined_dive/*_copy_control.*`):**
 same refresh schedule (real encoding every K steps), in between either
 reuse the last real embeddings (copy, no dynamics) or imagine them:
