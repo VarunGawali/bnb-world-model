@@ -1,0 +1,325 @@
+"""
+imagined_dive.py — does the latent dynamics model make a learned dive better?
+
+A dive repeatedly fixes one fractional column to 1 and re-solves the LP (cheap,
+~9 ms on medium) until the LP is integral or the fixed columns cover every row;
+the same exact repair as tools/dive_baselines.py finishes the cover. Which
+column to fix is chosen by a small scoring head on frozen v3 embeddings,
+trained to rank columns that are 1 in a reference (SCIP) solution above the
+others **within each state** (listwise CE over the state's candidates).
+
+The encoder is the expensive call (~200 ms on medium on CPU), so the
+comparison isolates what the dynamics model buys between real encodings:
+  lp_k1        no model: fix the largest LP value (baseline)
+  learn_root   encode once at the root; score every later state with the
+               root embeddings (no update)
+  learn_imag   encode once; after each fixing update (z, h) with one dynamics
+               step (direction +1) and re-score
+  learn_enc    re-encode every state (the slow ceiling imagination approximates)
+All variants see the same real LP (candidate set and stopping rule).
+
+    PYTHONPATH=. python tools/imagined_dive.py labels  --tier easy --seeds 1200 1201 --n 10 --out D
+    PYTHONPATH=. python tools/imagined_dive.py collect --tier easy --seeds ... --labels D --out F.npz
+    PYTHONPATH=. python tools/imagined_dive.py train   --data F1.npz F2.npz --out head.pt
+    PYTHONPATH=. python tools/imagined_dive.py eval    --tier medium --seeds 0 2 3 --n 5 --labels D \
+        --head head.pt --out results/imagined_dive/medium.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+import torch
+
+CKPT = "checkpoints/v3/joint/phase4_best.pt"
+FRAC = 1e-6
+
+
+# ------------------------------------------------------------------ labels
+def _label_job(job):
+    from tools.cut_opportunity import scip_reference
+    from tools.run_benchmark import instance
+    import pyscipopt
+    tier, seed, idx, tl, out = job
+    f = Path(out) / f"{tier}_{seed}_{idx}.npz"
+    if f.exists():
+        return str(f)
+    A, b, c = instance(tier, seed, idx)
+    m = pyscipopt.Model()
+    m.hideOutput(True)
+    m.setParam("limits/time", tl)
+    n = A.shape[1]
+    x = [m.addVar(vtype="B", obj=float(c[j])) for j in range(n)]
+    for i in range(A.shape[0]):
+        nz = np.flatnonzero(A[i])
+        m.addCons(pyscipopt.quicksum(x[j] for j in nz) >= 1)
+    m.optimize()
+    sol = m.getBestSol()
+    xs = np.array([round(m.getSolVal(sol, v)) for v in x], np.int8)
+    assert (A @ xs >= 1).all()
+    np.savez(f, x=xs, obj=float(c @ xs), optimal=m.getStatus() == "optimal")
+    return str(f)
+
+
+def labels(a):
+    Path(a.out).mkdir(parents=True, exist_ok=True)
+    jobs = [(a.tier, s, i, a.time_limit, a.out) for s in a.seeds for i in range(a.n)]
+    with ProcessPoolExecutor(a.workers) as ex:
+        for p in ex.map(_label_job, jobs):
+            pass
+    print(f"labels for {len(jobs)} {a.tier} instances in {a.out}")
+
+
+# ------------------------------------------------------------------ model
+class Head(torch.nn.Module):
+    def __init__(self, H=128):
+        super().__init__()
+        self.net = torch.nn.Sequential(torch.nn.Linear(3 * H, 128), torch.nn.ReLU(),
+                                       torch.nn.Linear(128, 1))
+
+    def forward(self, h, z):                 # h [k, H], z [1, H] -> [k]
+        zb = z.expand(h.size(0), -1)
+        return self.net(torch.cat([h, zb, h * zb], -1)).squeeze(-1)
+
+
+def _solver(model, A, b, c):
+    from bnb_wm.solver.config import SolverConfig
+    from bnb_wm.solver.neural_bnb import NeuralBnBSolver
+    s = NeuralBnBSolver(model, torch.device("cpu"), SolverConfig())
+    s._A, s._b, s._c = A, b, c
+    s._m0, s._n = A.shape
+    s._reset_instance_state()
+    s._lp_init()
+    return s
+
+
+def _load_ref(labels_dir, tier, seed, idx):
+    d = np.load(Path(labels_dir) / f"{tier}_{seed}_{idx}.npz")
+    return d["x"].astype(bool), float(d["obj"]), bool(d["optimal"])
+
+
+# ------------------------------------------------------------------ collect
+def _collect_job(job):
+    from tools.real_child_check import load_model
+    from tools.run_benchmark import instance
+    torch.set_num_threads(1)
+    tier, seed, idx, labels_dir = job
+    A, b, c = instance(tier, seed, idx)
+    xstar, _, _ = _load_ref(labels_dir, tier, seed, idx)
+    m = load_model(CKPT)
+    s = _solver(m, A, b, c)
+    n = A.shape[1]
+    lo, hi = np.zeros(n), np.ones(n)
+    basis, rows = None, []
+    with torch.no_grad():
+        for _ in range(400):
+            r = s._lp_solve(lo, hi, basis)
+            if not r.feasible:
+                break
+            basis = r.basis
+            if ((A @ lo) >= 1).all():
+                break
+            cand = np.flatnonzero((r.x > FRAC) & (r.x < 1 - FRAC) & (lo < 0.5))
+            if len(cand) == 0:
+                break
+            h, z = s._encode(r.sol, lo, hi)
+            y = xstar[cand]
+            if y.any() and not y.all():
+                rows.append(dict(h=h[cand].half().numpy(), z=z.half().numpy(), y=y,
+                                 inst=f"{tier}_{seed}_{idx}"))
+            # behaviour policy: largest LP value (LP diving); 30% of steps follow
+            # the reference solution so states near good solutions are seen too
+            j = int(cand[np.argmax(r.x[cand])])
+            if np.random.default_rng(len(rows) + seed * 1000 + idx).random() < 0.3 and y.any():
+                j = int(cand[y][np.argmax(r.x[cand][y])])
+            lo[j] = 1.0
+    return rows
+
+
+def collect(a):
+    jobs = [(a.tier, s, i, a.labels) for s in a.seeds for i in range(a.n)]
+    out = []
+    with ProcessPoolExecutor(a.workers) as ex:
+        for rows in ex.map(_collect_job, jobs):
+            out.extend(rows)
+    np.savez(a.out, h=np.array([r["h"] for r in out], dtype=object),
+             z=np.stack([r["z"] for r in out]), y=np.array([r["y"] for r in out], dtype=object),
+             inst=np.array([r["inst"] for r in out]))
+    print(f"{len(out)} states from {len(jobs)} instances -> {a.out}")
+
+
+# ------------------------------------------------------------------ train
+def train(a):
+    H, Z, Y, I = [], [], [], []
+    for f in a.data:
+        d = np.load(f, allow_pickle=True)
+        H += list(d["h"]); Z += list(d["z"]); Y += list(d["y"]); I += list(d["inst"])
+    insts = sorted(set(I))
+    rng = np.random.default_rng(0)
+    val = set(rng.choice(insts, max(1, len(insts) // 5), replace=False))
+    tr = [i for i, x in enumerate(I) if x not in val]
+    va = [i for i, x in enumerate(I) if x in val]
+    head = Head()
+    opt = torch.optim.AdamW(head.parameters(), lr=1e-3, weight_decay=1e-4)
+
+    def loss_on(ids):
+        tot = 0.0
+        for i in ids:
+            h = torch.tensor(H[i].astype(np.float32)); z = torch.tensor(Z[i].astype(np.float32))
+            y = torch.tensor(Y[i].astype(np.float32))
+            tot = tot - (y / y.sum() * torch.log_softmax(head(h, z), 0)).sum()
+        return tot / max(len(ids), 1)
+
+    def top1(ids):
+        with torch.no_grad():
+            return float(np.mean([Y[i][int(head(torch.tensor(H[i].astype(np.float32)),
+                                               torch.tensor(Z[i].astype(np.float32))).argmax())]
+                                  for i in ids]))
+
+    best, state, bad = np.inf, None, 0
+    for ep in range(a.epochs):
+        rng.shuffle(tr)
+        for k in range(0, len(tr), 64):
+            opt.zero_grad()
+            l = loss_on(tr[k:k + 64])
+            l.backward()
+            opt.step()
+        with torch.no_grad():
+            v = float(loss_on(va))
+        print(f"epoch {ep + 1}: val CE {v:.4f}  val top-1 in solution {top1(va):.3f}", flush=True)
+        if v < best - 1e-4:
+            best, bad, state = v, 0, {k: t.clone() for k, t in head.state_dict().items()}
+        else:
+            bad += 1
+            if bad >= 4:
+                break
+    head.load_state_dict(state)
+    base = float(np.mean([Y[i].mean() for i in va]))
+    print(f"val top-1 in solution {top1(va):.3f} (random pick {base:.3f}); "
+          f"{len(tr)} train / {len(va)} val states")
+    torch.save(head.state_dict(), a.out)
+
+
+# ------------------------------------------------------------------ eval
+def _repair(A, c, chosen):
+    from tools.dive_baselines import repair
+    return repair(A, c, chosen)
+
+
+def _dive(A, b, c, s, model, head, mode, max_steps=400):
+    n = A.shape[1]
+    lo, hi = np.zeros(n), np.ones(n)
+    basis, lps, encs, dyn = None, 0, 0, 0
+    t0 = time.perf_counter()
+    h = z = tok = None
+    with torch.no_grad():
+        for step in range(max_steps):
+            r = s._lp_solve(lo, hi, basis)
+            lps += 1
+            if not r.feasible:
+                break
+            basis = r.basis
+            if ((A @ lo) >= 1).all():
+                break
+            cand = np.flatnonzero((r.x > FRAC) & (r.x < 1 - FRAC) & (lo < 0.5))
+            if len(cand) == 0:
+                lo = np.maximum(lo, np.round(r.x))
+                break
+            if mode == "lp_k1":
+                j = int(cand[np.argmax(r.x[cand])])
+            else:
+                if h is None or mode == "learn_enc":
+                    h, z = s._encode(r.sol, lo, hi)
+                    encs += 1
+                sc = head(h[cand], z)
+                j = int(cand[int(sc.argmax())])
+                if mode == "learn_imag":
+                    z, hn, tok = model.dynamics_step_full(z, h[j:j + 1], h, tok, 1.0)
+                    h = hn
+                    dyn += 1
+            lo[j] = 1.0
+    x = _repair(A, c, lo > 0.5)
+    return float(c @ x), time.perf_counter() - t0, lps, encs, dyn
+
+
+def _eval_job(job):
+    from tools.real_child_check import load_model
+    from tools.run_benchmark import instance
+    torch.set_num_threads(1)
+    tier, seed, idx, labels_dir, head_path, modes = job
+    A, b, c = instance(tier, seed, idx)
+    A = np.asarray(A, float)
+    _, ref, opt = _load_ref(labels_dir, tier, seed, idx)
+    m = load_model(CKPT)
+    head = Head()
+    head.load_state_dict(torch.load(head_path))
+    head.eval()
+    res = {}
+    for mode in modes:
+        s = _solver(m, A, b, c)
+        cost, t, lps, encs, dyn = _dive(A, b, c, s, m, head, mode)
+        res[mode] = dict(cost=cost, gap=(cost - ref) / ref, time=t, lps=lps, encodes=encs, dyn_steps=dyn)
+    return dict(tier=tier, seed=seed, idx=idx, ref=ref, ref_optimal=opt, methods=res)
+
+
+def evaluate(a):
+    from scipy.stats import wilcoxon
+    jobs = [(a.tier, s, i, a.labels, a.head, a.modes) for s in a.seeds for i in range(a.n)]
+    with ProcessPoolExecutor(a.workers) as ex:
+        recs = list(ex.map(_eval_job, jobs))
+    out = Path(a.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"args": vars(a), "records": recs}, indent=1))
+    lines = [f"{a.tier}: {len(recs)} instances; reference SCIP (optimal on "
+             f"{sum(r['ref_optimal'] for r in recs)})",
+             f"{'mode':11s} {'mean gap':>9s} {'median':>8s} {'mean s':>7s} {'LPs':>6s} {'encodes':>8s} "
+             f"{'gap vs lp_k1 (p)':>18s} {'vs learn_root (p)':>18s}"]
+    G = {m: np.array([r["methods"][m]["gap"] for r in recs]) for m in a.modes}
+    for m in a.modes:
+        def pv(ref):
+            if ref not in G or ref == m or not np.any(G[m] - G[ref]):
+                return "      –"
+            return f"{100*np.mean(G[m]-G[ref]):+.2f} ({wilcoxon(G[m]-G[ref]).pvalue:.2g})"
+        lines.append(f"{m:11s} {100*G[m].mean():8.2f}% {100*np.median(G[m]):7.2f}% "
+                     f"{np.mean([r['methods'][m]['time'] for r in recs]):7.3f} "
+                     f"{np.mean([r['methods'][m]['lps'] for r in recs]):6.1f} "
+                     f"{np.mean([r['methods'][m]['encodes'] for r in recs]):8.1f} "
+                     f"{pv('lp_k1'):>18s} {pv('learn_root'):>18s}")
+    s = "\n".join(lines)
+    out.with_suffix(".md").write_text(f"```\n{s}\n```\n")
+    print(s)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sp = ap.add_subparsers(dest="cmd", required=True)
+    for name in ("labels", "collect", "eval"):
+        p = sp.add_parser(name)
+        p.add_argument("--tier", default="easy")
+        p.add_argument("--seeds", type=int, nargs="+", required=True)
+        p.add_argument("--n", type=int, default=10)
+        p.add_argument("--workers", type=int, default=4)
+        if name == "labels":
+            p.add_argument("--time_limit", type=float, default=60.0)
+        else:
+            p.add_argument("--labels", required=True)
+        p.add_argument("--out", required=True)
+        if name == "eval":
+            p.add_argument("--head", required=True)
+            p.add_argument("--modes", nargs="+",
+                           default=["lp_k1", "learn_root", "learn_imag", "learn_enc"])
+    t = sp.add_parser("train")
+    t.add_argument("--data", nargs="+", required=True)
+    t.add_argument("--epochs", type=int, default=40)
+    t.add_argument("--out", required=True)
+    a = ap.parse_args()
+    {"labels": labels, "collect": collect, "train": train, "eval": evaluate}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    main()
