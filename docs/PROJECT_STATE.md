@@ -300,6 +300,12 @@ PC-0 (2× smaller than SB-4), and the hybrid (neural branching in the top 4
 levels, PC-0 below) proves optimality **2× faster than PC-0** on easy. Model
 time with d ≤ 3: 0.3 s per instance. CPU inference; medium on GPU next.
 
+**Fresh-seed replication (seeds 50–52, never used before; 30 easy, CPU,
+`results/v3_branching/easy_fresh*`):** all optimal, 0 infeasible, objectives
+equal. Hybrid d ≤ 3: SGM time 3.5 s vs PC-0 8.4 s, **ratio 0.48 [0.41,
+0.55], faster on 29/30 (p = 9e-9)**; d ≤ 6 0.56 (27/30); policy alone 0.90
+(n.s.); SB-4 1.06; genuine MF 1.36. **The 2× result replicates.**
+
 **Solver-level medium benchmark with the v3 policy (lab job 017, GPU,
 15 instances, 300 s; parsed from the job log, `results/v3_branching/medium_summary.md`):**
 no method closes an instance; equal-time proven gap:
