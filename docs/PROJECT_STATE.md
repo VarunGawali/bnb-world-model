@@ -320,7 +320,7 @@ no method closes an instance; equal-time proven gap:
 | hybrid d ≤ 3 | 6,716 | 1.13% | 15.99% | 13/15 | 0.02 |
 | **hybrid d ≤ 6** | 7,544 | 1.32% | **15.29%** | **14/15** | **2e-4** |
 The v3 policy proves a tighter bound than PC-0 on every medium instance;
-primal gaps stay comparable. (The JSONL was dropped by the runner's
+primal gaps stay comparable. (Verified against the restored JSONL: 105 records, 0 infeasible, identical proven gaps. The JSONL was first dropped by the runner's
 conflict recovery, which re-applied only `results/jobs/<job>/`; recovery job
 017c restores it from `runner-backup/017-v3-branching-medium`; runner fixed to
 re-apply every changed file under `results/`.)
@@ -383,6 +383,12 @@ instance, 21/25 showed a strict reversal of membership vs permanent-fixing
 quality. This is a witness search on evaluation instances. Training prevalence
 is unknown. On small problems, optimal permanent fixings and the best
 LP continuation with unrestricted repair had disjoint best sets in 9/150 states.
+
+**Dynamics-as-auxiliary, arm 1 (lab job 018, from scratch, policy +
+value/size/ctg/integrality + 0.5·L_dyn, 15 epochs):** val policy acc 0.311
+(rising to the last epoch). Arm 2 (019, no L_dyn) and the fresh-node
+evaluation (020) pending. Job 017b (old collector) was stopped; its output is
+discarded.
 
 **Copy-vs-imagine control (2026-12-24, Codex P0; `results/imagined_dive/*_copy_control.*`):**
 same refresh schedule (real encoding every K steps), in between either
