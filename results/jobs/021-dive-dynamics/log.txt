@@ -1,0 +1,29 @@
+== 1. collect dive paths 02:21:37
+{"tier": "easy", "instances": 300, "nodes": 28380, "wall_seconds": 30.2}
+{"tier": "medium", "instances": 100, "nodes": 15325, "wall_seconds": 344.9}
+== 2. fine-tune dynamics 02:27:55
+cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead
+PHASE 3 — Dynamics Transformer (dynamics (encoder frozen))
+  Loaded checkpoints/v3dive2/phase2_best.pt
+Trainable params (Phase 3): 1,038,594 | overshoot_depth=3
+[Phase3] Epoch 01 | TrainLoss=0.0325 | ValLoss=0.0333
+  Saved best Phase 3 model
+[Phase3] Epoch 02 | TrainLoss=0.0301 | ValLoss=0.0306
+  Saved best Phase 3 model
+[Phase3] Epoch 03 | TrainLoss=0.0302 | ValLoss=0.0315
+[Phase3] Epoch 04 | TrainLoss=0.0290 | ValLoss=0.0315
+[Phase3] Epoch 05 | TrainLoss=0.0282 | ValLoss=0.0334
+[Phase3] Epoch 06 | TrainLoss=0.0283 | ValLoss=0.0330
+  Early stop at epoch 6 (no val improvement for 4 epochs)
+[Phase3] k-step rollout drift (free-running):
+  depth |  latent_mse |  bound_mae |   n
+      1 |     0.00209 |    0.05451 | 3447
+      2 |     0.00345 |    0.07859 | 3445
+      3 |     0.00442 |    0.10854 | 3427
+      4 |     0.00595 |    0.13350 | 3387
+      5 |     0.00741 |    0.15324 | 3233
+      6 |     0.00888 |    0.16349 | 2892
+      7 |     0.01104 |    0.16957 | 2368
+      8 |     0.01307 |    0.17799 | 1807
+[Phase 3] Done. Best checkpoint: phase3_best.pt
+== done 03:55:01 exit 0
