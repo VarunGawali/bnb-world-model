@@ -345,6 +345,34 @@ slower and loses on medium (head trained on only 30 medium instances). Not a
 deployable result; dynamics needs dive-transition training before any
 diving claim.
 
+**Dynamics diagnostics (2026-12-24, `results/imagined_dive/horizon_*`,
+`*_reencode.*`):** (a) horizon — along the same learned dive, imagined (from
+the root) vs re-encoded state after t fixings; rel = MSE(imagined, real) /
+MSE(root copy, real):
+| t | easy z rel / h rel | easy ρ imag vs ρ root | medium z rel / h rel | medium ρ imag vs ρ root |
+|---|---|---|---|---|
+| 1 | 0.93 / 1.05 | 0.950 / 0.959 | 0.26 / 0.74 | 0.954 / 0.957 |
+| 4 | 0.42 / 1.19 | 0.851 / 0.885 | 0.20 / 0.62 | 0.899 / 0.911 |
+| 16 | 0.14 / 1.25 | 0.322 / 0.577 | 0.17 / 0.79 | 0.531 / 0.752 |
+(ρ = Spearman of head scores with the real state's.) The **global latent is
+predicted well** (beats copying, improving with depth), but the
+**per-variable embeddings that drive the ranking do not** (worse than copying
+on easy, only modestly better on medium), and ranking agreement is below the
+no-update copy at every horizon from t = 1 → failure is immediate in the
+per-variable transition, not accumulated drift.
+(b) periodic re-encoding — gap to SCIP (encodes per dive):
+| dive | easy | medium |
+|---|---|---|
+| LP dive k = 1 | 2.78% (0) | **1.69%** (0) |
+| root only / imagined only | 4.20% / 11.38% (1) | 5.94% / 17.16% (1) |
+| imagine, re-encode every 8 / 4 | 4.07% (3.6) / 3.11% (6.2) | 7.59% / 4.51% |
+| **imagine 1 step, re-encode every 2** | **1.52%** (10.6) | 4.30% (18.9) |
+| re-encode every step | 1.69% (21.6) | 5.09% (39.7) |
+On easy, alternating real and imagined states matches/beats full
+re-encoding with **half the encoder calls** and beats LP diving (−1.25 pt,
+p = 0.006); medium learned dives stay behind LP diving whatever the encoding
+(scorer limitation). Learned dives remain slower than LP diving on CPU.
+
 **Model-free diving baselines (2026-12-23, `tools/dive_baselines.py`,
 `results/dive_baselines/`, CPU):** first-solution primal gap to SCIP
 (easy: optimal ref, 60 s; medium: 120 s incumbent), same exact repair:
