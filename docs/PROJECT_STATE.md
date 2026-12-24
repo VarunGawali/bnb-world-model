@@ -384,6 +384,21 @@ quality. This is a witness search on evaluation instances. Training prevalence
 is unknown. On small problems, optimal permanent fixings and the best
 LP continuation with unrestricted repair had disjoint best sets in 9/150 states.
 
+**Copy-vs-imagine control (2026-12-24, Codex P0; `results/imagined_dive/*_copy_control.*`):**
+same refresh schedule (real encoding every K steps), in between either
+reuse the last real embeddings (copy, no dynamics) or imagine them:
+| | easy imagine / copy | medium imagine / copy |
+|---|---|---|
+| K = 2 | 1.52% / 1.98% (Δ −0.46, p = 0.34) | 4.30% / 5.87% (Δ −1.57, p = 0.21) |
+| K = 4 | 3.11% / **1.68%** (Δ +1.43, p = 0.004) | 4.51% / 5.10% (Δ −0.59, p = 0.56) |
+**No reliable dynamics contribution:** imagine ≈ copy at K = 2, and worse at
+K = 4 on easy. Copying with K = 4 already matches full re-encoding on easy
+(1.68% vs 1.69%) with a quarter of the encoder calls → the earlier 1.52%
+came from the refresh schedule, not from imagination. Learned dives still
+lose to LP diving on medium. Dynamics remains unjustified for diving with
+the current training (job 021 pending; Codex's optimality-aware proposal
+in `docs/research/optimality-aware-diving.md`).
+
 **Model-free diving baselines (2026-12-23, `tools/dive_baselines.py`,
 `results/dive_baselines/`, CPU):** first-solution primal gap to SCIP
 (easy: optimal ref, 60 s; medium: 120 s incumbent), same exact repair:
