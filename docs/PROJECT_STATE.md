@@ -405,6 +405,27 @@ value/size/ctg/integrality + 0.5·L_dyn, 15 epochs):** val policy acc 0.311
 evaluation (020) pending. Job 017b (old collector) was stopped; its output is
 discarded.
 
+**Periodic node dives (2026-12-25, `results/v3_primal/medium_periodic.jsonl`):**
+root dive + a dive from the current node every 200 nodes, capped at 10% of
+elapsed time (LP: one randomised dive per trigger). Root-only rows re-run in
+the same batch; SCIP and plain hybrid from the root-only study. Primal gap vs
+best of all 6 rows.
+| row | primal gap | proven gap | LB | PI | node dives (hits) |
+|---|---|---|---|---|---|
+| hybrid d≤6 | 3.56% | 14.97% | 54.34 | 0.045 | – |
+| root LP4 | 1.76% | 13.40% | 54.37 | 0.019 | – |
+| root learned | 1.37% | 13.09% | 54.37 | 0.015 | – |
+| root LP4 + periodic LP | 0.94% | 12.79% | 54.32 | 0.013 | 41.9 / inst (20 total) |
+| **root learned + periodic learned** | **0.77%** | **12.71%** | 54.29 | **0.012** | 13.3 / inst (11 total) |
+| SCIP default | 1.53% | 17.34% | 51.80 | 0.066 | – |
+- Periodic vs root-only: primal better 8/15 (learned, p = 0.01) and 9/15 (LP,
+  p = 0.008), never worse.
+- Learned vs LP at equal dive-time share: n.s. (primal 8/6, p = 0.64).
+- **Periodic learned vs SCIP: primal better 11/15, worse 4 (p = 0.11, n.s.);
+  proven gap and primal integral better 15/15 (p = 6e-5).**
+- 0 dive covers rejected; all incumbents feasible. The learned dive slightly
+  overshoots its 10% cap (31 s mean; the cap is checked before each dive).
+
 **Root diving inside the hybrid solver vs SCIP (2026-12-25,
 `results/v3_primal/medium.jsonl`, group `primal`):** 15 medium instances,
 300 s, one run on the cloud CPU (4 workers; v3 joint checkpoint, CPU
