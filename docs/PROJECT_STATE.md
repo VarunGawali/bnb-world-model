@@ -397,6 +397,29 @@ value/size/ctg/integrality + 0.5·L_dyn, 15 epochs):** val policy acc 0.311
 evaluation (020) pending. Job 017b (old collector) was stopped; its output is
 discarded.
 
+**Dynamics as a training auxiliary — final (lab jobs 018–020, 2026-12-25):**
+two from-scratch runs, identical except for 0.5·L_dyn: val policy acc 0.311
+(with) vs 0.314 (without). Fresh-node SB loss: with − Phase 1 −0.003
+[−0.011, 0.003]; without − with +0.003 [−0.005, 0.017] (n.s.). **No
+measurable benefit of the dynamics loss for the policy.**
+
+**GPU equal-time dive test (lab job 020b, `results/imagined_dive/equal_time_*`):**
+learned dive (completion-cost head, GPU encodings refreshed every 2 / 4
+steps, copy between) vs LP dives on the lab CPU given the same wall-clock
+time per instance (deterministic, then randomised top-3 restarts, best kept).
+| set | learned r2: better/worse, rel. cost, p | learned r4 |
+|---|---|---|
+| medium fresh (30, seeds 740100+) | **20/9, −1.35%, p = 0.002** | 18/11, −0.90%, p = 0.05 |
+| medium standard (15) | 9/6, −1.87%, p = 0.08 | 8/7, −1.61%, p = 0.17 |
+| easy fresh (30) | 13/14, −0.03%, n.s. | **18/9, −0.95%, p = 0.01** |
+Times on the lab: learned r2 3.3 s (medium) / 0.17 s (easy); one LP dive took
+2.5 s on medium there (0.4 s in the cloud: the shared lab CPU is slower /
+contended) — both methods ran in the same process, so the comparison is fair
+on that machine, but absolute times are machine-dependent. Best of 4 LP dives
+(about 3× the learned time) is still slightly better (medium fresh 63.49 vs
+63.71). **At equal time on the GPU machine the learned dive finds cheaper
+covers than LP diving on medium.**
+
 **Completion-cost ranking head (2026-12-24, `tools/imagined_dive.py
 collect_cc / train_cc`, `results/imagined_dive/*_cc.*`, `head_cc.pt`):**
 labels = final repaired cover cost after fixing each of the top-8 candidates
