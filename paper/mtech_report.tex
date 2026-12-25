@@ -1,11 +1,15 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[a4paper,margin=1in]{geometry}
 \usepackage{times}
+\usepackage{microtype}
+\setlength{\emergencystretch}{1em}
 \usepackage[round]{natbib}
 \usepackage{setspace}
 \onehalfspacing
 
-\usepackage{hyperref}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={CutWorld: A Latent Dynamics Model for Unified Branch-and-Cut Control},
+            pdfauthor={Varun Gawali},pdfsubject={M.Tech. Project Report, IIT Delhi}}
 \usepackage{url}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -24,7 +28,7 @@
 \newtheorem{proposition}{Proposition}
 \newtheorem{remark}{Remark}
 
-\newcommand{\CutWorld}{\textsc{CutWorld}}
+\newcommand{\CutWorld}{\textup{\textsc{CutWorld}}}
 \newcommand{\BnC}{B\&C}
 \newcommand{\argmax}{\operatorname*{arg\,max}}
 \newcommand{\softmax}{\operatorname{softmax}}
@@ -46,6 +50,7 @@ Department of Chemical Engineering \\ IIT Delhi}
 
 \begin{document}
 
+\hypersetup{pageanchor=false}
 \begin{titlepage}
 \centering
 \vspace*{1cm}
@@ -78,6 +83,7 @@ November 2026\par}
 \end{tabular}
 \vspace*{1cm}
 \end{titlepage}
+\hypersetup{pageanchor=true}
 
 \begin{abstract}
 Branch-and-Cut solvers repeatedly choose a branching variable, a cutting plane and an open node, and these choices shape an exponentially large search tree. We present \CutWorld{}, a learned model of Branch-and-Cut on Set Cover: a bipartite GATv2 encoder represents each search node, a policy head imitates strong branching, and a causal Transformer predicts how the global latent and every variable embedding evolve under a candidate action. All learned components only choose among valid branches, cuts and fixings, so pruning and optimality remain certified by the solver. A first evaluation on medium and hard instances left the learned policy behind pseudocost branching. An audit traced this to training labels that were anti-correlated with strong branching and to an encoder that did not see a node's fixings. After correcting both and retraining on exact product-rule strong-branching labels, the policy selects the strong-branching winner in about half of unseen nodes (most-fractional branching: 5\%). In the solver it builds five times smaller trees than pseudocost branching, and a hybrid rule that calls the network only in the top four levels of the tree proves optimality about twice as fast as pseudocost branching on $200\times400$ instances (time ratio 0.48, faster on 29 of 30 fresh instances). On $500\times1000$ instances, where no method closes an instance within 300\,s, the policy proves a higher lower bound than pseudocost branching on all 15 instances. A learned diving heuristic trained on completion costs improves on classical LP diving on easy instances. Zero-half cuts reduce tree size by about 30\% but not solving time, and latent imagination did not improve diving decisions in our tests. Every reported solution passed an independent feasibility check, and all comparisons use paired statistical tests on instances disjoint from training.
@@ -250,13 +256,13 @@ Assume that (i) every branching variable is selected from the current fractional
 \draw[arr] (enc) -- (z);
 \draw[arr] (z) -- (heads);
 \draw[arr] (z) -- (dyn);
-\draw[arr, thinarr, dashed] (heads.east) to[out=0,in=90] ++(4mm,-4mm) |- (dyn.east);
+\draw[thinarr, dashed] (heads.south) -- (dyn.north);
 
 \node[panel, fit=(inp)(enc)(z)(heads)(dyn)] (panelA) {};
 \node[ptitle] at (panelA.north west) {(a) Encoder, heads, dynamics};
 
 % ---------- Panel (b): cut decision ----------
-\node[small, below=14mm of inp] (pool) {Gomory pool\\{\scriptsize root, valid}};
+\node[small, below=30mm of inp] (pool) {Gomory pool\\{\scriptsize root, valid}};
 \node[small, right=7mm of pool] (viol) {Violated\\cuts};
 \node[small, right=7mm of viol] (attn) {Attention\\{\scriptsize param-free}};
 \node[small, right=7mm of attn] (commit) {Commit\\{\scriptsize re-solve, re-encode}};
@@ -289,25 +295,28 @@ Assume that (i) every branching variable is selected from the current fractional
 % ---------- Cross-panel interconnections ----------
 \coordinate (rbus) at ($(panelC.east)+(4mm,0)$);
 \draw[reuse] (dyn.east) -| (rbus |- panelC.south) -- ++(0,-4mm) -| (roll.south);
-\node[font=\tiny, red!60!black, anchor=west] at ($(dyn.east -| rbus)+(0,3mm)$) {dyn.\ reused};
+\node[font=\scriptsize, red!60!black, anchor=south east] at (dyn.east -| rbus) {dyn.\ reused};
 
+% Keep the shared-latent path clear of the node labels and horizontal arrows.
 \coordinate (lbus) at ($(panelA.west)+(-5mm,0)$);
-\draw[feed] (z.west) -- (z.west -| lbus)
-            -- (attn.west -| lbus) -- (attn.west);
-\draw[feed] (z.west -| lbus) -- (pscore.west -| lbus) -- (pscore.west);
-\node[font=\tiny, blue!55!black, anchor=east, rotate=90] at ($(lbus)+(0,-18mm)$) {$z,\{h_i\}$ feed};
+\coordinate (split) at ($(z.south)+(0,-7mm)$);
+\draw[feed] (z.south) -- (split) -- (split -| lbus)
+            -- (pscore.west -| lbus) -- (pscore.west);
+\draw[feed] (split) |- ($(attn.north)+(0,3mm)$) -- (attn.north);
+\node[font=\scriptsize, blue!55!black, rotate=90, anchor=south]
+    at (panelB.west -| lbus) {$z,\{h_i\}$ feed};
 
-\coordinate (lbus2) at ($(panelA.west)+(-10mm,0)$);
-\coordinate (commitN) at ($(commit.north)+(0,6mm)$);
+\coordinate (lbus2) at ($(panelA.west)+(-13mm,0)$);
+\coordinate (commitN) at ($(commit.north)+(0,12mm)$);
 \draw[loop] (commit.north) -- (commitN) -- (commitN -| lbus2)
-            -- (enc.south -| lbus2) -- (enc.south);
-\node[font=\tiny, black!55, anchor=east, rotate=90] at ($(lbus2)+(0,7mm)$) {re-encode};
+            -- ($(lbus2 |- enc.south)+(0,-3mm)$) -| (enc.south);
+\node[font=\scriptsize, black!65, anchor=center, fill=white, inner sep=1pt] at (commitN -| enc) {re-encode};
 
-\coordinate (fbus) at ($(panelA.west)+(-15mm,0)$);
-\coordinate (bbus) at ($(panelC.south)+(0,-6mm)$);
+\coordinate (fbus) at ($(panelA.west)+(-17mm,0)$);
+\coordinate (bbus) at ($(panelC.south)+(0,-8mm)$);
 \draw[loop] (argmax.south) -- (argmax.south |- bbus)
             -- (fbus |- bbus) -- (fbus |- inp.west) -- (inp.west);
-\node[font=\tiny, black!55, anchor=north] at ($(argmax.south)+(-35mm,-4mm)$) {push children (next node)};
+\node[font=\scriptsize, black!65, anchor=north] at (bbus) {push children (next node)};
 
 \end{tikzpicture}
 }
@@ -858,6 +867,7 @@ Table~\ref{tab:v3-easy} reports time to proven optimality on easy instances, on 
 \caption{Easy tier ($200\times400$, 300\,s limit, CPU inference): shifted geometric mean nodes and time to proven optimality (all runs solved). Ratio: geometric-mean time relative to PC-0 with 95\% instance-bootstrap interval. Faster: instances solved faster than PC-0.}
 \label{tab:v3-easy}
 \begin{center}
+\setlength{\tabcolsep}{5pt}
 \begin{tabular}{lccccccc}
 \toprule
  & \multicolumn{4}{c}{Evaluation seeds 0, 2, 3 (30 inst.)} & \multicolumn{3}{c}{Fresh seeds 50--52 (30 inst.)} \\

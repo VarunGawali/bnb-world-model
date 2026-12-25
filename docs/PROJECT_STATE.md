@@ -1,6 +1,6 @@
 # Project state
 
-Last updated: 2026-12-24. Update this file at the end of every work session.
+Last updated: 2026-12-25. Update this file at the end of every work session.
 
 ## 1. Where things stand
 
@@ -11,23 +11,31 @@ Last updated: 2026-12-24. Update this file at the end of every work session.
   (neural branching to depth 3, PC-0 below) proves optimality **2× faster than
   PC-0** (27/30 instances, p = 3e-8). On the [fresh easy set](../results/v3_branching/easy_fresh_summary.md),
   depth 3 was faster on 29/30 (shifted time ratio 0.48). [Medium results](../results/v3_branching/medium_summary.md) are in §2.
-- **Dynamics not yet justified:** Phase-4 joint vs no-dyn inconclusive; the
-  current dynamics model makes learned dives much worse (imagined diving
-  test). Jobs 018–020 compare training with and without the auxiliary loss.
-  The [conditional label audit](research/optimality-aware-diving.md) found that
-  root membership can misrank later fixings even with optimal references.
+- **Dynamics.** Jobs 018–020 found no measurable policy gain from the
+  auxiliary loss. The corrected 021 model improved prediction accuracy.
+  In the medium K = 2 comparison, imagining still raised the gap by 1.52
+  points vs copying with the same completion-cost head (§2).
 - **[Completion-cost diving](research/completion-cost-validation.md)** improved
-  medium cover costs vs the old head and one LP dive. Four LP dives were
-  faster on all 30 new medium instances and cheaper on 19. No equal-time
-  learned advantage established.
+  medium covers vs one LP dive. Four LP attempts were faster on CPU and
+  cheaper on 19/30. On the shared GPU machine, job 020b favored the learned
+  dive on 20/30 medium instances using its time window and first-LP fallback.
 - **Deadline:** finish with a positive, honest result before the new year.
-- **Write-up (2026-12-24):** `paper/mtech_report.tex` has a new §"Corrected Supervision and Selective Neural Branching" (diagnosis, v3 data, fresh-node table, easy/medium solver tables, cuts, completion-cost diving, dynamics), rewritten abstract, contributions, conclusion and future scope. Four red `\pending{}` markers await lab jobs 018–021 and 020b. Deck not yet updated.
+- **Write-up (2026-12-25).** The [21-page report](../paper/mtech_report.pdf)
+  includes the final lab results and has no pending markers. Build in
+  `paper/` with `latexmk -pdf mtech_report.tex` and TeX Live including
+  algorithms and algorithmicx. The signature area is blank. The deck still
+  predates these results.
+- **Before submission.** In 020b the comparison credits the first LP
+  result even when it misses the learned time limit (3/30 medium K = 2).
+  The fully imagined runs in `medium.json` and `medium_cc_dive2.json`
+  use different scoring heads, so their change cannot be attributed to
+  transition training alone. See the [label audit](research/optimality-aware-diving.md).
 - **Dive collector bug (found by Codex, fixed 2026-12-24):** all dives shared
   one root, but the loader reads the action from the parent, so other dives'
   first transitions had the wrong action (24/40 in Codex's sample). Fixed (own
   root per dive, protocol 2) with `tests/test_collect_dive_paths.py`. Job 017b
   used the old collector. Its output was discarded. Corrected
-  job 021 was queued after 020 using a new data folder. It trains the
+  job 021 finished after 020 using a new data folder. It trains the
   transition separately from the scoring head.
 
 - **ICLR 2027 submission** (`paper/anonymous-submission.tex`) received ratings
@@ -1049,3 +1057,7 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
   `452b135`. Added paired intervals in §2. No training or queue changes.
 - 2026-12-24 — [Checked completion-cost diving](research/completion-cost-validation.md)
   against frozen membership and LP controls on 60 new instances. No lab changes.
+
+- 2026-12-25 — Built and checked the 21-page report from a clean source
+  directory. Restored the deck logo, fixed layout and PDF anchors, and
+  corrected the MuZero BibTeX entry type. No experimental changes.
