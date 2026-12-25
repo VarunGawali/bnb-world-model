@@ -405,6 +405,34 @@ value/size/ctg/integrality + 0.5·L_dyn, 15 epochs):** val policy acc 0.311
 evaluation (020) pending. Job 017b (old collector) was stopped; its output is
 discarded.
 
+**GPU primal study (lab job 022, 2026-12-26, `results/v3_primal/medium_gpu*.jsonl`):**
+tyrone, 4 workers, GPU inference, 300 s, all rows in one batch. A = standard
+15 medium (all 6 rows); B = 15 fresh medium (seeds 740100–740114, disjoint
+from training; periodic rows + SCIP). 0 dive covers rejected, all incumbents
+feasible. Primal gap vs best row in the batch.
+| A: standard 15 | primal | proven | LB | PI | nodes |
+|---|---|---|---|---|---|
+| hybrid d≤6 | 3.69% | 15.18% | 54.24 | 0.047 | 7,566 |
+| root LP4 (5.6 s) | 1.86% | 13.67% | 54.24 | 0.022 | 7,515 |
+| root learned (1.7 s) | 1.41% | 13.32% | 54.23 | 0.016 | 7,422 |
+| periodic LP | 0.98% | 13.03% | 54.17 | 0.017 | 6,888 |
+| **periodic learned** | **0.61%** | **12.67%** | 54.21 | **0.012** | 7,239 |
+| SCIP default | 1.68% | 17.57% | 51.72 | 0.074 | 2,084 |
+- A: periodic learned vs SCIP primal better 11/15 (p = 0.03); proven gap,
+  PI, LB 15/15. Learned vs LP (root or periodic): n.s.
+- B fresh: periodic learned 1.04% / LP 0.64% / SCIP 1.52% primal; vs SCIP
+  9/6 and 7/8 (n.s.); proven gap, PI, LB 15/15 for both.
+- **Pooled 30 (periodic rows + SCIP): periodic learned better primal than
+  SCIP on 20/30 (p = 0.026), periodic LP 16/30 (p = 0.043; Holm over the two:
+  0.052 / 0.043); proven gap and PI better on 30/30 (p = 2e-9), higher LB
+  30/30. Learned vs LP dives: tie (primal 13/12, p = 0.95).**
+- On the lab GPU the learned root dive (1.7 s) is cheaper than 4 LP dives on
+  the lab CPU (5.6 s).
+→ **Final primal claim: with periodic diving the hybrid solver finds
+solutions at least as good as SCIP's (better on 20/30, p ≈ 0.03–0.05) while
+proving much tighter bounds on every instance. The learned dive is not better
+than LP diving inside the solver.**
+
 **Periodic node dives (2026-12-25, `results/v3_primal/medium_periodic.jsonl`):**
 root dive + a dive from the current node every 200 nodes, capped at 10% of
 elapsed time (LP: one randomised dive per trigger). Root-only rows re-run in
