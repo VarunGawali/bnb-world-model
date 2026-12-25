@@ -405,6 +405,28 @@ value/size/ctg/integrality + 0.5·L_dyn, 15 epochs):** val policy acc 0.311
 evaluation (020) pending. Job 017b (old collector) was stopped; its output is
 discarded.
 
+**Dynamics ablation, step 2 — ceiling of one-step lookahead (2026-12-26,
+`tools/ceiling_test.py`, `results/ceiling/*.json`):** whole LP-assisted dives,
+CPU; medium 15 standard + 15 fresh (740100–740114), easy 30 fresh
+(740000–740029). Gap to the best rule per instance:
+| rule | medium (30) | time | easy (30) | time |
+|---|---|---|---|---|
+| LP dive | 4.08% | 0.4 s | 2.48% | 0.08 s |
+| learned head (copy, refresh 2) | 2.40% | 6.3 s | 1.54% | 0.33 s |
+| head shortlist 4 + exact child LP bound | 2.20% | 8.5 s | 1.49% | 0.68 s |
+| head shortlist 4 + exact completion (oracle) | 0.80% | 29.8 s | 0.21% | 3.1 s |
+| LP shortlist 4 + exact completion (oracle) | 0.66% | 24.2 s | 0.61% | 3.2 s |
+- Exact one-step completion lookahead improves on the learned head: medium
+  −1.54% (better 21/30, p = 2e-4), easy −1.28% (21/30, p = 3e-4).
+- Exact child LP bound lookahead does **not** help (medium −0.17%, p = 0.81;
+  easy −0.02%): the useful counterfactual signal is the child's *completion
+  value*, not its LP bound.
+→ **Gate passed: there is real headroom for counterfactual diving.** A
+dynamics model has a possible role iff it can predict the completion value of
+imagined children well enough, at a fraction of the oracle's 4–5× cost.
+Caveat: the oracle is a classical rollout (pilot) heuristic; any learned
+version must also beat it and repeated LP dives at equal time.
+
 **Dynamics ablation, step 1 — controller on imagined states (2026-12-26,
 `tools/controller_ablation.py`, `results/controller_ablation/{medium,easy}.json`,
 data `checkpoints/ctrl_{medium,easy}.npz`):** 1,410 medium / 1,451 easy dive
