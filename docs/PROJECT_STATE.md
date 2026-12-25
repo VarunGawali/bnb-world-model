@@ -809,6 +809,8 @@ ask for them to be committed (`git add -f`) for per-run plots/analysis.
 | Codex completion-cost validation | 740000–740029 × 0 | 740100–740129 × 0 |
 All evaluation seeds are disjoint from all training seeds. (Seed 1 = old dev seed.)
 
+- **Write-up (2026-12-26):** All pending markers filled (2026-12-25). 2026-12-26: report §"The complete solver against SCIP" (Table `tab:vs-scip`, `paper/fig_primal_vs_scip.pdf` from `paper/make_primal_plot.py`), abstract/contributions/conclusion updated; Holm-adjusted p = 0.052 for final solutions stated as not conclusive. Deck: new slides 22–24 (v3 + hybrid, complete solver vs SCIP, component attribution), Key Findings / Conclusion / Next Steps / Future Scope rewritten.
+
 ## 3. The evaluation bug (fixed)
 
 HiGHS `time_limit` is checked against a run clock that is cumulative over all
