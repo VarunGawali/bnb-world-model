@@ -405,6 +405,28 @@ value/size/ctg/integrality + 0.5·L_dyn, 15 epochs):** val policy acc 0.311
 evaluation (020) pending. Job 017b (old collector) was stopped; its output is
 discarded.
 
+**Root diving inside the hybrid solver vs SCIP (2026-12-25,
+`results/v3_primal/medium.jsonl`, group `primal`):** 15 medium instances,
+300 s, one run on the cloud CPU (4 workers; v3 joint checkpoint, CPU
+inference). Root dive once after rounding; every dive cover independently
+checked (0 rejected); all incumbents feasible. Primal gap vs best of the 4 rows.
+| row | primal gap | proven gap | mean LB | primal integral | SGM nodes |
+|---|---|---|---|---|---|
+| hybrid d≤6 | 3.06% | 14.97% | 54.34 | 0.040 | 8,607 |
+| + 4 LP dives (1.5 s) | 1.31% | 13.50% | 54.33 | 0.015 | 8,504 |
+| **+ learned dive (3.3 s)** | **0.88%** | **13.16%** | 54.33 | **0.010** | 8,499 |
+| SCIP default | 1.04% | 17.34% | 51.80 | 0.061 | 2,301 |
+- vs SCIP, learned-dive hybrid: primal better 7/15, worse 8 (p = 0.76, tie);
+  proven gap better 15/15 (p = 6e-5); primal integral better 15/15
+  (p = 6e-5); higher LB 15/15. LP4 hybrid: same picture (primal 7/15, PI 15/15).
+- Learned vs LP4 dive: better on 10/15 for primal gap and PI, n.s. (p = 0.27 / 0.36).
+- Both dives vs no dive: primal, PI, proven gap all significant (p ≤ 0.004).
+→ **With a root dive, the hybrid matches SCIP's incumbents at 300 s and
+beats SCIP on proven gap, lower bound and primal integral on every
+instance.** The learned dive is not yet significantly better than 4 LP dives.
+Caveat: SCIP's primal integral starts at its first incumbent (event trace);
+ours includes the root dive's time.
+
 **vs SCIP on the same instances (2026-12-25, SCIP default, single thread,
 300 s, cloud CPU, `results/v3_branching/{easy,medium}_scip.jsonl`):**
 - Easy (30, seeds 0/2/3): SCIP solves all, SGM 7.7 s; our PC-0 0.96×;
