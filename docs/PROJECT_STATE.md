@@ -405,6 +405,18 @@ value/size/ctg/integrality + 0.5·L_dyn, 15 epochs):** val policy acc 0.311
 evaluation (020) pending. Job 017b (old collector) was stopped; its output is
 discarded.
 
+**Bug fixed 2026-12-26 — SCIP anytime trace lagged by one incumbent.**
+Inside SCIP's BESTSOLFOUND event, `getPrimalbound()` still returns the
+previous incumbent (verified: best solution stamped 36.5 s, event value =
+previous). Runner now reads `getSolObjVal(getBestSol())`; old traces are
+corrected exactly by `tools/analyze_benchmark.fix_scip_trace` (shift each
+event to the next value). Final objectives, gaps and bounds were never
+affected; **only SCIP's primal integral (*) was overstated** (GPU medium
+0.074 → 0.036; CPU root study 0.061 → 0.026). Corrected CPU root study: PI
+hybrid+learned better than SCIP 12/15 (p = 0.004), +LP4 9/15 (p = 0.12),
+no-dive hybrid worse (2/15). The "PI 15/15" statements in the two CPU
+entries below are superseded by these numbers.
+
 **GPU primal study (lab job 022, 2026-12-26, `results/v3_primal/medium_gpu*.jsonl`):**
 tyrone, 4 workers, GPU inference, 300 s, all rows in one batch. A = standard
 15 medium (all 6 rows); B = 15 fresh medium (seeds 740100–740114, disjoint
@@ -417,20 +429,22 @@ feasible. Primal gap vs best row in the batch.
 | root learned (1.7 s) | 1.41% | 13.32% | 54.23 | 0.016 | 7,422 |
 | periodic LP | 0.98% | 13.03% | 54.17 | 0.017 | 6,888 |
 | **periodic learned** | **0.61%** | **12.67%** | 54.21 | **0.012** | 7,239 |
-| SCIP default | 1.68% | 17.57% | 51.72 | 0.074 | 2,084 |
-- A: periodic learned vs SCIP primal better 11/15 (p = 0.03); proven gap,
-  PI, LB 15/15. Learned vs LP (root or periodic): n.s.
+| SCIP default | 1.68% | 17.57% | 51.72 | 0.036* | 2,084 |
+- A: periodic learned vs SCIP primal better 11/15 (p = 0.03); proven gap and
+  LB 15/15, PI 14/15 (p = 4e-4). Learned vs LP (root or periodic): n.s.
 - B fresh: periodic learned 1.04% / LP 0.64% / SCIP 1.52% primal; vs SCIP
-  9/6 and 7/8 (n.s.); proven gap, PI, LB 15/15 for both.
+  9/6 and 7/8 (n.s.); proven gap and LB 15/15 for both, PI 14/15 (p ≤ 6e-4).
 - **Pooled 30 (periodic rows + SCIP): periodic learned better primal than
-  SCIP on 20/30 (p = 0.026), periodic LP 16/30 (p = 0.043; Holm over the two:
-  0.052 / 0.043); proven gap and PI better on 30/30 (p = 2e-9), higher LB
-  30/30. Learned vs LP dives: tie (primal 13/12, p = 0.95).**
+  SCIP on 20/30 (p = 0.026), periodic LP 16/30 (p = 0.043); **Holm-adjusted
+  both 0.052 → not significant after correction**; proven gap and LB better
+  on 30/30 (p = 2e-9); PI better on 28/30 (learned, p = 4e-7) and 26/30 (LP,
+  p = 2e-6). Pooled PI: learned 0.013, LP 0.013, SCIP 0.037*. Learned vs LP dives: tie (primal 13/12, p = 0.95).**
 - On the lab GPU the learned root dive (1.7 s) is cheaper than 4 LP dives on
   the lab CPU (5.6 s).
 → **Final primal claim: with periodic diving the hybrid solver finds
-solutions at least as good as SCIP's (better on 20/30, p ≈ 0.03–0.05) while
-proving much tighter bounds on every instance. The learned dive is not better
+solutions competitive with SCIP's (better on 20/30; promising but not
+significant after Holm correction) while proving much tighter bounds on every
+instance and a lower primal integral on 28/30. The learned dive is not better
 than LP diving inside the solver.**
 
 **Periodic node dives (2026-12-25, `results/v3_primal/medium_periodic.jsonl`):**

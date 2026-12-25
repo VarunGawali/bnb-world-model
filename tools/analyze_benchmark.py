@@ -52,6 +52,20 @@ def sgm(xs, shift):
     return float(np.exp(np.mean(np.log(np.maximum(xs, 0.0) + shift))) - shift)
 
 
+def fix_scip_trace(rec):
+    """SCIP traces written before the fix recorded, at each BESTSOLFOUND event,
+    the *previous* incumbent (getPrimalbound() is not yet updated inside the
+    event). Shift each event's value to the next recorded one; the last event
+    gets the final objective (the appended final point). Fixed traces carry
+    "fixed" in the last field and are returned unchanged."""
+    tr = rec.get("trace") or []
+    if rec.get("kind") != "scip" or not tr or any(p[4] == "fixed" for p in tr):
+        return tr
+    ev, final = tr[:-1], tr[-1]
+    out = [[p[0], p[1], nxt[2], p[3], "shifted"] for p, nxt in zip(ev, ev[1:] + [final])]
+    return out + [final]
+
+
 def primal_integral(trace, best, t_limit):
     """Normalised primal integral in [0, 1] from [t, nodes, ub, lb, open] points."""
     if not trace or best is None or not t_limit:
@@ -174,7 +188,7 @@ def analyze(recs, rows_order, baseline):
                   max(abs(ref[(r["tier"], r["seed"], r["idx"])]["best"]), 1e-10)
                   for r in rs if r.get("obj") is not None and ref[(r["tier"], r["seed"], r["idx"])]["best"]]
             prov = [r["gap"] for r in rs if r.get("gap") is not None]
-            pis = [primal_integral(r.get("trace"), ref[(r["tier"], r["seed"], r["idx"])]["best"], r.get("time_limit"))
+            pis = [primal_integral(fix_scip_trace(r), ref[(r["tier"], r["seed"], r["idx"])]["best"], r.get("time_limit"))
                    for r in rs]
             pis = [p for p in pis if p is not None]
             tm = defaultdict(list)

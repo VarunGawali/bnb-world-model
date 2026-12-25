@@ -229,8 +229,10 @@ def _run_scip(row, A, b, c, tl):
                 lb = float(mm.getDualbound())
             except Exception:
                 lb = None
+            # getPrimalbound() is still the previous incumbent inside this
+            # event; read the new best solution itself
             trace.append([round(time.perf_counter() - t0, 3), int(mm.getNNodes()),
-                          float(mm.getPrimalbound()), lb, None])
+                          float(mm.getSolObjVal(mm.getBestSol())), lb, "fixed"])
 
     m.includeEventhdlr(_BestSol(), "cutworld_bestsol", "records incumbents over time")
     m.optimize()
