@@ -405,6 +405,33 @@ value/size/ctg/integrality + 0.5·L_dyn, 15 epochs):** val policy acc 0.311
 evaluation (020) pending. Job 017b (old collector) was stopped; its output is
 discarded.
 
+**Dynamics ablation, step 3 — learned child values: real vs imagined children
+(2026-12-26, `tools/child_value.py`, `results/child_value/`, data
+`checkpoints/child_{medium,easy}.npz`):** 2,128 medium / 1,959 easy states
+(training seeds; roll-in 60% head, 40% uniform in shortlist), head's top-4
+children each with completion cost and four views; same MLP + pairwise
+ranking per view, 3 seeds, held-out instances; whole dives on the ceiling
+test's 30 medium + 30 easy instances.
+| view | val regret medium | easy | dive vs head medium std | medium fresh | easy |
+|---|---|---|---|---|---|
+| parent (no lookahead) | 1.26% | 1.38% | +0.94% | −0.36% | −0.23% |
+| real child (LP + encode per child) | 1.12% | 1.35% | +0.70% | −0.25% | −0.45% |
+| imagined child (dynamics) | 1.19% | 1.26% | +1.28% (p = 0.04, worse) | −0.49% | +0.03% |
+| capacity control | 1.24% | 1.31% | +0.75% | −0.36% | −0.08% |
+| random (val) | 1.21% | 1.37% | | | |
+Offline: real − parent −0.12 pt medium (p = 0.01); imag − parent −0.12 pt
+easy (22/25, p = 0.001); everything else n.s.; all views ≈ random. In whole
+dives no view beats the plain head (all n.s. except imag worse on medium std).
+Real-child rule costs 61–64 s per medium dive (10× head).
+→ **The ceiling test's gain (exact completion, −1.5%) is not learnable from
+encodings — not even from real child encodings.** The oracle's advantage
+comes from actually running the continuations (selection over sampled
+completions), not from information present in the state representation.
+So a dynamics model that approximates child encodings cannot reproduce it.
+**Conclusion of the dynamics ablation (steps 1–3): in LP-assisted diving the
+dynamics model has no measurable worth; the limit is the representation /
+value signal, not prediction accuracy or controller mismatch.**
+
 **Dynamics ablation, step 2 — ceiling of one-step lookahead (2026-12-26,
 `tools/ceiling_test.py`, `results/ceiling/*.json`):** whole LP-assisted dives,
 CPU; medium 15 standard + 15 fresh (740100–740114), easy 30 fresh
