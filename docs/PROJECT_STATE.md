@@ -397,6 +397,20 @@ value/size/ctg/integrality + 0.5·L_dyn, 15 epochs):** val policy acc 0.311
 evaluation (020) pending. Job 017b (old collector) was stopped; its output is
 discarded.
 
+**Dive-trained dynamics (lab job 021 + re-test, 2026-12-25,
+`results/imagined_dive/*_cc_dive2.*`, `horizon_medium_dive2.*`):** v3
+dynamics fine-tuned on corrected dive paths + branching paths (encoder
+frozen; one-step latent MSE 0.0037 → 0.0021). Transition accuracy along
+medium dives improves clearly (global z rel 0.02–0.11 vs 0.11–0.29 for v3;
+per-variable h rel 0.37–0.70 vs 0.46–0.91), and fully imagined dives improve
+(easy 11.4% → 7.6%, medium 17.2% → 14.3%), but **decision agreement with the
+real state stays at the copy level** (ρ 0.81 vs 0.80 at t = 1, 0.55 vs 0.57 at
+t = 16) and imagination still does not beat copying: imagine − copy (refresh
+every 2) easy −0.36 pt [−0.89, +0.15] (n.s.), medium **+1.52 pt [+0.68,
++2.39] (p = 0.004)**. → Better embeddings ≠ better decisions; dynamics needs
+decision-aware training (preserve the head's ranking), not just more
+accurate reconstruction.
+
 **Dynamics as a training auxiliary — final (lab jobs 018–020, 2026-12-25):**
 two from-scratch runs, identical except for 0.5·L_dyn: val policy acc 0.311
 (with) vs 0.314 (without). Fresh-node SB loss: with − Phase 1 −0.003
