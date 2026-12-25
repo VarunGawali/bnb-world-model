@@ -405,6 +405,24 @@ value/size/ctg/integrality + 0.5·L_dyn, 15 epochs):** val policy acc 0.311
 evaluation (020) pending. Job 017b (old collector) was stopped; its output is
 discarded.
 
+**vs SCIP on the same instances (2026-12-25, SCIP default, single thread,
+300 s, cloud CPU, `results/v3_branching/{easy,medium}_scip.jsonl`):**
+- Easy (30, seeds 0/2/3): SCIP solves all, SGM 7.7 s; our PC-0 0.96×;
+  v3 policy 0.84× (21/30); **hybrid d ≤ 3 0.47×, faster than SCIP on 30/30
+  (p = 2e-9)**, d ≤ 6 0.53× (30/30). Identical optimal objectives.
+- Medium (15): nobody closes an instance. Primal gap to the best solution
+  of any solver: **SCIP 0.20%** vs ours 2.3–2.6% (SCIP better on 12–14/15).
+  Proven gap: SCIP 17.03%; **v3 policy 15.55% (better on 13/15, p = 0.005),
+  hybrid d ≤ 6 15.29% (11/15, p = 0.01)**; every one of our rows proves a
+  higher lower bound than SCIP on 15/15.
+- Caveats: our solver's runs and SCIP's ran at different times on the same
+  cloud machine type, 4 parallel workers each; SCIP uses its default
+  presolve / cuts / heuristics.
+→ **Proof side beats SCIP (time to optimality on easy, bounds on medium);
+solution quality on medium is SCIP's strength.** Natural fix: use the
+completion-cost learned dive (better than SCIP's incumbent on 9/15 medium
+instances on its own) as the primal heuristic inside the hybrid solver.
+
 **Dive-trained dynamics (lab job 021 + re-test, 2026-12-25,
 `results/imagined_dive/*_cc_dive2.*`, `horizon_medium_dive2.*`):** v3
 dynamics fine-tuned on corrected dive paths + branching paths (encoder
