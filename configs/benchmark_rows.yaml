@@ -43,6 +43,8 @@ rows:
   hybrid_d6: {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0}
   hybrid_d6_lp4:   {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, root_dive: lp4}
   hybrid_d6_learn: {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, root_dive: learned, dive_refresh: 2}
+  hybrid_d6_lp4_p:   {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, root_dive: lp4, dive_every: 200, dive_time_frac: 0.1}
+  hybrid_d6_learn_p: {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, root_dive: learned, dive_refresh: 2, dive_every: 200, dive_time_frac: 0.1}
 
   # ---- SCIP (single thread) ----
   scip_default:    {solver: scip, variant: default, save_solution: true}
@@ -92,4 +94,5 @@ groups:
   branching: [mf_true, pc0, sb4, paper_policy, hybrid_d0, hybrid_d3, hybrid_d6]
   # primal study: hybrid d<=6 with / without root dives vs SCIP
   primal:    [hybrid_d6, hybrid_d6_lp4, hybrid_d6_learn, scip_default]
+  primal_periodic: [hybrid_d6_lp4_p, hybrid_d6_learn_p]
   cuts:      [paper_policy, cuts_random, cuts_violation, cuts_attention]

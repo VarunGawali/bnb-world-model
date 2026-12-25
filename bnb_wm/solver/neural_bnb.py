@@ -290,6 +290,21 @@ class NeuralBnBSolver:
                 self._diag["g4_integral"] += 1
                 continue
 
+            # Gate 4b: periodic node dive (time-share capped)
+            if (cfg.dive_every > 0 and cfg.root_dive != "none"
+                    and n_nodes % cfg.dive_every == 0
+                    and self._diag.get("node_dive_time", 0.0)
+                    < cfg.dive_time_frac * (time.perf_counter() - t0)):
+                obj, sol = self._node_dive(node.var_lb, node.var_ub)
+                if sol is not None and obj < global_ub - 1e-9:
+                    global_ub, best_sol, status = obj, sol, "feasible"
+                    self._diag["node_dive_hits"] = self._diag.get("node_dive_hits", 0) + 1
+                    trace.maybe(n_nodes, global_ub, heap, unresolved, force=True)
+                # the dive moved the shared LP; re-solve this node so lp/basis stay valid
+                lp = self._lp_solve(node.var_lb, node.var_ub, lp.basis)
+                if not lp.feasible:
+                    continue
+
             # Gate 5: periodic primal heuristic
             if (cfg.primal_heuristic
                     and n_nodes % max(1, cfg.primal_heuristic_every) == 0):
@@ -604,6 +619,25 @@ class NeuralBnBSolver:
         self._diag.update(root_dive_time=time.perf_counter() - t, root_dive_costs=costs,
                           root_dive_rejected=rejected)
         return best_obj, best_x
+
+    def _node_dive(self, lo, hi):
+        from bnb_wm.solver import dive as D
+        cfg = self.cfg
+        t = time.perf_counter()
+        deadline = self._t0 + cfg.time_limit
+        if cfg.root_dive == "learned":
+            x = D.learned_dive(self, self._dive_head, cfg.dive_refresh, deadline, lo, hi)
+        else:
+            if getattr(self, "_dive_rng", None) is None:
+                self._dive_rng = np.random.default_rng(1)
+            x = D.lp_dive(self, self._dive_rng, deadline, lo, hi)
+        dt = time.perf_counter() - t
+        self._diag["node_dive_time"] = self._diag.get("node_dive_time", 0.0) + dt
+        self._diag["node_dives"] = self._diag.get("node_dives", 0) + 1
+        if not D.is_cover(self._A, self._b, x):     # independent check
+            self._diag["node_dive_rejected"] = self._diag.get("node_dive_rejected", 0) + (x is not None)
+            return np.inf, None
+        return float(self._c @ x), x
 
     def _primal_heuristic(self, x_lp: np.ndarray):
         A, b, c = self._A, self._b, self._c

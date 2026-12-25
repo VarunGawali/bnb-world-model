@@ -48,6 +48,12 @@ class SolverConfig:
     root_dive: str = "none"
     dive_head: str = "results/imagined_dive/head_cc.pt"
     dive_refresh: int = 2
+    # Periodic node dives (needs root_dive != "none"): every dive_every nodes,
+    # dive from the current node's local bounds, as long as total dive time
+    # stays below dive_time_frac of elapsed time. "lp4" -> one randomised LP
+    # dive per trigger; "learned" -> one learned dive. 0 disables.
+    dive_every: int = 0
+    dive_time_frac: float = 0.10
 
     # ------------------------------------------------------------------ #
     # Lookahead (rollout)                                                  #

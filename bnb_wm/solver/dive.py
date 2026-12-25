@@ -57,11 +57,12 @@ def repair(A, b, c, chosen):
     return x.astype(np.float64)
 
 
-def _dive_loop(solver, choose, max_steps=1000, deadline=None):
+def _dive_loop(solver, choose, max_steps=1000, deadline=None, lo0=None, hi0=None):
     import time
     A, b, c = solver._A, solver._b, solver._c
     n = A.shape[1]
-    lo, hi = np.zeros(n), np.ones(n)
+    lo = np.zeros(n) if lo0 is None else np.asarray(lo0, float).copy()
+    hi = np.ones(n) if hi0 is None else np.asarray(hi0, float).copy()
     basis = None
     for _ in range(max_steps):
         if deadline is not None and time.perf_counter() > deadline:
@@ -80,14 +81,14 @@ def _dive_loop(solver, choose, max_steps=1000, deadline=None):
     return repair(A, b, c, lo > 0.5)
 
 
-def lp_dive(solver, rng=None, deadline=None):
+def lp_dive(solver, rng=None, deadline=None, lo0=None, hi0=None):
     def choose(r, lo, hi, cand):
         order = cand[np.argsort(-r.x[cand], kind="stable")]
         return int(order[0] if rng is None else rng.choice(order[:3]))
-    return _dive_loop(solver, choose, deadline=deadline)
+    return _dive_loop(solver, choose, deadline=deadline, lo0=lo0, hi0=hi0)
 
 
-def learned_dive(solver, head, refresh=2, deadline=None):
+def learned_dive(solver, head, refresh=2, deadline=None, lo0=None, hi0=None):
     state = {"h": None, "z": None, "since": 0}
 
     @torch.no_grad()
@@ -99,7 +100,7 @@ def learned_dive(solver, head, refresh=2, deadline=None):
         state["since"] += 1
         idx = torch.as_tensor(cand, dtype=torch.long, device=state["h"].device)
         return int(cand[int(head(state["h"][idx], state["z"]).argmax())])
-    return _dive_loop(solver, choose, deadline=deadline)
+    return _dive_loop(solver, choose, deadline=deadline, lo0=lo0, hi0=hi0)
 
 
 def is_cover(A, b, x) -> bool:

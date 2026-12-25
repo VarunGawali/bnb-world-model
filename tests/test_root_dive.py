@@ -53,3 +53,21 @@ def test_root_dives_keep_the_search_exact():
             assert s._diag["root_dive_rejected"] == 0
             assert len(s._diag["root_dive_costs"]) == (4 if mode == "lp4" else 1)
             assert min(s._diag["root_dive_costs"]) >= opt - 1e-6
+
+
+def test_periodic_node_dives_keep_the_search_exact():
+    A, b, c = _inst()
+    opt = ClassicalBnBSolver(SolverConfig(time_limit=120, node_limit=50000),
+                             sb_init=4, eta=4).solve(A, b, c).objective
+    torch.manual_seed(0)
+    m = BnBWorldModel().eval()
+    with tempfile.TemporaryDirectory() as d:
+        head = Path(d) / "head.pt"
+        torch.save(DiveHead().state_dict(), head)
+        for mode in ("lp4", "learned"):
+            s = NeuralBnBSolver(m, torch.device("cpu"), _cfg(root_dive=mode, dive_head=str(head),
+                                                             dive_every=5, dive_time_frac=1.0))
+            r = s.solve(A, b, c)
+            assert r.status == "optimal" and abs(r.objective - opt) < 1e-6
+            assert s._diag.get("node_dives", 0) > 0
+            assert s._diag.get("node_dive_rejected", 0) == 0
