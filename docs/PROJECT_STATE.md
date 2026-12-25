@@ -405,6 +405,36 @@ value/size/ctg/integrality + 0.5·L_dyn, 15 epochs):** val policy acc 0.311
 evaluation (020) pending. Job 017b (old collector) was stopped; its output is
 discarded.
 
+**Dynamics ablation, step 1 — controller on imagined states (2026-12-26,
+`tools/controller_ablation.py`, `results/controller_ablation/{medium,easy}.json`,
+data `checkpoints/ctrl_{medium,easy}.npz`):** 1,410 medium / 1,451 easy dive
+states between refreshes (K ∈ {2, 4}, training seeds 1300 / 1200; roll-in 50%
+head_cc, 50% LP-based), each with real / copy / imagined (v3dive2 dynamics)
+embeddings, exact features and completion-cost labels for top-8 + head picks.
+Same controller trained per input arm, 3 seeds, held-out instances (15 medium,
+25 easy). Held-out regret of the top choice (%):
+| arm | medium | easy |
+|---|---|---|
+| copy | 1.48 | 1.56 |
+| imag | 1.55 | 1.60 |
+| copy + x | 1.52 | 1.58 |
+| imag + x | 1.54 | 1.62 |
+| copy + imag + x | 1.50 | 1.67 |
+| copy + copy + x (capacity ctrl) | 1.53 | 1.59 |
+| real (fresh encoding) | 1.51 | 1.71 |
+| largest LP value (no learning) | 1.46 | 1.66 |
+| random choice | 1.61 | 1.66 |
+All dynamics comparisons n.s. (imag+x − copy+x: +0.02 pt both tiers;
+copy+imag+x − copy+copy+x: −0.03 medium / +0.04 easy; p ≥ 0.49).
+**But no arm — not even a fresh encoding — is clearly better than random:
+single-step completion-cost regret among the top-8 has almost no learnable
+headroom (random 1.6%, worst 3.7–4.3%; 22–25% of candidates tie for best).**
+→ No evidence that imagined states carry decision-relevant information, but
+this offline test cannot show a representation's worth either (even real
+encodings don't help). The learned head's end-to-end dive gains (vs LP
+diving) are not visible in one-step regret, so one-step completion cost is a
+weak proxy.
+
 **Bug fixed 2026-12-26 — SCIP anytime trace lagged by one incumbent.**
 Inside SCIP's BESTSOLFOUND event, `getPrimalbound()` still returns the
 previous incumbent (verified: best solution stamped 36.5 s, event value =
