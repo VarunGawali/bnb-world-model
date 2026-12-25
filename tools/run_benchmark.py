@@ -211,7 +211,28 @@ def _run_scip(row, A, b, c, tl):
         nz = np.flatnonzero(A[i] > 0)
         m.addCons(sum(xs[j] for j in nz) >= float(b[i]))
     m.setMinimize()
+    # anytime trace in the same format as SearchTrace: [t, nodes, ub, lb, open]
+    from pyscipopt import Eventhdlr, SCIP_EVENTTYPE
+    trace = []
     t0 = time.perf_counter()
+
+    class _BestSol(Eventhdlr):
+        def eventinit(self):
+            self.model.catchEvent(SCIP_EVENTTYPE.BESTSOLFOUND, self)
+
+        def eventexit(self):
+            self.model.dropEvent(SCIP_EVENTTYPE.BESTSOLFOUND, self)
+
+        def eventexec(self, event):
+            mm = self.model
+            try:
+                lb = float(mm.getDualbound())
+            except Exception:
+                lb = None
+            trace.append([round(time.perf_counter() - t0, 3), int(mm.getNNodes()),
+                          float(mm.getPrimalbound()), lb, None])
+
+    m.includeEventhdlr(_BestSol(), "cutworld_bestsol", "records incumbents over time")
     m.optimize()
     wall = time.perf_counter() - t0
     status = m.getStatus()
@@ -229,7 +250,8 @@ def _run_scip(row, A, b, c, tl):
     gap = (obj - bound) / max(abs(obj), 1e-10) if obj is not None and bound is not None else None
     return {"status": "optimal" if status == "optimal" else ("timeout" if status == "timelimit" else status),
             "obj": obj, "bound": bound, "gap": gap, "nodes": int(m.getNNodes()),
-            "wall_time": wall, "resolved_config": row, "solution_ones": sol_ones}
+            "wall_time": wall, "resolved_config": row, "solution_ones": sol_ones,
+            "trace": trace + ([[round(wall, 3), int(m.getNNodes()), obj, bound, None]] if obj is not None else [])}
 
 
 def run_job(job):

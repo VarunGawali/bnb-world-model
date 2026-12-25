@@ -40,6 +40,14 @@ class SolverConfig:
     # NO encoder call (the encoder is most of the per-node cost). Requires
     # node_selection="bound" and cut_mode="none".
     neural_max_depth: int = 0
+    # Root primal diving (NeuralBnBSolver), run once after the rounding heuristic:
+    #   "none" | "lp4" (1 deterministic + 3 randomised LP dives) |
+    #   "learned" (completion-cost head on encoder embeddings, refreshed every
+    #   dive_refresh fixings, no dynamics). Every dive cover is checked
+    #   independently before it can become the incumbent.
+    root_dive: str = "none"
+    dive_head: str = "results/imagined_dive/head_cc.pt"
+    dive_refresh: int = 2
 
     # ------------------------------------------------------------------ #
     # Lookahead (rollout)                                                  #

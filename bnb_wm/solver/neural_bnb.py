@@ -222,6 +222,14 @@ class NeuralBnBSolver:
         unresolved: list[Node] = []
         trace = SearchTrace(t0, cfg.trace_every)
 
+        if cfg.root_dive != "none":
+            trace.maybe(n_nodes, global_ub, heap, unresolved, force=True)
+            obj, sol = self._root_dive()
+            if sol is not None and obj < global_ub - 1e-9:
+                global_ub, best_sol, status = obj, sol, "feasible"
+                self._diag["root_dive_improved"] = True
+            trace.maybe(n_nodes, global_ub, heap, unresolved, force=True)
+
         while heap:
             if time.perf_counter() - t0 > cfg.time_limit:
                 self._diag["timeout"] = True
@@ -562,6 +570,40 @@ class NeuralBnBSolver:
         if score >= cfg.ors_sig_thresh:
             return False
         return np.random.random() >= cfg.ors_p_explore
+
+    def _root_dive(self):
+        """Run the configured root dive(s); return the best independently
+        verified cover (obj, x) or (inf, None)."""
+        from bnb_wm.solver import dive as D
+        cfg = self.cfg
+        A, b, c = self._A, self._b, self._c
+        deadline = self._t0 + cfg.time_limit
+        t = time.perf_counter()
+        covers = []
+        if cfg.root_dive == "lp4":
+            rng = np.random.default_rng(0)
+            covers = [D.lp_dive(self, None, deadline)] + \
+                     [D.lp_dive(self, rng, deadline) for _ in range(3)]
+        elif cfg.root_dive == "learned":
+            if getattr(self, "_dive_head", None) is None:
+                head = D.DiveHead(self.model.encoder.hidden_dim if hasattr(self.model.encoder, "hidden_dim") else 128)
+                head.load_state_dict(torch.load(cfg.dive_head, map_location=self.device))
+                self._dive_head = head.to(self.device).eval()
+            covers = [D.learned_dive(self, self._dive_head, cfg.dive_refresh, deadline)]
+        else:
+            raise ValueError(f"unknown root_dive {cfg.root_dive!r}")
+        best_obj, best_x, costs, rejected = np.inf, None, [], 0
+        for x in covers:
+            if not D.is_cover(A, b, x):           # independent check
+                rejected += 1
+                continue
+            obj = float(c @ x)
+            costs.append(obj)
+            if obj < best_obj:
+                best_obj, best_x = obj, x
+        self._diag.update(root_dive_time=time.perf_counter() - t, root_dive_costs=costs,
+                          root_dive_rejected=rejected)
+        return best_obj, best_x
 
     def _primal_heuristic(self, x_lp: np.ndarray):
         A, b, c = self._A, self._b, self._c

@@ -477,7 +477,7 @@ Gap to SCIP (easy optimal; medium 120 s incumbent, negative = better):
 | imagine, refresh every 4 | 2.31% | 2.15% |
 Paired vs LP diving: easy copy_r2 −1.16 pt [−1.86, −0.45] (p = 0.004, 18/30);
 medium copy_r2 −1.98 pt [−3.65, −0.44] (p = 0.08, 9/15) — beats SCIP's
-120 s incumbent on 9/15 medium instances (LP dive: 4/15). **The new head improves medium diving**
+120 s incumbent on 9/15 medium instances (LP dive: 4/15). **Correction (2026-12-25): against SCIP's 300 s incumbents (same 15 instances, `results/v3_branching/medium_scip.jsonl`) the learned dive is better on 6/15 (LP dive 3/15); the 9/15 compared with the 120 s labelling run.** **The new head improves medium diving**
 (re-encoded 5.09% → 0.68%). The amount of training data, state sampling
 and candidate selection also changed. The loss alone was not isolated.
 **Dynamics still hurts:** imagine − copy +2.09 pt [+1.08, +3.21] (r2) and
