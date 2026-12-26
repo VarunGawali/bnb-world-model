@@ -232,7 +232,13 @@ def train(a):
     res = {}
     for arm in a.arms:
         srcs, ux = ARMS[arm]
-        regs = [_train_arm(d, tr, va, srcs, ux, sd)[0] for sd in range(a.seeds)]
+        regs = []
+        for sd in range(a.seeds):
+            rg, mdl = _train_arm(d, tr, va, srcs, ux, sd)
+            regs.append(rg)
+            if sd == 0 and a.save:
+                Path(a.save).mkdir(parents=True, exist_ok=True)
+                torch.save(mdl.state_dict(), Path(a.save) / f"{arm}.pt")
         res[arm] = np.mean(regs, 0)                     # per-state regret averaged over seeds
         print(f"{arm:14s} val regret {100*res[arm].mean():.3f}%  seeds "
               + " ".join(f"{100*r.mean():.3f}" for r in regs), flush=True)
@@ -260,6 +266,100 @@ def train(a):
     print("->", a.out)
 
 
+# ------------------------------------------------------------- whole dives
+def _dive(A, c, s, dyn, head, rule, ctrl, refresh, topk=8, max_steps=400):
+    """Whole LP-assisted dive. Learned rules see the same candidate set as in
+    training (top-8 by LP value + head_cc's pick on the copy embeddings);
+    embeddings: real encoding every `refresh` fixings, copy / imagined between."""
+    from tools.imagined_dive import _repair
+    n = A.shape[1]
+    lo, hi = np.zeros(n), np.ones(n)
+    basis, hc = None, None
+    since, t0, encs = 0, time.perf_counter(), 0
+    with torch.no_grad():
+        for _ in range(max_steps):
+            r = s._lp_solve(lo, hi, basis)
+            if not r.feasible:
+                break
+            basis = r.basis
+            if ((A @ lo) >= 1).all():
+                break
+            cand = np.flatnonzero((r.x > FRAC) & (r.x < 1 - FRAC) & (lo < 0.5))
+            if len(cand) == 0:
+                lo = np.maximum(lo, np.round(r.x)); break
+            if rule == "lp":
+                j = int(cand[np.argmax(r.x[cand])])
+            else:
+                if hc is None or since >= refresh:
+                    hc, zc = s._encode(r.sol, lo, hi); encs += 1
+                    hi_, zi, tok, since = hc, zc, None, 0
+                ct = torch.as_tensor(cand)
+                hp = int(cand[int(head(hc[ct], zc).argmax())])
+                if rule == "head":
+                    j = hp
+                else:
+                    order = cand[np.argsort(-r.x[cand], kind="stable")]
+                    top = np.array(list(dict.fromkeys(list(order[:topk]) + [hp])))
+                    t = torch.as_tensor(top)
+                    srcs, _ = ARMS[rule]
+                    src = {"copy": (hc, zc), "imag": (hi_, zi)}
+                    hs = [src[k][0][t] for k in srcs]; zs = [src[k][1] for k in srcs]
+                    x = torch.tensor(_feats(A, c, lo, r.x, top).astype(np.float32))
+                    j = int(top[int(ctrl[rule](hs, zs, x).argmax())])
+                if rule.startswith(("imag", "copy+imag")):
+                    zi, hi_, tok = dyn.dynamics_step_full(zi, hi_[j:j + 1], hi_, tok, 1.0)
+                since += 1
+            lo[j] = 1.0
+    x = _repair(A, c, lo > 0.5)
+    return float(c @ x), time.perf_counter() - t0, encs
+
+
+def _dive_job(job):
+    from tools.real_child_check import load_model
+    from tools.run_benchmark import instance
+    torch.set_num_threads(1)
+    tier, seed, idx, rules, mdir, refresh, dyn_ckpt = job
+    A, b, c = instance(tier, seed, idx); A = np.asarray(A, float)
+    m = load_model(CKPT); dyn = load_model(dyn_ckpt) if dyn_ckpt else m
+    s = _solver(m, A, b, c)
+    head = Head(); head.load_state_dict(torch.load(HEAD_CC, map_location="cpu")); head.eval()
+    ctrl = {}
+    for r in rules:
+        if r in ARMS:
+            srcs, ux = ARMS[r]
+            mm = Ctrl(len(srcs), ux); mm.load_state_dict(torch.load(Path(mdir) / f"{r}.pt", map_location="cpu")); mm.eval()
+            ctrl[r] = mm
+    out = dict(tier=tier, seed=seed, idx=idx, rules={})
+    for r in rules:
+        cost, t, e = _dive(A, c, s, dyn, head, r, ctrl, refresh)
+        out["rules"][r] = dict(cost=cost, time=t, encodes=e)
+    return out
+
+
+def dive(a):
+    from scipy.stats import wilcoxon
+    jobs = [(a.tier, s, i, a.rules, a.models, a.refresh, a.dyn) for s in a.seeds for i in range(a.n)]
+    recs = []
+    with ProcessPoolExecutor(a.workers) as ex:
+        for r in ex.map(_dive_job, jobs):
+            recs.append(r)
+    C = {q: np.array([r["rules"][q]["cost"] for r in recs]) for q in a.rules}
+    best = np.min(np.stack(list(C.values())), 0)
+    print(f"{a.tier}: {len(recs)} instances, refresh {a.refresh}")
+    for q in a.rules:
+        print(f"  {q:12s} gap-to-best {100*np.mean((C[q]-best)/best):.2f}%  time {np.mean([r['rules'][q]['time'] for r in recs]):.2f}s")
+    cmp = []
+    for x, y in [("imag+x", "copy+x"), ("copy+imag+x", "copy+copy+x"), ("copy+x", "head"), ("imag+x", "head"),
+                 ("copy+imag+x", "head"), ("head", "lp")]:
+        if x in C and y in C:
+            dl = (C[x] - C[y]) / C[y]; p = float(wilcoxon(dl).pvalue) if np.any(dl) else 1.0
+            cmp.append(dict(a=x, b=y, rel_pct=100 * float(dl.mean()), better=int((dl < -1e-12).sum()),
+                            worse=int((dl > 1e-12).sum()), p=p))
+            print(f"  {x} vs {y}: {100*dl.mean():+.2f}%  better {int((dl<-1e-12).sum())} worse {int((dl>1e-12).sum())}  p={p:.3g}")
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    json.dump(dict(records=recs, comparisons=cmp), open(a.out, "w"), indent=1)
+
+
 def main():
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -271,9 +371,15 @@ def main():
     t = sp.add_parser("train")
     t.add_argument("--data", required=True); t.add_argument("--extra", nargs="*")
     t.add_argument("--arms", nargs="+", default=list(ARMS)); t.add_argument("--seeds", type=int, default=3)
-    t.add_argument("--out", required=True)
+    t.add_argument("--out", required=True); t.add_argument("--save", default=None)
+    v = sp.add_parser("dive")
+    v.add_argument("--tier", default="medium"); v.add_argument("--seeds", type=int, nargs="+", required=True)
+    v.add_argument("--n", type=int, default=5); v.add_argument("--models", required=True)
+    v.add_argument("--rules", nargs="+", default=["lp", "head", "copy+x", "imag+x", "copy+imag+x", "copy+copy+x"])
+    v.add_argument("--refresh", type=int, default=2); v.add_argument("--dyn", default=DYN_CKPT)
+    v.add_argument("--workers", type=int, default=4); v.add_argument("--out", required=True)
     a = ap.parse_args()
-    {"collect": collect, "train": train}[a.cmd](a)
+    {"collect": collect, "train": train, "dive": dive}[a.cmd](a)
 
 
 if __name__ == "__main__":
