@@ -214,6 +214,7 @@ def main():
     ap.add_argument("--eval_seeds", type=int, nargs="+", default=list(range(740000, 740030)))
     ap.add_argument("--eval_n", type=int, default=1)
     ap.add_argument("--workers", type=int, default=4); ap.add_argument("--out", required=True)
+    ap.add_argument("--max_rounds", type=int, default=99, help="rounds to run in this call (resumable)")
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     json.dump(dict(vars(a), refresh=REFRESH, topk=TOPK, exploration="70% argmax / 20% top-4 uniform / 10% largest LP",
@@ -247,9 +248,20 @@ def main():
         log.append(row)
         json.dump(log, open(out / "log.json", "w"), indent=1)
 
-    evaluate("round 0 (step-1 controllers)", {arm: (arm, p) for arm, p in cur.items()})
+    import pickle
+    state_f = out / "state.pkl"
+    first = 1
+    if state_f.exists():                                   # resume after the last finished round
+        stt = pickle.load(open(state_f, "rb"))
+        cur, data, first = stt["cur"], stt["data"], stt["round"] + 1
+        log = json.load(open(out / "log.json"))
+        print(f"resuming at round {first}", flush=True)
+    else:
+        evaluate("round 0 (step-1 controllers)", {arm: (arm, p) for arm, p in cur.items()})
     n_dives = int(np.ceil(a.states / a.per_dive))
-    for rd in range(1, a.rounds + 1):
+    for _ in range(1, first):
+        rng.permutation(n_dives)                           # keep the instance order of an uninterrupted run
+    for rd in range(first, min(a.rounds, first + a.max_rounds - 1) + 1):
         t0 = time.time()
         jobs = [(a.tier, a.train_seed, int(i % a.n_train), dict(cur), a.per_dive, rd * 1000003 + k)
                 for k, i in enumerate(rng.permutation(n_dives) % a.n_train)]
@@ -271,6 +283,7 @@ def main():
             paths[arm] = (arm, str(pa)); paths[arm + "/B"] = (arm, str(pb))
         print(f"round {rd}: {new} new shared states ({len(data[a.arms[0]])} total), {time.time()-t0:.0f}s", flush=True)
         evaluate(f"round {rd}", paths)
+        pickle.dump(dict(cur=cur, data=data, round=rd), open(state_f, "wb"))
 
 
 if __name__ == "__main__":
