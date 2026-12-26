@@ -423,14 +423,35 @@ Offline: real − parent −0.12 pt medium (p = 0.01); imag − parent −0.12 p
 easy (22/25, p = 0.001); everything else n.s.; all views ≈ random. In whole
 dives no view beats the plain head (all n.s. except imag worse on medium std).
 Real-child rule costs 61–64 s per medium dive (10× head).
-→ **The ceiling test's gain (exact completion, −1.5%) is not learnable from
-encodings — not even from real child encodings.** The oracle's advantage
-comes from actually running the continuations (selection over sampled
-completions), not from information present in the state representation.
-So a dynamics model that approximates child encodings cannot reproduce it.
-**Conclusion of the dynamics ablation (steps 1–3): in LP-assisted diving the
-dynamics model has no measurable worth; the limit is the representation /
-value signal, not prediction accuracy or controller mismatch.**
+→ **The tested value models could not extract the completion signal behind
+the ceiling test's gain — not even from real child encodings.** This does
+not prove the information is absent (encoder, head capacity, objective,
+continuation sensitivity and data size are not isolated), and the oracle is
+the best choice under one continuation heuristic, not an upper bound on all
+lookahead.
+
+**Step 4 — candidate elimination (offline, `tools/elimination_check.py`,
+`results/child_value/elimination_{medium,easy}.json`):** keep 2 of the head's
+top-4 children, complete both. Held-out states (524 medium / 486 easy):
+| selector | recall@2 med | best-of-2 regret med | recall@2 easy | regret easy |
+|---|---|---|---|---|
+| random pair | 0.59 | 0.49% | 0.63 | 0.51% |
+| head top-2 | 0.62 | 0.42% | 0.63 | 0.50% |
+| parent model | 0.58 | 0.51% | 0.64 | 0.47% |
+| real-child model | 0.59 | 0.50% | 0.67 | 0.47% |
+| imagined-child model | 0.59 | 0.53% | 0.66 | 0.47% |
+| capacity control | 0.58 | 0.55% | 0.63 | 0.49% |
+(single random pick: 1.21% / 1.37%). No model eliminates better than a
+random pair (imag − ctrl −0.02 pt both tiers, n.s.; imag − head +0.11 pt
+medium, p = 0.04, worse); score-gap confidence does not identify reliable
+states. Head top-2 beats random on medium (−0.08 pt, p = 0.05).
+**Conclusion of the dynamics ablation (steps 1–4): in LP-assisted diving
+none of the tested uses of the dynamics model — state prediction, imagined
+states, imagination-trained controller, counterfactual child values,
+candidate elimination — shows a measurable benefit over matched controls.**
+By-product: completing just the head's top 2 recovers most of the oracle's
+per-step benefit (best-of-2 regret 0.42% vs 1.2% single pick) at half its
+cost — a classical rollout heuristic, untested end-to-end.
 
 **Dynamics ablation, step 2 — ceiling of one-step lookahead (2026-12-26,
 `tools/ceiling_test.py`, `results/ceiling/*.json`):** whole LP-assisted dives,
