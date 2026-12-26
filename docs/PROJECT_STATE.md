@@ -430,6 +430,15 @@ continuation sensitivity and data size are not isolated), and the oracle is
 the best choice under one continuation heuristic, not an upper bound on all
 lookahead.
 
+**Step 1b — imagination-trained controllers in whole dives (2026-12-26,
+`controller_ablation.py dive`, `results/controller_ablation/dive_*.json`):**
+controllers from step 1 (seed 0) in whole LP-assisted dives, refresh 2, same
+candidates as training (top-8 LP + head pick), 30 medium + 30 easy test inst.
+imag+x vs copy+x: medium −0.01% (16/13, p = 0.87), easy −0.14% (n.s.);
+copy+imag+x vs copy+copy+x: medium −0.11% (p = 0.69), easy −0.09% (n.s.).
+All new controllers are worse than head_cc on medium (+0.56 to +0.91%;
+copy+x p = 0.04). → The offline null result holds end-to-end.
+
 **Step 4 — candidate elimination (offline, `tools/elimination_check.py`,
 `results/child_value/elimination_{medium,easy}.json`):** keep 2 of the head's
 top-4 children, complete both. Held-out states (524 medium / 486 easy):
