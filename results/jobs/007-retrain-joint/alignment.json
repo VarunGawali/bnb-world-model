@@ -1,0 +1,38 @@
+{
+ "held_out_files": 491,
+ "paths": 300,
+ "results": {
+  "checkpoints/highs_retrain/phase3_best.pt": {
+   "L_dyn_mean": 21.544244556427003,
+   "L_dyn_median": 21.578304290771484,
+   "n": 300,
+   "rel_change_encoder": 0.0,
+   "rel_change_dynamics": 0.0,
+   "rel_change_policy": 0.0
+  },
+  "checkpoints/retrain_v2/joint/phase4_best.pt": {
+   "L_dyn_mean": 0.034483100455254316,
+   "L_dyn_median": 0.018107417970895767,
+   "n": 300,
+   "rel_change_encoder": 0.0940964036973128,
+   "rel_change_dynamics": 0.23830184244562558,
+   "rel_change_policy": 0.1664643465443183
+  },
+  "checkpoints/highs_retrain/phase4_final.pt": {
+   "L_dyn_mean": 19.789075260162353,
+   "L_dyn_median": 19.777859687805176,
+   "n": 300,
+   "rel_change_encoder": 0.13833701082745106,
+   "rel_change_dynamics": 0.08777447377199618,
+   "rel_change_policy": 0.12173759050462434
+  },
+  "checkpoints/retrain_v2/heads/phase4_best.pt": {
+   "L_dyn_mean": 21.544244632720947,
+   "L_dyn_median": 21.578306198120117,
+   "n": 300,
+   "rel_change_encoder": 0.0,
+   "rel_change_dynamics": 0.0,
+   "rel_change_policy": 0.14616369338571986
+  }
+ }
+}

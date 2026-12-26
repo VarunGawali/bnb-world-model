@@ -1,0 +1,105 @@
+{
+  "args": {
+    "tier": "medium",
+    "seeds": [
+      740100,
+      740101,
+      740102,
+      740103,
+      740104,
+      740105,
+      740106,
+      740107,
+      740108,
+      740109,
+      740110,
+      740111,
+      740112,
+      740113,
+      740114
+    ],
+    "n_instances": 1,
+    "first_instance": 0,
+    "group": null,
+    "rows_include": [
+      "hybrid_d6_lp4_p",
+      "hybrid_d6_learn_p",
+      "scip_default"
+    ],
+    "rows": "/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/cutworld/configs/benchmark_rows.yaml",
+    "time_limit": 300.0,
+    "node_limit": 100000,
+    "checkpoint": "checkpoints/v3/joint/phase4_best.pt",
+    "device": "cuda",
+    "workers": 4,
+    "reference": null,
+    "save_solutions": false,
+    "out": "results/v3_primal/medium_gpu_fresh.jsonl",
+    "dry_run": false
+  },
+  "provenance": {
+    "commit": "9aea206cf5eab46a2c958f5827eadfb59d28f83c",
+    "dirty": false,
+    "python": "3.13.14",
+    "platform": "Linux-6.17.0-35-generic-x86_64-with-glibc2.39",
+    "cpu": "x86_64",
+    "n_cpu": 20,
+    "numpy": "2.5.1",
+    "torch": "2.13.0+cu130",
+    "highspy": "installed",
+    "pyscipopt": "6.2.1",
+    "gpu": "Quadro RTX 5000"
+  },
+  "rows": {
+    "hybrid_d6_lp4_p": [
+      "neural",
+      {
+        "exact": true,
+        "node_selection": "bound",
+        "primal_heuristic": true,
+        "primal_heuristic_every": 50,
+        "ors_cascade": false,
+        "katz_weight": 0.0,
+        "cut_pool_max": 200,
+        "cut_budget_cap": 200,
+        "branch_mode": "hybrid",
+        "neural_max_depth": 6,
+        "cut_mode": "none",
+        "size_weight": 0.0,
+        "ctg_weight": 0.0,
+        "root_dive": "lp4",
+        "dive_every": 200,
+        "dive_time_frac": 0.1
+      }
+    ],
+    "hybrid_d6_learn_p": [
+      "neural",
+      {
+        "exact": true,
+        "node_selection": "bound",
+        "primal_heuristic": true,
+        "primal_heuristic_every": 50,
+        "ors_cascade": false,
+        "katz_weight": 0.0,
+        "cut_pool_max": 200,
+        "cut_budget_cap": 200,
+        "branch_mode": "hybrid",
+        "neural_max_depth": 6,
+        "cut_mode": "none",
+        "size_weight": 0.0,
+        "ctg_weight": 0.0,
+        "root_dive": "learned",
+        "dive_refresh": 2,
+        "dive_every": 200,
+        "dive_time_frac": 0.1
+      }
+    ],
+    "scip_default": [
+      "scip",
+      {
+        "variant": "default",
+        "save_solution": true
+      }
+    ]
+  }
+}

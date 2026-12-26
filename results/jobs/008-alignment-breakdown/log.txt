@@ -1,0 +1,20 @@
+== plan: alignment breakdown, 300 paths easy+medium, 150 paths hard
+== easy+medium
+checkpoints/highs_retrain/phase3_best.pt: L_dyn mean 21.5442 median 21.5783 (n=300) | rel change enc 0.0000 dyn 0.0000 policy 0.0000
+    z_mse 0.02701  z_copy_mse 0.02081  z_rel_err 1.408  z_cos 0.9994  z_spread 0.1031  hv_mse 20.57  hv_copy_mse 0.1613  bound_huber 0.1503  reward_huber 1.536  bound_target_abs 0.9419
+checkpoints/highs_retrain/phase4_final.pt: L_dyn mean 19.7891 median 19.7779 (n=300) | rel change enc 0.1383 dyn 0.0878 policy 0.1217
+    z_mse 2.454  z_copy_mse 0.04845  z_rel_err 65.27  z_cos 0.9345  z_spread 0.2069  hv_mse 16.86  hv_copy_mse 0.2229  bound_huber 0.6883  reward_huber 0.05757  bound_target_abs 0.9419
+checkpoints/retrain_v2/heads/phase4_best.pt: L_dyn mean 21.5442 median 21.5783 (n=300) | rel change enc 0.0000 dyn 0.0000 policy 0.1462
+    z_mse 0.02701  z_copy_mse 0.02081  z_rel_err 1.408  z_cos 0.9994  z_spread 0.1031  hv_mse 20.57  hv_copy_mse 0.1613  bound_huber 0.1503  reward_huber 1.536  bound_target_abs 0.9419
+checkpoints/retrain_v2/joint/phase4_best.pt: L_dyn mean 0.0345 median 0.0181 (n=300) | rel change enc 0.0941 dyn 0.2383 policy 0.1665
+    z_mse 0.002287  z_copy_mse 0.003822  z_rel_err 0.6448  z_cos 0.9983  z_spread 0.06501  hv_mse 0.0264  hv_copy_mse 0.03197  bound_huber 0.003402  reward_huber 0.001888  bound_target_abs 0.9419
+== hard
+checkpoints/highs_retrain/phase3_best.pt: L_dyn mean 21.7276 median 21.6699 (n=150) | rel change enc 0.0000 dyn 0.0000 policy 0.0000
+    z_mse 0.001338  z_copy_mse 0.001054  z_rel_err 1.363  z_cos 1  z_spread 0.03447  hv_mse 20.75  hv_copy_mse 0.03133  bound_huber 0.007051  reward_huber 1.752  bound_target_abs 0.9152
+checkpoints/highs_retrain/phase4_final.pt: L_dyn mean 19.3182 median 19.2691 (n=150) | rel change enc 0.1383 dyn 0.0878 policy 0.1217
+    z_mse 1.885  z_copy_mse 0.002049  z_rel_err 1011  z_cos 0.9251  z_spread 0.05496  hv_mse 16.85  hv_copy_mse 0.03826  bound_huber 0.9129  reward_huber 0.04984  bound_target_abs 0.9152
+checkpoints/retrain_v2/heads/phase4_best.pt: L_dyn mean 21.7276 median 21.6699 (n=150) | rel change enc 0.0000 dyn 0.0000 policy 0.1462
+    z_mse 0.001338  z_copy_mse 0.001054  z_rel_err 1.363  z_cos 1  z_spread 0.03447  hv_mse 20.75  hv_copy_mse 0.03133  bound_huber 0.007051  reward_huber 1.752  bound_target_abs 0.9152
+checkpoints/retrain_v2/joint/phase4_best.pt: L_dyn mean 0.0233 median 0.0230 (n=150) | rel change enc 0.0941 dyn 0.2383 policy 0.1665
+    z_mse 0.00205  z_copy_mse 0.0001943  z_rel_err 11.02  z_cos 0.9988  z_spread 0.01919  hv_mse 0.005957  hv_copy_mse 0.004694  bound_huber 0.02747  reward_huber 0.00119  bound_target_abs 0.9152
+== done

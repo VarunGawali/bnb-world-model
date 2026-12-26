@@ -1,0 +1,50 @@
+PHASE 1 — Policy imitation (HiGHS strong branching labels)
+Found 920 trajectory files for TransitionDataset (from 2 dir(s))
+[Phase1] Epoch 01 | TrainAcc=0.260 | ValAcc=0.277 | ValLoss=1.555 | LR=9.9e-04
+  Saved best Phase 1 model
+[Phase1] Epoch 02 | TrainAcc=0.292 | ValAcc=0.298 | ValLoss=1.504 | LR=9.6e-04
+  Saved best Phase 1 model
+[Phase1] Epoch 03 | TrainAcc=0.299 | ValAcc=0.302 | ValLoss=1.489 | LR=9.1e-04
+  Saved best Phase 1 model
+[Phase1] Epoch 04 | TrainAcc=0.302 | ValAcc=0.301 | ValLoss=1.514 | LR=8.4e-04
+[Phase1] Epoch 05 | TrainAcc=0.302 | ValAcc=0.301 | ValLoss=1.466 | LR=7.5e-04
+[Phase1] Epoch 06 | TrainAcc=0.305 | ValAcc=0.301 | ValLoss=1.473 | LR=6.6e-04
+[Phase1] Epoch 07 | TrainAcc=0.305 | ValAcc=0.303 | ValLoss=1.461 | LR=5.6e-04
+  Saved best Phase 1 model
+[Phase1] Epoch 08 | TrainAcc=0.307 | ValAcc=0.305 | ValLoss=1.464 | LR=4.5e-04
+  Saved best Phase 1 model
+[Phase1] Epoch 09 | TrainAcc=0.308 | ValAcc=0.304 | ValLoss=1.470 | LR=3.5e-04
+[Phase1] Epoch 10 | TrainAcc=0.309 | ValAcc=0.307 | ValLoss=1.456 | LR=2.6e-04
+  Saved best Phase 1 model
+[Phase1] Epoch 11 | TrainAcc=0.309 | ValAcc=0.309 | ValLoss=1.441 | LR=1.7e-04
+  Saved best Phase 1 model
+[Phase1] Epoch 12 | TrainAcc=0.311 | ValAcc=0.309 | ValLoss=1.432 | LR=1.0e-04
+  Saved best Phase 1 model
+[Phase1] Epoch 13 | TrainAcc=0.311 | ValAcc=0.308 | ValLoss=1.429 | LR=5.3e-05
+[Phase1] Epoch 14 | TrainAcc=0.311 | ValAcc=0.307 | ValLoss=1.426 | LR=2.1e-05
+[Phase1] Epoch 15 | TrainAcc=0.311 | ValAcc=0.309 | ValLoss=1.425 | LR=1.0e-05
+[Phase 1] Done. Best checkpoint: phase1_best.pt
+PHASE 2 — Value head (encoder frozen)
+Found 920 trajectory files for TransitionDataset (from 2 dir(s))
+Trainable params (Phase 2): 41,217
+[Phase2] Epoch 01 | TrainLoss=0.0287 | ValSpearman=0.637 | LR=4.9e-04
+  Saved best Phase 2 model
+[Phase2] Epoch 02 | TrainLoss=0.0256 | ValSpearman=0.641 | LR=4.5e-04
+  Saved best Phase 2 model
+[Phase2] Epoch 03 | TrainLoss=0.0253 | ValSpearman=0.641 | LR=4.0e-04
+  Saved best Phase 2 model
+[Phase2] Epoch 04 | TrainLoss=0.0247 | ValSpearman=0.643 | LR=3.3e-04
+  Saved best Phase 2 model
+[Phase2] Epoch 05 | TrainLoss=0.0242 | ValSpearman=0.647 | LR=2.6e-04
+  Saved best Phase 2 model
+[Phase2] Epoch 06 | TrainLoss=0.0238 | ValSpearman=0.650 | LR=1.8e-04
+  Saved best Phase 2 model
+[Phase2] Epoch 07 | TrainLoss=0.0234 | ValSpearman=0.652 | LR=1.1e-04
+  Saved best Phase 2 model
+[Phase2] Epoch 08 | TrainLoss=0.0230 | ValSpearman=0.653 | LR=5.7e-05
+  Saved best Phase 2 model
+[Phase2] Epoch 09 | TrainLoss=0.0227 | ValSpearman=0.654 | LR=2.2e-05
+  Saved best Phase 2 model
+[Phase2] Epoch 10 | TrainLoss=0.0225 | ValSpearman=0.655 | LR=1.0e-05
+  Saved best Phase 2 model
+[Phase 2] Done. Best checkpoint: phase2_best.pt

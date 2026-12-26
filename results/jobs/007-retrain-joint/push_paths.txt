@@ -1,0 +1,2 @@
+checkpoints/retrain_v2/joint/phase4_best.pt
+checkpoints/retrain_v2/joint/phase4_final.pt

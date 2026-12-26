@@ -1,0 +1,35 @@
+== plan: v3 stage nodyn on 800 easy + 120 medium files
+cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead
+PHASE 4 — Joint fine-tune (heads only; encoder + dynamics frozen)
+Found 920 trajectory files for TransitionDataset (from 2 dir(s))
+[Phase4] all parameters, NO dynamics loss (ablation); trainable params 1,494,406
+[Phase4] Epoch 01 | TotalLoss=1.6797 | ValAcc=0.309
+  Saved best Phase 4 model
+[Phase4] Epoch 02 | TotalLoss=1.6349 | ValAcc=0.307
+[Phase4] Epoch 03 | TotalLoss=1.6220 | ValAcc=0.306
+[Phase4] Epoch 04 | TotalLoss=1.6134 | ValAcc=0.306
+  Early stop at epoch 4 (no val improvement for 3 epochs)
+[Phase 4] Done. Best checkpoint: phase4_best.pt
+checkpoints/v3:
+total 81004
+drwxrwxr-x 2 capslab capslab     4096 Dec 24 08:35 joint
+drwxrwxr-x 2 capslab capslab     4096 Dec 24 09:07 nodyn
+-rw-rw-r-- 1 capslab capslab 12313453 Dec 24 03:34 phase1_best.pt
+-rw-rw-r-- 1 capslab capslab 12313726 Dec 24 03:51 phase1_final.pt
+-rw-rw-r-- 1 capslab capslab 10559745 Dec 24 04:11 phase2_best.pt
+-rw-rw-r-- 1 capslab capslab 10559932 Dec 24 04:11 phase2_final.pt
+-rw-rw-r-- 1 capslab capslab 18583679 Dec 24 04:54 phase3_best.pt
+-rw-rw-r-- 1 capslab capslab 18584025 Dec 24 07:44 phase3_final.pt
+-rw-rw-r-- 1 capslab capslab      633 Dec 24 07:45 phase3_rollout_diag.json
+
+checkpoints/v3/joint/:
+total 60632
+-rw-rw-r-- 1 capslab capslab 18583679 Dec 24 07:45 phase3_best.pt
+-rw-rw-r-- 1 capslab capslab 21747411 Dec 24 07:57 phase4_best.pt
+-rw-rw-r-- 1 capslab capslab 21747991 Dec 24 08:35 phase4_final.pt
+
+checkpoints/v3/nodyn/:
+total 44304
+-rw-rw-r-- 1 capslab capslab 18583679 Dec 24 08:35 phase3_best.pt
+-rw-rw-r-- 1 capslab capslab 13388785 Dec 24 08:43 phase4_best.pt
+-rw-rw-r-- 1 capslab capslab 13389188 Dec 24 09:07 phase4_final.pt

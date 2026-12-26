@@ -1,0 +1,10 @@
+total 1680
+-rw-rw-r-- 1 capslab capslab 535776 Dec 24 21:08 easy_fresh.jsonl
+-rw-rw-r-- 1 capslab capslab   3002 Dec 24 21:08 easy_fresh.meta.json
+-rw-rw-r-- 1 capslab capslab    739 Dec 24 21:08 easy_fresh_summary.md
+-rw-rw-r-- 1 capslab capslab 530771 Dec 24 17:25 easy.jsonl
+-rw-rw-r-- 1 capslab capslab   2993 Dec 24 17:25 easy.meta.json
+-rw-rw-r-- 1 capslab capslab   1055 Dec 24 17:25 easy_summary.md
+-rw-rw-r-- 1 capslab capslab 623870 Dec 24 21:08 medium.jsonl
+-rw-rw-r-- 1 capslab capslab   3069 Dec 24 21:08 medium.meta.json
+-rw-rw-r-- 1 capslab capslab    811 Dec 24 21:08 medium_summary.md

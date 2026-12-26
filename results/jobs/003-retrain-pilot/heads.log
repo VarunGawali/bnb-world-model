@@ -1,0 +1,14 @@
+Device: cuda
+
+============================================================
+PHASE 4 — Joint fine-tune (heads only; encoder + dynamics frozen)
+============================================================
+[load_weights_only] {'var_dynamics': 'converted W_h/W_z/W_a/out to net.0/net.3 (exact)', 'h_cons_proj_dropped_max_abs': 0.15307259559631348}
+  Loaded checkpoints/retrain_v2_pilot/heads/phase3_best.pt
+Found 3251 trajectory files for TransitionDataset (from 3 dir(s))
+[Phase4] heads only (encoder + dynamics frozen); trainable params 216,068
+  Saved best Phase 4 model
+[Phase 4] Done. Best checkpoint: phase4_best.pt
+
+All selected phases complete.
+Checkpoints saved to: checkpoints/retrain_v2_pilot/heads

@@ -1,0 +1,298 @@
+== plan: list training-data files (traj_*.npz) under /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun (read-only),
+   print one file's schema, report CPUs / RAM / disk / GPU. Nothing is modified.
+== machine
+20
+               total        used        free      shared  buff/cache   available
+Mem:             251          75          68           0         108         175
+/dev/sda        3.6T  1.8T  1.7T  53% /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63
+index, memory.used [MiB], memory.total [MiB], utilization.gpu [%]
+0, 692 MiB, 16384 MiB, 10 %
+1, 7 MiB, 16384 MiB, 0 %
+== ecole
+ecole 0.8.1
+== top-level of /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun
+total 342952
+drwxrwxr-x 11 capslab capslab      4096 Dec 11 00:33 .
+drwxrwxrwx 11 root    root         4096 Sep 29 11:09 ..
+drwxrwxr-x  3 capslab capslab      4096 Jul 19 05:12 bnb-world-model
+drwxr-xr-x  6 capslab capslab      4096 Jul 16 01:32 bnb-world-model-main
+-rw-rw-r--  1 capslab capslab    101571 Jul 19 05:11 bnb-world-model.zip
+-rw-r--r--  1 capslab capslab     45486 Jul 16 13:28 collect_with_cuts_benchmark_sets.py
+-rw-r--r--  1 capslab capslab     33266 Jul 15 18:41 collect_with_cuts.ipynb
+drwxrwxr-x 16 capslab capslab      4096 Dec 11 09:34 cutworld
+drwxrwxr-x  2 capslab capslab      4096 Dec 11 14:55 .cutworld_keys
+drwxrwxr-x  5 capslab capslab      4096 Jul 16 13:22 data_with_cuts
+drwxr-xr-x  7 capslab capslab      4096 Jul 16 02:02 learned_branch_cut_solver
+drwxrwxr-x  5 capslab capslab      4096 Jul 16 02:10 SC-easy
+-rw-rw-r--  1 capslab capslab  54418152 Jul 16 02:09 SC-easy.zip
+drwxrwxr-x  5 capslab capslab      4096 Jul 16 02:10 SC-hard
+-rw-rw-r--  1 capslab capslab 195220979 Jul 16 02:10 SC-hard.zip
+drwxrwxr-x  5 capslab capslab      4096 Jul 16 02:10 SC-medium
+-rw-rw-r--  1 capslab capslab 101297072 Jul 16 02:10 SC-medium.zip
+== directories holding traj_*.npz (count, size)
+   4000 /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium
+   2249 /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/trajectories/SC-medium
+   1910 /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/cut_transitions
+   1600 /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/hard
+   1259 /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/trajectories/SC-easy
+    800 /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/data_with_cuts/SC-medium
+    800 /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/data_with_cuts/SC-hard
+    790 /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/data_with_cuts/SC-easy
+    717 /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/easy
+    538 /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/trajectories/SC-hard
+6.0G  /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium
+7.6G  /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/trajectories/SC-medium
+272M  /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/cut_transitions
+4.8G  /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/hard
+163M  /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/trajectories/SC-easy
+2.1G  /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/data_with_cuts/SC-medium
+1.6G  /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/data_with_cuts/SC-hard
+2.8G  /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/data_with_cuts/SC-easy
+152M  /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/easy
+1.2G  /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/trajectories/SC-hard
+== other data-like dirs (*_cut.npz, latent caches, instances)
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/cutworld/scripts/prebuild_latent_cache.py
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/instances
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_00301_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_01543_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_01403_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_01813_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_01821_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_00439_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_01949_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_00665_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_00957_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_01815_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_01967_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_00967_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_00248_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_00485_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_00370_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_00846_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_00187_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_01031_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_01075_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_01858_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_01878_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_01208_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_01972_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_00686_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_01062_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_01412_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_00216_cut.npz
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium/traj_00078_cut.npz
+== schema of one file per directory
+-- /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/medium  (4000 files)  sample traj_00000.npz
+   n_steps                      int64 ()
+   var_features                 object[300] first (1000, 19)
+   con_features                 object[300] first (500, 5)
+   edge_indices                 object[300] first (2, 25163)
+   edge_values                  object[300] first (25163,)
+   action_sets                  object[300] first (119,)
+   branching_vars               int32 (300,)
+   local_branching_label        int32 (300,)
+   sb_scores                    object[300] first (119,)
+   dual_bounds                  float32 (300,)
+   norm_dual_bounds             float32 (300,)
+   root_bound                   float32 ()
+   primal_bound                 float32 ()
+   optimal_valid                bool ()
+   next_is_leaf                 float32 (300,)
+   subtree_size                 float32 (300,)
+   depths                       int32 (300,)
+   node_ids                     int64 (300,)
+   parent_ids                   int64 (300,)
+   branch_dirs                  int8 (300,)
+   cut_features                 object[300] first (50, 6)
+   cut_labels                   object[300] first (50,)
+   cut_scores                   object[300] first (50,)
+   cut_lhs                      object[300] first (50, 1000)
+   cut_rhs                      object[300] first (50,)
+   n_cuts                       int32 (300,)
+   var_features[0] col means: [0.555, 1.0, 1.0, 0.849, 0.0, 0.151, 0.345, 0.0, 0.05, 0.0, 0.0, 0.0, 0.0, 0.027, 0.026, 1.0, 0.015, 0.0, 1.0]
+-- /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/trajectories/SC-medium  (2249 files)  sample traj_dagger_SC-medium_0.npz
+   n_steps                      int64 ()
+   var_features                 object[61] first (990, 19)
+   con_features                 object[61] first (528, 5)
+   edge_indices                 object[61] first (2, 29703)
+   edge_values                  object[61] first (29703,)
+   action_sets                  object[61] first (93,)
+   branching_vars               int32 (61,)
+   local_branching_label        int32 (61,)
+   sb_scores                    object[61] first (93,)
+   dual_bounds                  float32 (61,)
+   norm_dual_bounds             float32 (61,)
+   next_is_leaf                 float32 (61,)
+   depths                       int32 (61,)
+   node_ids                     int64 (61,)
+   parent_ids                   int64 (61,)
+   branch_dirs                  int32 (61,)
+   var_features[0] col means: [0.027, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.023, 0.036, 0.033, 0.904, 0.699, 0.009, 0.047, 0.059, 0.904, 0.096, 0.0, 0.0]
+-- /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/cut_transitions  (1910 files)  sample traj_sc_00000_cut.npz
+   vf_before                    float32 (350, 19)
+   cf_before                    float32 (210, 5)
+   ei_before                    int64 (2, 3381)
+   ev_before                    float32 (3381,)
+   vf_after                     float32 (350, 19)
+   cf_after                     float32 (211, 5)
+   ei_after                     int64 (2, 3719)
+   ev_after                     object[3719] first float
+   cut_feats                    float32 (6,)
+   cut_coeffs                   float32 (350,)
+   cut_rhs                      float32 ()
+   lp_obj_before                float32 ()
+   lp_obj_after                 float32 ()
+   delta_lb                     float32 ()
+-- /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/hard  (1600 files)  sample traj_00000.npz
+   n_steps                      int64 ()
+   var_features                 object[30] first (2000, 19)
+   con_features                 object[30] first (1000, 5)
+   edge_indices                 object[30] first (2, 99913)
+   edge_values                  object[30] first (99913,)
+   action_sets                  object[30] first (5,)
+   branching_vars               int32 (30,)
+   local_branching_label        int32 (30,)
+   sb_scores                    object[30] first (5,)
+   dual_bounds                  float32 (30,)
+   norm_dual_bounds             float32 (30,)
+   root_bound                   float32 ()
+   primal_bound                 float32 ()
+   optimal_valid                bool ()
+   next_is_leaf                 float32 (30,)
+   subtree_size                 float32 (30,)
+   depths                       int32 (30,)
+   node_ids                     int64 (30,)
+   parent_ids                   int64 (30,)
+   branch_dirs                  int8 (30,)
+   cut_features                 object[30] first (5, 6)
+   cut_labels                   object[30] first (5,)
+   cut_scores                   object[30] first (5,)
+   cut_lhs                      object[30] first (5, 2000)
+   cut_rhs                      object[30] first (5,)
+   n_cuts                       int32 (30,)
+   var_features[0] col means: [0.558, 1.0, 1.0, 0.88, 0.0, 0.12, 0.377, 0.0, 0.05, 0.0, 0.0, 0.0, 0.0, 0.014, 0.014, 1.0, 0.012, 0.0, 1.0]
+-- /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/trajectories/SC-easy  (1259 files)  sample traj_dagger_SC-easy_0.npz
+   n_steps                      int64 ()
+   var_features                 object[20] first (460, 19)
+   con_features                 object[20] first (229, 5)
+   edge_indices                 object[20] first (2, 6011)
+   edge_values                  object[20] first (6011,)
+   action_sets                  object[20] first (54,)
+   branching_vars               int32 (20,)
+   local_branching_label        int32 (20,)
+   sb_scores                    object[20] first (54,)
+   dual_bounds                  float32 (20,)
+   norm_dual_bounds             float32 (20,)
+   next_is_leaf                 float32 (20,)
+   depths                       int32 (20,)
+   node_ids                     int64 (20,)
+   parent_ids                   int64 (20,)
+   branch_dirs                  int32 (20,)
+   var_features[0] col means: [0.041, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.03, 0.065, 0.05, 0.867, 0.752, 0.028, 0.078, 0.093, 0.859, 0.139, 0.002, 0.0]
+-- /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/data_with_cuts/SC-medium  (800 files)  sample traj_instance_10.npz
+   n_steps                      int64 ()
+   var_features                 object[22] first (1000, 19)
+   con_features                 object[22] first (1000, 5)
+   edge_indices                 object[22] first (2, 50000)
+   edge_values                  object[22] first (50000,)
+   action_sets                  object[22] first (128,)
+   branching_vars               int32 (22,)
+   local_branching_label        int32 (22,)
+   dual_bounds                  float32 (22,)
+   norm_dual_bounds             float32 (22,)
+   next_is_leaf                 float32 (22,)
+   depths                       int32 (22,)
+   cut_features                 object[22] first (20, 6)
+   cut_labels                   object[22] first (20,)
+   cut_scores                   object[22] first (20,)
+   cut_lhs                      object[22] first (20, 1000)
+   cut_rhs                      object[22] first (20,)
+   n_cuts                       int32 (22,)
+   var_features[0] col means: [0.028, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.021, 0.039, 0.039, 0.872, 0.469, 0.005, 0.057, 0.095, 0.872, 0.128, 0.0, 0.0]
+-- /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/data_with_cuts/SC-hard  (800 files)  sample traj_instance_1.npz
+   n_steps                      int64 ()
+   var_features                 object[8] first (1000, 19)
+   con_features                 object[8] first (2000, 5)
+   edge_indices                 object[8] first (2, 100000)
+   edge_values                  object[8] first (100000,)
+   action_sets                  object[8] first (168,)
+   branching_vars               int32 (8,)
+   local_branching_label        int32 (8,)
+   dual_bounds                  float32 (8,)
+   norm_dual_bounds             float32 (8,)
+   next_is_leaf                 float32 (8,)
+   depths                       int32 (8,)
+   cut_features                 object[8] first (20, 6)
+   cut_labels                   object[8] first (20,)
+   cut_scores                   object[8] first (20,)
+   cut_lhs                      object[8] first (20, 1000)
+   cut_rhs                      object[8] first (20,)
+   n_cuts                       int32 (8,)
+   var_features[0] col means: [0.027, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.018, 0.046, 0.046, 0.832, 0.0, 0.005, 0.071, 0.077, 0.832, 0.168, 0.0, 0.0]
+-- /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/data_with_cuts/SC-easy  (790 files)  sample traj_instance_1001.npz
+   n_steps                      int64 ()
+   var_features                 object[15] first (1000, 19)
+   con_features                 object[15] first (500, 5)
+   edge_indices                 object[15] first (2, 25000)
+   edge_values                  object[15] first (25000,)
+   action_sets                  object[15] first (95,)
+   branching_vars               int32 (15,)
+   local_branching_label        int32 (15,)
+   dual_bounds                  float32 (15,)
+   norm_dual_bounds             float32 (15,)
+   next_is_leaf                 float32 (15,)
+   depths                       int32 (15,)
+   cut_features                 object[15] first (20, 6)
+   cut_labels                   object[15] first (20,)
+   cut_scores                   object[15] first (20,)
+   cut_lhs                      object[15] first (20, 1000)
+   cut_rhs                      object[15] first (20,)
+   n_cuts                       int32 (15,)
+   var_features[0] col means: [0.027, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.023, 0.039, 0.036, 0.902, 0.68, 0.009, 0.051, 0.057, 0.901, 0.099, 0.0, 0.0]
+-- /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories/easy  (717 files)  sample traj_00000.npz
+   n_steps                      int64 ()
+   var_features                 object[70] first (200, 19)
+   con_features                 object[70] first (100, 5)
+   edge_indices                 object[70] first (2, 991)
+   edge_values                  object[70] first (991,)
+   action_sets                  object[70] first (49,)
+   branching_vars               int32 (70,)
+   local_branching_label        int32 (70,)
+   sb_scores                    object[70] first (49,)
+   dual_bounds                  float32 (70,)
+   norm_dual_bounds             float32 (70,)
+   root_bound                   float32 ()
+   primal_bound                 float32 ()
+   optimal_valid                bool ()
+   next_is_leaf                 float32 (70,)
+   subtree_size                 float32 (70,)
+   depths                       int32 (70,)
+   node_ids                     int64 (70,)
+   parent_ids                   int64 (70,)
+   branch_dirs                  int8 (70,)
+   cut_features                 object[70] first (26, 6)
+   cut_labels                   object[70] first (26,)
+   cut_scores                   object[70] first (26,)
+   cut_lhs                      object[70] first (26, 200)
+   cut_rhs                      object[70] first (26,)
+   n_cuts                       int32 (70,)
+   var_features[0] col means: [0.554, 1.0, 1.0, 0.735, 0.0, 0.265, 0.281, 0.0, 0.05, 0.0, 0.0, 0.0, 0.0, 0.11, 0.069, 1.0, 0.025, 0.0, 1.0]
+-- /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/trajectories/SC-hard  (538 files)  sample traj_dagger_SC-hard_0.npz
+   n_steps                      int64 ()
+   var_features                 object[8] first (1936, 19)
+   con_features                 object[8] first (891, 5)
+   edge_indices                 object[8] first (2, 75090)
+   edge_values                  object[8] first (75090,)
+   action_sets                  object[8] first (140,)
+   branching_vars               int32 (8,)
+   local_branching_label        int32 (8,)
+   sb_scores                    object[8] first (140,)
+   dual_bounds                  float32 (8,)
+   norm_dual_bounds             float32 (8,)
+   next_is_leaf                 float32 (8,)
+   depths                       int32 (8,)
+   node_ids                     int64 (8,)
+   parent_ids                   int64 (8,)
+   branch_dirs                  int32 (8,)
+   var_features[0] col means: [0.02, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.017, 0.023, 0.023, 0.928, 0.465, 0.003, 0.034, 0.049, 0.928, 0.072, 0.0, 0.0]
+== done

@@ -1,0 +1,9 @@
+                                                                  
+
+                                                      
+[Phase4] Epoch 04 | TotalLoss=1.6250 | ValAcc=0.307
+  Early stop at epoch 4 (no val improvement for 3 epochs)
+[Phase 4] Done. Best checkpoint: phase4_best.pt
+
+All selected phases complete.
+Checkpoints saved to: checkpoints/v3/joint

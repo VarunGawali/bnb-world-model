@@ -1,0 +1,1277 @@
+# Project state
+
+Last updated: 2026-12-25. Update this file at the end of every work session.
+
+## 1. Where things stand
+
+- **2026-12-24 — first clear positive result.** The v3 policy (retrained on
+  correct product-SB labels; the old labels were anti-fractional) ranks like
+  strong branching on fresh nodes (SB loss 0.16 / 0.09 vs MF 0.66 / 0.58) and,
+  in the solver on easy, builds 5× smaller trees than PC-0; the **hybrid**
+  (neural branching to depth 3, PC-0 below) proves optimality **2× faster than
+  PC-0** (27/30 instances, p = 3e-8). On the [fresh easy set](../results/v3_branching/easy_fresh_summary.md),
+  depth 3 was faster on 29/30 (shifted time ratio 0.48). [Medium results](../results/v3_branching/medium_summary.md) are in §2.
+- **Dynamics.** Jobs 018–020 found no measurable policy gain from the
+  auxiliary loss. The corrected 021 model improved prediction accuracy.
+  In the medium K = 2 comparison, imagining still raised the gap by 1.52
+  points vs copying with the same completion-cost head (§2).
+- **[Completion-cost diving](research/completion-cost-validation.md)** improved
+  medium covers vs one LP dive. Four LP attempts were faster on CPU and
+  cheaper on 19/30. On the shared GPU machine, job 020b favored the learned
+  dive on 20/30 medium instances using its time window and first-LP fallback.
+- **Deadline:** finish with a positive, honest result before the new year.
+- **Write-up (2026-12-25).** The [21-page report](../paper/mtech_report.pdf)
+  includes the final lab results and has no pending markers. Build in
+  `paper/` with `latexmk -pdf mtech_report.tex` and TeX Live including
+  algorithms and algorithmicx. The signature area is blank. The deck still
+  predates these results.
+- **Before submission.** In 020b the comparison credits the first LP
+  result even when it misses the learned time limit (3/30 medium K = 2).
+  The fully imagined runs in `medium.json` and `medium_cc_dive2.json`
+  use different scoring heads, so their change cannot be attributed to
+  transition training alone. See the [label audit](research/optimality-aware-diving.md).
+- **Dive collector bug (found by Codex, fixed 2026-12-24):** all dives shared
+  one root, but the loader reads the action from the parent, so other dives'
+  first transitions had the wrong action (24/40 in Codex's sample). Fixed (own
+  root per dive, protocol 2) with `tests/test_collect_dive_paths.py`. Job 017b
+  used the old collector. Its output was discarded. Corrected
+  job 021 finished after 020 using a new data folder. It trains the
+  transition separately from the scoring head.
+
+- **ICLR 2027 submission** (`paper/anonymous-submission.tex`) received ratings
+  2, 1, 2 (reviewers Z9wQ, LPxe, u5bB). Main objections: small custom
+  instances, weak baselines (no GCNN / PlanB&B), claims not supported by the
+  evidence. An earlier submission also failed. The user decided **not to
+  withdraw-and-forget**: the work continues toward a credible public result.
+- **MTech report** (`paper/mtech_report.tex`) and **presentation**
+  (`paper/MTP_Presentation_updated.pptx`, 28 slides) are updated to the
+  corrected results, with constructive framing (positives first) and a
+  current-goal slide.
+- **Lookahead** still trails the policy on the recorded easy shortlist (§2).
+  The v2 training fixes improved transition fit. The [backup review](research/tree-value-backups.md)
+  proposes testing a remaining-work target on real children before deeper imagination.
+
+## 2. Corrected results and baseline definitions
+
+**Baseline audit (2026-12-23).** The saved easy solver row `results/v3/easy_mf.jsonl`
+used product pseudocost branching (PC), updated from child LPs. The offline
+`sb_imitation_eval.py` uses genuine most-fractional (MF). All 30 saved easy
+runs evaluated PC with no SB probes. See [code and evidence](research/hybrid-branching-and-selective-inference.md#baseline-correction-before-interpreting-job-016).
+**Verified for the medium / hard tables too (Claude, 2026-12-23):** the
+`mf` row has been `{solver: classical, sb_init: 0, eta: 99}` since the
+benchmark config was added (2026-11-13), and every version of
+`ClassicalBnBSolver` since 2026-09-23 ignores `branch_mode` and scores
+candidates with `pc.score` when no SB budget is set. So every **solver-level**
+"MF / Most-fractional" row (tables below, zero-half and cut-policy studies,
+the MTech report and deck) is **PC-0: product pseudocost, no SB
+initialisation** (pseudocost sums start at 1, so with no observations every candidate scores f·(1−f): it *starts as most-fractional* and becomes pseudocost branching as child LPs are observed). Node-level MF and
+the neural "MF-blend" rows use true fractionality. New solver comparisons
+use `mf_true` for genuine MF and `pc0` for the historical rule.
+
+**CPU pilot (2026-12-23, `ab760ea`).** [Branching and diving notes](research/branching-diving-pilot-2026-12-23.md).
+Easy seeds 0, 2, 3 (30 instances), median primal gap to saved optima:
+greedy 9.58%, root rounding 6.01%, single-repair k=1 / 4 dives 2.46% / 3.07%,
+bounded directed dives 3.24% / 4.88%. Different work budgets. All 180 covers
+independently verified. The seven branching rows passed a 32-node smoke run
+on one instance with the old checkpoint. No v3 solver result yet.
+
+Harness: `NeuralBnBSolver` / `ClassicalBnBSolver` after the time-limit fix,
+checkpoint `phase4_final.pt`, generator seeds 0, 2, 3 (seed 1 was the dev
+seed). **No method — SCIP included — proves optimality on any medium or hard
+instance**, so everything is compared at equal time.
+
+Metrics: primal gap = distance to the best solution any run found; proven gap
+= distance to the run's own certified bound; primal integral = time-average of
+primal gap; SGM nodes (shift 10) = throughput, not tree size.
+
+**Medium (30 instances, 300 s)** — primal gap / proven gap / primal integral / SGM nodes
+
+| Method | Primal | Proven | PI | Nodes |
+|---|---|---|---|---|
+| SCIP default | **0.73%** | 17.61% | — | 2,260 |
+| SCIP branching-only | 1.00% | **17.05%** | — | 5,289 |
+| PC-0 | 3.20% | 17.87% | **0.043** | 4,645 |
+| SB-1 / SB-4 / SB-8 | 3.51 / 3.48 / 3.81% | 18.04 / 17.59 / 17.76% | .047/.053/.056 | 4,660/3,492/3,140 |
+| Policy (imitation) | 6.11% | 23.25% | 0.066 | 2,711 |
+| + MF-blend | 4.47% | 18.72% | 0.054 | 1,960 |
+| + Cuts (attn) | 6.44% | 23.62% | 0.070 | 2,201 |
+| + Rollout (K=3) | 6.70% | 24.01% | 0.073 | 1,209 |
+| + Rollout+Size (K=1) | 6.12% | 23.13% | 0.069 | 1,867 |
+| Neural-Best | 4.41% | 19.05% | 0.056 | 1,612 |
+
+**Hard (15 instances, 600 s)**
+
+| Method | Primal | Proven | PI | Nodes |
+|---|---|---|---|---|
+| SCIP default | 2.82% | 34.31% | — | 1,343 |
+| SCIP branching-only | 2.07% | 34.09% | — | 970 |
+| PC-0 | **0.81%** | **31.64%** | **0.019** | 2,307 |
+| SB-1 / SB-4 / SB-8 | 1.79 / 2.49 / 2.86% | 32.46 / 33.79 / 34.09% | .028/.034/.043 | 1,830/588/465 |
+| Policy (imitation) | 3.38% | 35.47% | 0.039 | 2,711 |
+| + MF-blend | 1.95% | 31.91% | 0.029 | 1,566 |
+| + Cuts (attn) | 3.36% | 35.53% | 0.038 | 2,297 |
+| + Rollout (K=3) | 3.49% | 35.58% | 0.040 | 1,675 |
+| + Rollout+Size (K=1) | 3.82% | 35.70% | 0.042 | 2,191 |
+| Neural-Best | 1.69% | 31.73% | 0.028 | 1,509 |
+
+**Cut-selection ablation (10 medium, seed 0):** random / highest-violation /
+attention give proven-gap ratios 1.002 / 1.030 / 1.033 vs. no cuts, all
+p > 0.2 — indistinguishable. **Scope:** this tests the deployed
+*parameter-free* attention rule (blended with violation rank) on one root
+Gomory pool. The trained Phase 5 cut head is never called by the reported
+runs, so it says nothing about a learned selector or about pool quality.
+
+**Cut-opportunity check (2026-12-09, CPU, `tools/cut_opportunity.py`,
+`results/cut_opportunity/`):** root Gomory pool from the solver's own
+generator, gains measured from the same root LP, share of the root gap
+(SCIP reference: optimal on all 30 easy; best incumbent after 120 s on medium).
+| | easy (30) | medium (15) |
+|---|---|---|
+| pool size (all violated at root) | ~81 | ~157 |
+| best single cut | 2.27% | 0.16% |
+| random single cut | 0.50% | 0.02% |
+| highest violation / efficacy (single) | 1.99 / 1.96% | 0.16 / 0.16% |
+| random 10 cuts | 1.57% | 0.08% |
+| top-10 by violation / efficacy | 2.64 / 2.63% | 0.18 / 0.18% |
+| greedy sequential 10 (expensive reference) | 2.65% | 0.18% |
+| whole pool | 2.65% | 0.18% |
+Conclusion: **almost no opportunity** — the whole root pool closes ~2.7% (easy)
+/ ~0.2% (medium) of the gap, and top-10 by plain violation already matches
+the whole pool and the greedy expert (max difference 0.17 pt). No selection
+rule, learned or not, can matter on this pool. Untested: multi-round
+separation, other cut families, cuts at deeper nodes.
+
+**SCIP cut-headroom check (2026-12-09, `tools/cut_headroom_scip.py`,
+`results/cut_headroom/`):** SCIP root cut loop, presolve/heuristics off,
+share of root gap closed (mean / median):
+| | easy (30, ref optimal) | medium (15, ref = 120 s incumbent) |
+|---|---|---|
+| zero-half alone | **6.84% / 4.99%** (max 25%; beats Gomory on 25/30) | ~0% (1.3 cuts applied) |
+| all separators, aggressive | 6.07 / 4.72% | −0.33% |
+| all separators, default | 4.88 / 3.32% | −0.38% |
+| Gomory family alone | 3.11 / 2.22% | −0.42% |
+| clique / odd-cycle / aggregation | 0% | 0% |
+Reading: on easy instances zero-half cuts are the strongest and cheapest
+family (~2.5× our current Gomory pool); on medium no separator moves the root
+bound measurably (small negative values are a measurement artefact to check —
+a root bound below the LP bound should be impossible). Root-gap headroom from
+cuts on these random Set Cover instances is modest even for SCIP.
+
+**Zero-half separator (2026-12-11, `bnb_wm/solver/zerohalf.py`,
+`tools/zerohalf_rounds.py`, `results/zerohalf/`):** original-row zero-half
+cuts, up to 10 rounds × 20 cuts, explicit LP re-solve each round; validity
+tested by enumeration (`tests/test_zerohalf.py`). Share of root gap closed:
+| | easy (30, optimal ref) | medium (15, incumbent ref) |
+|---|---|---|
+| our Gomory pool, 1 round | 2.45% | 0.18% |
+| **our zero-half heuristic** | **13.15% mean / 11.96% median** (4.96–32.65%) | 0.27% |
+| zero-half heuristic after Gomory | 13.37% | 0.33% |
+| SCIP zero-half (earlier harness) | 6.84% | ~0% |
+| exact MIP separator, 6 rounds × 5 (8 inst.) | 5.28% (121 s/inst) | — |
+Easy: ours beats our Gomory pool on 30/30 and SCIP's zero-half on 29/30
+(+6.3 pt), at ~1.2 s separation per instance. Medium: still tiny (few
+violated odd sets found, ~14 cuts/inst; the incumbent-based gap is large).
+
+**Zero-half end-to-end (2026-12-11, `tools/zerohalf_e2e.py`,
+`results/zerohalf_e2e/`):** classical harness, PC branching, best bound. Only
+the cut mode differs (zh_root = 10 rounds × 20 at the root; zh_tree = root +
+1 round per node to depth 10, budget 200). All solutions verified.
+| | none | Gomory | zh_root | zh_tree |
+|---|---|---|---|---|
+| easy (30, all solved): SGM nodes | 1,455 | 1,416 | 1,163 | **925** (p = 0.001) |
+| easy: SGM time (s) | **6.3** | 8.0 | 8.0 | 11.0 (p < 1e-5) |
+| medium (15, 300 s): proven gap | **17.02%** | 17.20% | 17.11% | 18.37% |
+| medium: primal gap | **0.63%** | 0.75% | 0.70% | 1.51% |
+| medium: separation time (s) | 0 | 0 | 5.9 | 73.5 |
+Reading: zero-half cuts cut the easy tree by 36% but no fixed cut policy
+wins on time at either tier (separation + larger LPs cost more than the saved
+nodes; on medium the tree separator eats 73 s). A per-instance oracle choice
+among none / zh_root / zh_tree would give SGM time 5.72 s vs. 6.25 s (a cut
+mode is fastest on 9/30 easy instances) → modest headroom for a learned
+*when/how much to cut* decision; separator speed is the other lever.
+
+**Zero-half end-to-end with the fast separator (2026-12-11,
+`separate_fast`, `results/zerohalf_e2e_fast/`):** same harness and instances.
+| | none | Gomory | zh_root | zh_tree |
+|---|---|---|---|---|
+| easy (30, all solved): SGM nodes | 1,455 | 1,416 | 1,002 (−31%, p = 2e-4) | **895** (−38%, p = 3e-6) |
+| easy: SGM time (s) | 6.3 | 8.3 | **5.9** | 8.0 |
+| easy: time ratio vs none (95% CI) | 1 | 1.46 [1.18, 1.83] | **0.97 [0.81, 1.16]** (faster on 16/30) | 1.35 [1.19, 1.53] |
+| medium (15, 300 s): proven gap | **16.72%** | – | 16.74% | 17.26% |
+| medium: primal gap | 0.65% | – | **0.57%** | 0.97% |
+| medium: SGM nodes in 300 s | 8,101 | – | 7,769 | 6,063 |
+| medium: separation time (s) | 0 | – | 0.25 | 2.8 |
+Reading: separation cost is gone (73.5 s → 2.8 s on medium). Root-only
+zero-half is now the first cut mode that is **time-neutral while cutting easy
+trees by 31%** (Gomory is 46% slower). Tree cuts still lose on time: the cost
+is now the larger LPs, not separation. Medium gap is unchanged (cut-closed
+root gap ~0.3% there). Note: the "none" row differs slightly from the first
+run (17.02% → 16.72%) only through wall-clock timing noise at 300 s.
+
+**Phase-4 retrain v2 (2026-12-12, lab jobs 006–008, fixed trainer, from
+`highs_retrain/phase3_best.pt`; checkpoints in `checkpoints/retrain_v2/`):**
+- heads (006): encoder + dynamics frozen, all 3,251 files, 15 epochs, val
+  policy acc 0.352 → 0.380, 6.6 h.
+- joint (007): all parameters + 0.5·L_dyn, easy + medium only (2,451 files;
+  hard left out for GPU memory), batch 16, paths ≤ 8, 10 epochs, val acc
+  0.347 → 0.396, 0 OOM-skipped batches, 6.4 h. Encoder moved 9.4%, dynamics 24%.
+- Held-out dynamics fit (`tools/eval_dyn_alignment.py`, 300 easy+medium
+  paths; rel_err = MSE(pred z', z') / MSE(z, z'), copy baseline = 1):
+| checkpoint | L_dyn | z rel_err | per-var MSE (copy) | bound Huber | z spread |
+|---|---|---|---|---|---|
+| phase3_best (old) | 21.5 | 1.41 | 20.6 (0.16) | 0.150 | 0.103 |
+| phase4_final (old, used in all results) | 19.8 | 65.3 | 16.9 (0.22) | 0.688 | 0.207 |
+| heads v2 | 21.5 | 1.41 | 20.6 (0.16) | 0.150 | 0.103 |
+| **joint v2** | **0.035** | **0.64** | **0.026** (0.032) | **0.003** | 0.065 |
+  Hard paths (unseen by joint): joint z rel_err 11 (worse than copying),
+  per-var 0.006 vs copy 0.005; old phase4_final 1,011.
+  Reading: the **old per-variable dynamics was broken** (130× worse than
+  copying the current embeddings — probably the split-layout conversion /
+  dropped `h_cons_proj`), and the old Phase-4 encoder drift is confirmed
+  (z error 65× copy). Joint v2 is the first checkpoint whose dynamics beats
+  the copy baseline on held-out easy/medium paths; latents contracted (spread
+  0.10 → 0.065) but did not collapse. Does not transfer to hard yet.
+- Real-child check, 99 easy parent nodes (seeds 0, 2; same shortlists;
+  `results/real_child/easy_retrain_v2.md`), mean regret in subtree work:
+  MF 28.0, SB oracle 15.5; policy: phase3 22.8, old phase4 22.9, heads v2
+  23.5, **joint v2 19.9** (best so far; vs old phase4 −3.0, CI [−8.4, 2.1],
+  p = 0.20; vs MF −8.1, p = 0.001; vs SB +4.4, p = 0.74). Imagined-child
+  ranking with joint v2: 26.5, worse than its own policy (+6.6, p < 0.001)
+  → dynamics now fits, but the child score (r̂ + γV − w·S) is the bottleneck.
+- Scoring variants (2026-12-12, same 99 nodes,
+  `results/real_child/easy_scoring_variants.md`): SB-style product / min /
+  sum of *predicted* child bound gains (dyn_bound head on imagined children
+  minus the head on the parent) and of value-head gains on *real* children.
+  None beats the policy (joint v2: imagined product 28.7, +8.8, p = 0.004;
+  real-child value product 21.2, +1.2, p = 0.005). Within-node Spearman with
+  the true SB product: joint policy **+0.52**; imagined bound gains −0.03
+  (on 40/99 nodes all predicted gains ≤ 0, i.e. no spread at all); value
+  head on real children +0.12. → The heads cannot resolve differences
+  *between candidates of one node*, even given the real child LPs: they are
+  trained on absolute normalised bounds, where between-node variance
+  dominates. Combination rule is not the fix; **train a relative,
+  within-node target** (child-minus-parent gain, ranking/listwise loss
+  against SB scores, which the trajectories already store per candidate).
+- Codex review (2026-12-12, `agent-bridge/archive/2026-12-12-lookahead-scoring/report.md`,
+  replay `tools/lookahead_scoring.py`, `results/lookahead_scoring/easy.json`;
+  regrets, tie counts and tie-break numbers re-checked here): only **3.4%** of
+  normalised child-bound variance is within a parent (0.5% for raw LP bound)
+  → absolute-level heads mostly learn the parent level. Floored predicted
+  gains tie on 40/99 parents (policy tie-break 22.9, still > policy 19.9).
+  True LP gains: product 15.5, sum 15.9 → aggregation is not the issue.
+  Reward head keeps some direction signal (ρ +0.46 up, +0.24 down).
+  Exploratory: the dyn_bound head on *real* child encodings, product, gave
+  17.2 (< policy 19.9) — several scores tried on one sample, not established.
+  Recommended fix (#1): residual correction s_i = stopgrad(policy_i) +
+  f([u⁻+u⁺, |u⁻−u⁺|]) on imagined child-pair features, trained with
+  within-parent listwise CE against normalised SB products (q = B/ΣB);
+  #2 directional log-gain head; #3 work-weighted pairwise fine-tune;
+  #4 policy fallback on ties. Open: SB-score convention in the lab data.
+- CPU check of fix #1 (2026-12-12, `tools/pair_correction_check.py`,
+  `results/lookahead_scoring/pair_correction.md`): linear residual on
+  imagined child-pair features, listwise CE vs SB, 5 instance-grouped folds,
+  99 parents. Regret vs policy 19.94: pair −1.1 [−4.1, +1.3] (λ 0.01),
+  −0.2 (λ 0.1); parent-only control +0.9 / +1.2; shuffled-children control
+  +1.6 / −1.05. → **No detectable child-specific signal at this size**; all
+  corrections *lower* SB rank agreement (0.52 → 0.37–0.44), i.e. they
+  overfit (516 features, ~79 training parents). Needs the lab trajectories
+  (thousands of nodes with per-candidate SB scores) to decide.
+
+**v3 retrain on product-SB labels (lab jobs 009c, 012–016, 2026-12-24):**
+data: 800 easy × ≤150 + 120 medium × 100 expanded nodes (920 files), labels
+verified (winner fractionality 0.38 / 0.35, ρ(SB, frac) +0.68 / +0.86, no
+winner below 0.1). Phase 1 val acc 0.309 (all fractional candidates); Phase 2
+value Spearman 0.655; Phase 3 one-step latent MSE 0.0037, bound MAE 0.076
+(depth 8: 0.016 / 0.177). (Jobs 012/013 report exit 2 only from a final `ls`
+of not-yet-existing subfolders; training completed.)
+**Fresh-node evaluation (job 016, `results/jobs/016-v3-eval/sb_eval/`, same
+cached nodes as the Codex ablation suite), SB loss (lower better):**
+| | easy (293 nodes) | medium (80 nodes) |
+|---|---|---|
+| random | 0.809 | 0.825 |
+| genuine MF | 0.661 | 0.576 |
+| old checkpoint (retrain_v2 joint) | 0.952 | 0.971 |
+| **v3 policy** | **0.159** | **0.094** |
+acc@1 0.45 / 0.55 (MF 0.05), acc@5 0.90 / 0.95, Spearman 0.92 / 0.95;
+v3 − MF significant on every metric (Holm p ≤ 0.0008). **The label fix
+works: first policy that ranks like strong branching.**
+Dynamics ablation (014 vs 015): Phase 4 did not improve the policy in either
+arm (val acc fell after epoch 1 → best = epoch 1 ≈ Phase 1); joint, no-dyn and
+Phase 1 are indistinguishable → no evidence for or against L_dyn as a policy
+auxiliary on v3. **Solver-level easy benchmark with the v3 policy (2026-12-24, group
+`branching`, 30 instances, 300 s, CPU, `results/v3_branching/`):** every run
+optimal, all 210 solutions feasible, all objectives equal to PC-0's.
+| row | SGM nodes | SGM time | time ratio vs PC-0 [95% CI] | faster than PC-0 |
+|---|---|---|---|---|
+| genuine MF | 1,868 | 9.9 s | 1.30 [1.16, 1.46] | 7/30 |
+| PC-0 | 1,455 | 7.4 s | 1 | – |
+| SB-4 | 607 | 7.9 s | 1.06 [0.87, 1.29] | 14/30 |
+| v3 policy (every node) | **279** | 6.3 s | 0.87 [0.75, 1.00] | 16/30 |
+| hybrid d ≤ 0 | 1,124 | 5.9 s | 0.82 [0.72, 0.93] | 21/30 |
+| **hybrid d ≤ 3** | 493 | **3.1 s** | **0.49 [0.41, 0.58]** | **27/30** (p = 3e-8) |
+| hybrid d ≤ 6 | 343 | 3.6 s | 0.55 [0.45, 0.68] | 24/30 |
+**First clear positive result:** the v3 policy builds 5× smaller trees than
+PC-0 (2× smaller than SB-4), and the hybrid (neural branching in the top 4
+levels, PC-0 below) proves optimality **2× faster than PC-0** on easy. Model
+time with d ≤ 3: 0.3 s per instance. CPU inference; medium on GPU next.
+
+**Fresh-seed replication (seeds 50–52, never used before; 30 easy, CPU,
+`results/v3_branching/easy_fresh*`):** all optimal, 0 infeasible, objectives
+equal. Hybrid d ≤ 3: SGM time 3.5 s vs PC-0 8.4 s, **ratio 0.48 [0.41,
+0.55], faster on 29/30 (p = 9e-9)**; d ≤ 6 0.56 (27/30); policy alone 0.90
+(n.s.); SB-4 1.06; genuine MF 1.36. **The 2× result replicates.**
+
+**Solver-level medium benchmark with the v3 policy (lab job 017, GPU,
+15 instances, 300 s; parsed from the job log, `results/v3_branching/medium_summary.md`):**
+no method closes an instance; equal-time proven gap:
+| row | SGM nodes | primal gap | proven gap | better than PC-0 | p |
+|---|---|---|---|---|---|
+| genuine MF | 6,988 | 1.60% | 17.55% | 4/15 | 0.06 |
+| PC-0 | 6,599 | 1.15% | 17.07% | – | – |
+| SB-4 | 3,978 | 1.23% | 16.73% | 10/15 | 0.42 |
+| **v3 policy** | 4,015 | 1.37% | **15.55%** | **15/15** | **6e-5** |
+| hybrid d ≤ 3 | 6,716 | 1.13% | 15.99% | 13/15 | 0.02 |
+| **hybrid d ≤ 6** | 7,544 | 1.32% | **15.29%** | **14/15** | **2e-4** |
+Both the standalone v3 policy and hybrid d ≤ 6 raised the dual lower bound
+relative to PC-0 on 15/15 matched instance hashes. The standalone policy
+narrowed the proven gap on 15/15 and d ≤ 6 on 14/15. This distinction
+matters because the incumbent also enters the gap. (Verified against the restored JSONL: 105 records, 0 infeasible, identical proven gaps. The JSONL was first dropped by the runner's
+conflict recovery, which re-applied only `results/jobs/<job>/`; recovery job
+017c restores it from `runner-backup/017-v3-branching-medium`; runner fixed to
+re-apply every changed file under `results/`.)
+
+**Imagined diving test (2026-12-24, `tools/imagined_dive.py`,
+`results/imagined_dive/`, CPU):** learned dive = frozen v3 embeddings + a
+ranking head trained to put columns that are 1 in a SCIP solution first
+(1,940 train / 467 val states from 50 easy + 30 medium instances; val top-1
+in solution 0.75 vs 0.33 random). Every variant solves the real LP after each
+fixing; same exact repair. Gap to SCIP (easy optimal, medium 120 s incumbent):
+| dive | easy gap / time | medium gap / time |
+|---|---|---|
+| LP dive k = 1 (no model) | 2.78% / 0.07 s | **1.69%** / 0.39 s |
+| learned, root embeddings only | 4.20% / 0.10 s | 5.94% / 0.68 s |
+| learned, **imagined** embeddings (dynamics) | **11.38%** / 0.24 s | **17.16%** / 1.08 s |
+| learned, re-encoded every step | **1.69%** / 0.76 s | 5.09% / 11.2 s |
+Reading: (1) **the current dynamics model makes the dive much worse** —
+imagined embeddings are worse than not updating at all (+7.2 pt easy,
++11.2 pt medium vs root-only, p ≤ 2e-6). It was trained on short branching
+paths (≤ 16, mixed directions on SB-chosen columns); 20–40 consecutive
+fixings to 1 are far outside that distribution. (2) A learned dive with real
+embeddings **beats LP diving on easy** (1.69% vs 2.78%, p = 0.03) but is 11×
+slower and loses on medium (head trained on only 30 medium instances). Not a
+deployable result; dynamics needs dive-transition training before any
+diving claim.
+
+**Dynamics diagnostics (2026-12-24, `results/imagined_dive/horizon_*`,
+`*_reencode.*`):** (a) horizon — along the same learned dive, imagined (from
+the root) vs re-encoded state after t fixings; rel = MSE(imagined, real) /
+MSE(root copy, real):
+| t | easy z rel / h rel | easy ρ imag vs ρ root | medium z rel / h rel | medium ρ imag vs ρ root |
+|---|---|---|---|---|
+| 1 | 0.93 / 1.05 | 0.950 / 0.959 | 0.26 / 0.74 | 0.954 / 0.957 |
+| 4 | 0.42 / 1.19 | 0.851 / 0.885 | 0.20 / 0.62 | 0.899 / 0.911 |
+| 16 | 0.14 / 1.25 | 0.322 / 0.577 | 0.17 / 0.79 | 0.531 / 0.752 |
+(ρ = Spearman of head scores with the real state's.) The **global latent is
+predicted well** (beats copying, improving with depth), but the
+**per-variable embeddings that drive the ranking do not** (worse than copying
+on easy, only modestly better on medium), and ranking agreement is below the
+no-update copy at every measured horizon. Disagreement starts at step 1.
+This comparison cannot isolate its cause or exclude additional drift.
+(b) periodic re-encoding — gap to SCIP (encodes per dive):
+| dive | easy | medium |
+|---|---|---|
+| LP dive k = 1 | 2.78% (0) | **1.69%** (0) |
+| root only / imagined only | 4.20% / 11.38% (1) | 5.94% / 17.16% (1) |
+| imagine, re-encode every 8 / 4 | 4.07% (3.6) / 3.11% (6.2) | 7.59% / 4.51% |
+| **imagine 1 step, re-encode every 2** | **1.52%** (10.6) | 4.30% (18.9) |
+| re-encode every step | 1.69% (21.6) | 5.09% (39.7) |
+On easy, alternating real and imagined states uses **half the encoder calls**.
+The paired gap difference vs full re-encoding is −0.17 points (95% bootstrap
+interval −0.78 to +0.45). Its gap is lower than LP diving (−1.25 points,
+p = 0.006). All medium learned dives trail LP diving. Learned dives remain
+slower on CPU. See the matched copy control below for the incremental effect of imagination.
+
+**[Conditional label audit](research/optimality-audit.md) (2026-12-24).**
+Replaying collection on easy seeds 0, 2, 3 gave 391/744 retained states with
+a fixing outside the reference. At one selected late state per eligible
+instance, 21/25 showed a strict reversal of membership vs permanent-fixing
+quality. This is a witness search on evaluation instances. Training prevalence
+is unknown. On small problems, optimal permanent fixings and the best
+LP continuation with unrestricted repair had disjoint best sets in 9/150 states.
+
+**Dynamics-as-auxiliary, arm 1 (lab job 018, from scratch, policy +
+value/size/ctg/integrality + 0.5·L_dyn, 15 epochs):** val policy acc 0.311
+(rising to the last epoch). Arm 2 (019, no L_dyn) and the fresh-node
+evaluation (020) pending. Job 017b (old collector) was stopped; its output is
+discarded.
+
+**Dynamics ablation, step 3 — learned child values: real vs imagined children
+(2026-12-26, `tools/child_value.py`, `results/child_value/`, data
+`checkpoints/child_{medium,easy}.npz`):** 2,128 medium / 1,959 easy states
+(training seeds; roll-in 60% head, 40% uniform in shortlist), head's top-4
+children each with completion cost and four views; same MLP + pairwise
+ranking per view, 3 seeds, held-out instances; whole dives on the ceiling
+test's 30 medium + 30 easy instances.
+| view | val regret medium | easy | dive vs head medium std | medium fresh | easy |
+|---|---|---|---|---|---|
+| parent (no lookahead) | 1.26% | 1.38% | +0.94% | −0.36% | −0.23% |
+| real child (LP + encode per child) | 1.12% | 1.35% | +0.70% | −0.25% | −0.45% |
+| imagined child (dynamics) | 1.19% | 1.26% | +1.28% (p = 0.04, worse) | −0.49% | +0.03% |
+| capacity control | 1.24% | 1.31% | +0.75% | −0.36% | −0.08% |
+| random (val) | 1.21% | 1.37% | | | |
+Offline: real − parent −0.12 pt medium (p = 0.01); imag − parent −0.12 pt
+easy (22/25, p = 0.001); everything else n.s.; all views ≈ random. In whole
+dives no view beats the plain head (all n.s. except imag worse on medium std).
+Real-child rule costs 61–64 s per medium dive (10× head).
+→ **The tested value models could not extract the completion signal behind
+the ceiling test's gain — not even from real child encodings.** This does
+not prove the information is absent (encoder, head capacity, objective,
+continuation sensitivity and data size are not isolated), and the oracle is
+the best choice under one continuation heuristic, not an upper bound on all
+lookahead.
+
+**Step 1b — imagination-trained controllers in whole dives (2026-12-26,
+`controller_ablation.py dive`, `results/controller_ablation/dive_*.json`):**
+controllers from step 1 (seed 0) in whole LP-assisted dives, refresh 2, same
+candidates as training (top-8 LP + head pick), 30 medium + 30 easy test inst.
+imag+x vs copy+x: medium −0.01% (16/13, p = 0.87), easy −0.14% (n.s.);
+copy+imag+x vs copy+copy+x: medium −0.11% (p = 0.69), easy −0.09% (n.s.).
+All new controllers are worse than head_cc on medium (+0.56 to +0.91%;
+copy+x p = 0.04). → The offline null result holds end-to-end.
+
+**Step 4 — candidate elimination (offline, `tools/elimination_check.py`,
+`results/child_value/elimination_{medium,easy}.json`):** keep 2 of the head's
+top-4 children, complete both. Held-out states (524 medium / 486 easy):
+| selector | recall@2 med | best-of-2 regret med | recall@2 easy | regret easy |
+|---|---|---|---|---|
+| random pair | 0.59 | 0.49% | 0.63 | 0.51% |
+| head top-2 | 0.62 | 0.42% | 0.63 | 0.50% |
+| parent model | 0.58 | 0.51% | 0.64 | 0.47% |
+| real-child model | 0.59 | 0.50% | 0.67 | 0.47% |
+| imagined-child model | 0.59 | 0.53% | 0.66 | 0.47% |
+| capacity control | 0.58 | 0.55% | 0.63 | 0.49% |
+(single random pick: 1.21% / 1.37%). No model eliminates better than a
+random pair (imag − ctrl −0.02 pt both tiers, n.s.; imag − head +0.11 pt
+medium, p = 0.04, worse); score-gap confidence does not identify reliable
+states. Head top-2 beats random on medium (−0.08 pt, p = 0.05).
+**Conclusion of the dynamics ablation (steps 1–4): in LP-assisted diving
+none of the tested uses of the dynamics model — state prediction, imagined
+states, imagination-trained controller, counterfactual child values,
+candidate elimination — shows a measurable benefit over matched controls.**
+By-product: completing just the head's top 2 recovers most of the oracle's
+per-step benefit (best-of-2 regret 0.42% vs 1.2% single pick) at half its
+cost — a classical rollout heuristic, untested end-to-end.
+
+**Dynamics ablation, step 2 — ceiling of one-step lookahead (2026-12-26,
+`tools/ceiling_test.py`, `results/ceiling/*.json`):** whole LP-assisted dives,
+CPU; medium 15 standard + 15 fresh (740100–740114), easy 30 fresh
+(740000–740029). Gap to the best rule per instance:
+| rule | medium (30) | time | easy (30) | time |
+|---|---|---|---|---|
+| LP dive | 4.08% | 0.4 s | 2.48% | 0.08 s |
+| learned head (copy, refresh 2) | 2.40% | 6.3 s | 1.54% | 0.33 s |
+| head shortlist 4 + exact child LP bound | 2.20% | 8.5 s | 1.49% | 0.68 s |
+| head shortlist 4 + exact completion (oracle) | 0.80% | 29.8 s | 0.21% | 3.1 s |
+| LP shortlist 4 + exact completion (oracle) | 0.66% | 24.2 s | 0.61% | 3.2 s |
+- Exact one-step completion lookahead improves on the learned head: medium
+  −1.54% (better 21/30, p = 2e-4), easy −1.28% (21/30, p = 3e-4).
+- Exact child LP bound lookahead does **not** help (medium −0.17%, p = 0.81;
+  easy −0.02%): the useful counterfactual signal is the child's *completion
+  value*, not its LP bound.
+→ **Gate passed: there is real headroom for counterfactual diving.** A
+dynamics model has a possible role iff it can predict the completion value of
+imagined children well enough, at a fraction of the oracle's 4–5× cost.
+Caveat: the oracle is a classical rollout (pilot) heuristic; any learned
+version must also beat it and repeated LP dives at equal time.
+
+**Dynamics ablation, step 1 — controller on imagined states (2026-12-26,
+`tools/controller_ablation.py`, `results/controller_ablation/{medium,easy}.json`,
+data `checkpoints/ctrl_{medium,easy}.npz`):** 1,410 medium / 1,451 easy dive
+states between refreshes (K ∈ {2, 4}, training seeds 1300 / 1200; roll-in 50%
+head_cc, 50% LP-based), each with real / copy / imagined (v3dive2 dynamics)
+embeddings, exact features and completion-cost labels for top-8 + head picks.
+Same controller trained per input arm, 3 seeds, held-out instances (15 medium,
+25 easy). Held-out regret of the top choice (%):
+| arm | medium | easy |
+|---|---|---|
+| copy | 1.48 | 1.56 |
+| imag | 1.55 | 1.60 |
+| copy + x | 1.52 | 1.58 |
+| imag + x | 1.54 | 1.62 |
+| copy + imag + x | 1.50 | 1.67 |
+| copy + copy + x (capacity ctrl) | 1.53 | 1.59 |
+| real (fresh encoding) | 1.51 | 1.71 |
+| largest LP value (no learning) | 1.46 | 1.66 |
+| random choice | 1.61 | 1.66 |
+All dynamics comparisons n.s. (imag+x − copy+x: +0.02 pt both tiers;
+copy+imag+x − copy+copy+x: −0.03 medium / +0.04 easy; p ≥ 0.49).
+**But no arm — not even a fresh encoding — is clearly better than random:
+single-step completion-cost regret among the top-8 has almost no learnable
+headroom (random 1.6%, worst 3.7–4.3%; 22–25% of candidates tie for best).**
+→ No evidence that imagined states carry decision-relevant information, but
+this offline test cannot show a representation's worth either (even real
+encodings don't help). The learned head's end-to-end dive gains (vs LP
+diving) are not visible in one-step regret, so one-step completion cost is a
+weak proxy.
+
+**Bug fixed 2026-12-26 — SCIP anytime trace lagged by one incumbent.**
+Inside SCIP's BESTSOLFOUND event, `getPrimalbound()` still returns the
+previous incumbent (verified: best solution stamped 36.5 s, event value =
+previous). Runner now reads `getSolObjVal(getBestSol())`; old traces are
+corrected exactly by `tools/analyze_benchmark.fix_scip_trace` (shift each
+event to the next value). Final objectives, gaps and bounds were never
+affected; **only SCIP's primal integral (*) was overstated** (GPU medium
+0.074 → 0.036; CPU root study 0.061 → 0.026). Corrected CPU root study: PI
+hybrid+learned better than SCIP 12/15 (p = 0.004), +LP4 9/15 (p = 0.12),
+no-dive hybrid worse (2/15). The "PI 15/15" statements in the two CPU
+entries below are superseded by these numbers.
+
+**GPU primal study (lab job 022, 2026-12-26, `results/v3_primal/medium_gpu*.jsonl`):**
+tyrone, 4 workers, GPU inference, 300 s, all rows in one batch. A = standard
+15 medium (all 6 rows); B = 15 fresh medium (seeds 740100–740114, disjoint
+from training; periodic rows + SCIP). 0 dive covers rejected, all incumbents
+feasible. Primal gap vs best row in the batch.
+| A: standard 15 | primal | proven | LB | PI | nodes |
+|---|---|---|---|---|---|
+| hybrid d≤6 | 3.69% | 15.18% | 54.24 | 0.047 | 7,566 |
+| root LP4 (5.6 s) | 1.86% | 13.67% | 54.24 | 0.022 | 7,515 |
+| root learned (1.7 s) | 1.41% | 13.32% | 54.23 | 0.016 | 7,422 |
+| periodic LP | 0.98% | 13.03% | 54.17 | 0.017 | 6,888 |
+| **periodic learned** | **0.61%** | **12.67%** | 54.21 | **0.012** | 7,239 |
+| SCIP default | 1.68% | 17.57% | 51.72 | 0.036* | 2,084 |
+- A: periodic learned vs SCIP primal better 11/15 (p = 0.03); proven gap and
+  LB 15/15, PI 14/15 (p = 4e-4). Learned vs LP (root or periodic): n.s.
+- B fresh: periodic learned 1.04% / LP 0.64% / SCIP 1.52% primal; vs SCIP
+  9/6 and 7/8 (n.s.); proven gap and LB 15/15 for both, PI 14/15 (p ≤ 6e-4).
+- **Pooled 30 (periodic rows + SCIP): periodic learned better primal than
+  SCIP on 20/30 (p = 0.026), periodic LP 16/30 (p = 0.043); **Holm-adjusted
+  both 0.052 → not significant after correction**; proven gap and LB better
+  on 30/30 (p = 2e-9); PI better on 28/30 (learned, p = 4e-7) and 26/30 (LP,
+  p = 2e-6). Pooled PI: learned 0.013, LP 0.013, SCIP 0.037*. Learned vs LP dives: tie (primal 13/12, p = 0.95).**
+- On the lab GPU the learned root dive (1.7 s) is cheaper than 4 LP dives on
+  the lab CPU (5.6 s).
+→ **Final primal claim: with periodic diving the hybrid solver finds
+solutions competitive with SCIP's (better on 20/30; promising but not
+significant after Holm correction) while proving much tighter bounds on every
+instance and a lower primal integral on 28/30. The learned dive is not better
+than LP diving inside the solver.**
+
+**Periodic node dives (2026-12-25, `results/v3_primal/medium_periodic.jsonl`):**
+root dive + a dive from the current node every 200 nodes, capped at 10% of
+elapsed time (LP: one randomised dive per trigger). Root-only rows re-run in
+the same batch; SCIP and plain hybrid from the root-only study. Primal gap vs
+best of all 6 rows.
+| row | primal gap | proven gap | LB | PI | node dives (hits) |
+|---|---|---|---|---|---|
+| hybrid d≤6 | 3.56% | 14.97% | 54.34 | 0.045 | – |
+| root LP4 | 1.76% | 13.40% | 54.37 | 0.019 | – |
+| root learned | 1.37% | 13.09% | 54.37 | 0.015 | – |
+| root LP4 + periodic LP | 0.94% | 12.79% | 54.32 | 0.013 | 41.9 / inst (20 total) |
+| **root learned + periodic learned** | **0.77%** | **12.71%** | 54.29 | **0.012** | 13.3 / inst (11 total) |
+| SCIP default | 1.53% | 17.34% | 51.80 | 0.066 | – |
+- Periodic vs root-only: primal better 8/15 (learned, p = 0.01) and 9/15 (LP,
+  p = 0.008), never worse.
+- Learned vs LP at equal dive-time share: n.s. (primal 8/6, p = 0.64).
+- **Periodic learned vs SCIP: primal better 11/15, worse 4 (p = 0.11, n.s.);
+  proven gap and primal integral better 15/15 (p = 6e-5).**
+- 0 dive covers rejected; all incumbents feasible. The learned dive slightly
+  overshoots its 10% cap (31 s mean; the cap is checked before each dive).
+
+**Root diving inside the hybrid solver vs SCIP (2026-12-25,
+`results/v3_primal/medium.jsonl`, group `primal`):** 15 medium instances,
+300 s, one run on the cloud CPU (4 workers; v3 joint checkpoint, CPU
+inference). Root dive once after rounding; every dive cover independently
+checked (0 rejected); all incumbents feasible. Primal gap vs best of the 4 rows.
+| row | primal gap | proven gap | mean LB | primal integral | SGM nodes |
+|---|---|---|---|---|---|
+| hybrid d≤6 | 3.06% | 14.97% | 54.34 | 0.040 | 8,607 |
+| + 4 LP dives (1.5 s) | 1.31% | 13.50% | 54.33 | 0.015 | 8,504 |
+| **+ learned dive (3.3 s)** | **0.88%** | **13.16%** | 54.33 | **0.010** | 8,499 |
+| SCIP default | 1.04% | 17.34% | 51.80 | 0.061 | 2,301 |
+- vs SCIP, learned-dive hybrid: primal better 7/15, worse 8 (p = 0.76, tie);
+  proven gap better 15/15 (p = 6e-5); primal integral better 15/15
+  (p = 6e-5); higher LB 15/15. LP4 hybrid: same picture (primal 7/15, PI 15/15).
+- Learned vs LP4 dive: better on 10/15 for primal gap and PI, n.s. (p = 0.27 / 0.36).
+- Both dives vs no dive: primal, PI, proven gap all significant (p ≤ 0.004).
+→ **With a root dive, the hybrid matches SCIP's incumbents at 300 s and
+beats SCIP on proven gap, lower bound and primal integral on every
+instance.** The learned dive is not yet significantly better than 4 LP dives.
+Caveat: SCIP's primal integral starts at its first incumbent (event trace);
+ours includes the root dive's time.
+
+**vs SCIP on the same instances (2026-12-25, SCIP default, single thread,
+300 s, cloud CPU, `results/v3_branching/{easy,medium}_scip.jsonl`):**
+- Easy (30, seeds 0/2/3): SCIP solves all, SGM 7.7 s; our PC-0 0.96×;
+  v3 policy 0.84× (21/30); **hybrid d ≤ 3 0.47×, faster than SCIP on 30/30
+  (p = 2e-9)**, d ≤ 6 0.53× (30/30). Identical optimal objectives.
+- Medium (15): nobody closes an instance. Primal gap to the best solution
+  of any solver: **SCIP 0.20%** vs ours 2.3–2.6% (SCIP better on 12–14/15).
+  Proven gap: SCIP 17.03%; **v3 policy 15.55% (better on 13/15, p = 0.005),
+  hybrid d ≤ 6 15.29% (11/15, p = 0.01)**; every one of our rows proves a
+  higher lower bound than SCIP on 15/15.
+- Caveats: our solver's runs and SCIP's ran at different times on the same
+  cloud machine type, 4 parallel workers each; SCIP uses its default
+  presolve / cuts / heuristics.
+→ **Proof side beats SCIP (time to optimality on easy, bounds on medium);
+solution quality on medium is SCIP's strength.** Natural fix: use the
+completion-cost learned dive (better than SCIP's incumbent on 9/15 medium
+instances on its own) as the primal heuristic inside the hybrid solver.
+
+**Dive-trained dynamics (lab job 021 + re-test, 2026-12-25,
+`results/imagined_dive/*_cc_dive2.*`, `horizon_medium_dive2.*`):** v3
+dynamics fine-tuned on corrected dive paths + branching paths (encoder
+frozen; one-step latent MSE 0.0037 → 0.0021). Transition accuracy along
+medium dives improves clearly (global z rel 0.02–0.11 vs 0.11–0.29 for v3;
+per-variable h rel 0.37–0.70 vs 0.46–0.91), and fully imagined dives improve
+(easy 11.4% → 7.6%, medium 17.2% → 14.3%), but **decision agreement with the
+real state stays at the copy level** (ρ 0.81 vs 0.80 at t = 1, 0.55 vs 0.57 at
+t = 16) and imagination still does not beat copying: imagine − copy (refresh
+every 2) easy −0.36 pt [−0.89, +0.15] (n.s.), medium **+1.52 pt [+0.68,
++2.39] (p = 0.004)**. → Better embeddings ≠ better decisions; dynamics needs
+decision-aware training (preserve the head's ranking), not just more
+accurate reconstruction.
+
+**Dynamics as a training auxiliary — final (lab jobs 018–020, 2026-12-25):**
+two from-scratch runs, identical except for 0.5·L_dyn: val policy acc 0.311
+(with) vs 0.314 (without). Fresh-node SB loss: with − Phase 1 −0.003
+[−0.011, 0.003]; without − with +0.003 [−0.005, 0.017] (n.s.). **No
+measurable benefit of the dynamics loss for the policy.**
+
+**GPU equal-time dive test (lab job 020b, `results/imagined_dive/equal_time_*`):**
+learned dive (completion-cost head, GPU encodings refreshed every 2 / 4
+steps, copy between) vs LP dives on the lab CPU given the same wall-clock
+time per instance (deterministic, then randomised top-3 restarts, best kept).
+| set | learned r2: better/worse, rel. cost, p | learned r4 |
+|---|---|---|
+| medium fresh (30, seeds 740100+) | **20/9, −1.35%, p = 0.002** | 18/11, −0.90%, p = 0.05 |
+| medium standard (15) | 9/6, −1.87%, p = 0.08 | 8/7, −1.61%, p = 0.17 |
+| easy fresh (30) | 13/14, −0.03%, n.s. | **18/9, −0.95%, p = 0.01** |
+Times on the lab: learned r2 3.3 s (medium) / 0.17 s (easy); one LP dive took
+2.5 s on medium there (0.4 s in the cloud: the shared lab CPU is slower /
+contended) — both methods ran in the same process, so the comparison is fair
+on that machine, but absolute times are machine-dependent. Best of 4 LP dives
+(about 3× the learned time) is still slightly better (medium fresh 63.49 vs
+63.71). **At equal time on the GPU machine the learned dive finds cheaper
+covers than LP diving on medium.**
+
+**Completion-cost ranking head (2026-12-24, `tools/imagined_dive.py
+collect_cc / train_cc`, `results/imagined_dive/*_cc.*`, `head_cc.pt`):**
+labels = final repaired cover cost after fixing each of the top-8 candidates
+and completing with LP diving (2,501 easy + 1,159 medium states from 160
+training instances); cost-weighted pairwise ranking within each state.
+Gap to SCIP (easy optimal; medium 120 s incumbent, negative = better):
+| dive | easy | medium |
+|---|---|---|
+| LP dive k = 1 | 2.78% | 1.69% |
+| root embeddings only | 4.17% | 6.30% |
+| re-encode every step | 1.62% | 0.68% |
+| copy, refresh every 2 | **1.61%** | **−0.29%** |
+| imagine, refresh every 2 | 1.82% | 1.80% |
+| copy, refresh every 4 | 1.82% | −0.05% |
+| imagine, refresh every 4 | 2.31% | 2.15% |
+Paired vs LP diving: easy copy_r2 −1.16 pt [−1.86, −0.45] (p = 0.004, 18/30);
+medium copy_r2 −1.98 pt [−3.65, −0.44] (p = 0.08, 9/15) — beats SCIP's
+120 s incumbent on 9/15 medium instances (LP dive: 4/15). **Correction (2026-12-25): against SCIP's 300 s incumbents (same 15 instances, `results/v3_branching/medium_scip.jsonl`) the learned dive is better on 6/15 (LP dive 3/15); the 9/15 compared with the 120 s labelling run.** **The new head improves medium diving**
+(re-encoded 5.09% → 0.68%). The amount of training data, state sampling
+and candidate selection also changed. The loss alone was not isolated.
+**Dynamics still hurts:** imagine − copy +2.09 pt [+1.08, +3.21] (r2) and
++2.20 pt (r4) on medium, n.s. worse on easy. Copy dives cost 2.8–4.9 s on
+CPU vs 0.36 s for LP diving. GPU timing is unmeasured.
+
+**[Independent CPU comparison](research/completion-cost-validation.md) (2026-12-24).**
+30 easy and 30 medium instances, seeds 740000–740029 and 740100–740129,
+index 0, frozen v3, refresh every two steps. Relative cover costs, no SCIP
+reference on these seeds. Completion / copy beat one LP dive by 0.75% on
+easy and 1.39% on medium on average. On medium it beat membership / copy
+on 27/30 (mean −5.15%). Imagining increased medium cost by 0.93% vs copying.
+A deterministic LP dive plus three randomized dives took 1.76 s in total
+vs 6.03 s for completion / copy. The learned dive cost 0.78% more on
+average than the best of four on medium (95% paired interval −0.13 to +1.64%).
+These are fixed numbers of attempts. Training seed manifests are missing.
+
+**Copy-vs-imagine control (2026-12-24, Codex P0; `results/imagined_dive/*_copy_control.*`):**
+same refresh schedule (real encoding every K steps), in between either
+reuse the last real embeddings (copy, no dynamics) or imagine them:
+| | easy imagine / copy | medium imagine / copy |
+|---|---|---|
+| K = 2 | 1.52% / 1.98% (Δ −0.46, p = 0.34) | 4.30% / 5.87% (Δ −1.57, p = 0.21) |
+| K = 4 | 3.11% / **1.68%** (Δ +1.43, p = 0.004) | 4.51% / 5.10% (Δ −0.59, p = 0.56) |
+**No reliable gain from dynamics on these dives.** Paired mean gap
+differences in percentage points (imagine minus copy, negative favors
+imagination). Intervals are exploratory 95% percentile bootstraps over
+paired instances, 20,000 resamples per row using NumPy default_rng(0).
+W/T/L counts use a tolerance of 1e-8 percentage points.
+
+| Tier | K | W/T/L for imagination | Mean difference [interval] |
+|---|---:|---:|---:|
+| Easy | 2 | 14/4/12 | −0.46 [−1.27, +0.26] |
+| Easy | 4 | 7/3/20 | +1.43 [+0.60, +2.29] |
+| Medium | 2 | 9/0/6 | −1.57 [−3.25, +0.02] |
+| Medium | 4 | 7/0/8 | −0.59 [−1.93, +0.68] |
+
+At K = 2 the data allow improvement and harm. They cannot attribute the
+entire 1.52% easy result to the refresh schedule. At K = 4 on easy,
+imagining worsened the gap. Reusing embeddings between refreshes on
+steps 0, 4, 8, … produced a similar mean gap to full re-encoding
+(1.68% vs 1.69%, paired difference −0.016 points [−0.75, +0.79]) with
+5.8 vs 21.6 mean encoder calls. Equivalence remains untested. Copy K = 4
+took 0.219 s vs 0.065 s for LP diving in the easy control run. On
+medium all membership-head dives had larger mean gaps and longer mean times
+than LP diving. The head is now tracked at `results/imagined_dive/head.pt`.
+Repeat the matched comparison after 021 before making a deployment claim.
+
+**Model-free diving baselines (2026-12-23, `tools/dive_baselines.py`,
+`results/dive_baselines/`, CPU):** first-solution primal gap to SCIP
+(easy: optimal ref, 60 s; medium: 120 s incumbent), same exact repair:
+| method | easy gap / time / LPs | medium gap / time / LPs |
+|---|---|---|
+| greedy | 9.87% / 0.003 s / 0 | 7.30% / 0.016 s / 0 |
+| root rounding | 6.37% / 0.011 s / 1 | 6.28% / 0.079 s / 1 |
+| LP dive k = 1 | **2.78%** / 0.065 s / 26.5 | **1.69%** / 0.37 s / 39.9 |
+| LP dive k = 4 | 3.17% / 0.027 s / 7.7 | 3.66% / 0.18 s / 11.3 |
+| LP dive k = 16 | 6.06% / 0.016 s / 3.0 | 5.36% / 0.12 s / 4.0 |
+Reading: a full LP dive costs < 0.4 s on medium (≈ 9 ms per LP), cheaper
+than one CPU encoder call per step. **Imagined diving cannot win on time
+here; it must win on decision quality** (beat k = 1 at similar cost, or k = 4
+at its cost using one root encoding + dynamics-only steps). Skipping LPs
+alone (k = 4, 16) costs 1.9–3.7 pt of gap on medium.
+
+**Dynamics-loss ablation on the old labels (lab job 010, recovered
+2026-12-23):** identical Phase-4 settings (easy + medium, batch 16, 10 epochs,
+from the same phase3_best), with vs without 0.5·L_dyn. Val policy accuracy
+on the stored labels: **joint 0.396 vs no-dyn 0.386** (+1.0 pt, single seed).
+Held-out dynamics fit: joint z error 0.64× copy, no-dyn **12.2×** (the
+encoder drifts away from the frozen dynamics without L_dyn; per-variable
+error 0.026 vs 13.9). Supports "the dynamics objective keeps the encoder and
+transition model aligned and slightly helps the policy", but the labels are
+the flawed stored scores → the decisive version is v3 jobs 014 vs 015.
+
+**Linear-space re-score of the 99 saved parents (2026-12-14,
+`tools/rescore_linear.py`, `results/lookahead_scoring/rescore_linear.md`):**
+size (S) and cost-to-go (C) heads of joint v2 on real and imagined children,
+aggregated as log-sum (current, = product of sizes), linear sum
+−(N⁻+N⁺) (tree backup), calibrated linear, and worst child. **No variant beats
+the policy** (19.94): S_real log 22.0 → linear 24.0; C_real 22.0 → 24.4;
+imagined 25.8–26.4; max-child 19.3–19.7 (CI ±12). Cause: the heads are
+calibrated *across* children (ρ with true log1p work +0.70, means 2.7 vs 2.7)
+but blind *within* a parent (ρ +0.03 real, +0.13 imagined). The log-space bug
+is real but not the bottleneck; same between-node-variance problem as the
+bound heads. → within-parent work targets (ranking loss on matched subtree
+counts, Codex fix #3) on the product-SB data are required before any
+backup/λ-return scheme can help. (Wilcoxon p-values ignore instance
+clustering; use the bootstrap CIs.)
+
+**Fresh strong-branching evaluation (Codex, 2026-12-12,
+`tools/sb_imitation_eval.py`, `results/sb_eval/`,
+`agent-bridge/archive/2026-12-12-ablation-suite/report.md`):** 293 easy /
+80 medium nodes on fresh seeds, full product-SB over all fractional candidates.
+SB loss (1 − SB(pick)/max SB, lower better): MF 0.661 / 0.576; old phase4
+0.959 / 0.969; heads v2 0.983 / 0.993; joint v2 0.952 / 0.971 (random 0.81).
+Raw policies have **negative** within-node Spearman with SB (−0.15 … −0.47),
+acc@1 ≈ 0. Reranking MF's top 5 with joint v2: 0.418 / 0.321 (replicated on
+20 new easy instances, Holm p = 0.00012; medium not significant; not better
+than "highest cost among MF top 5").
+**Diagnosis (Claude, verified on the same records):** every policy's argmax
+has fractionality 0.02–0.05 (SB winner 0.39, MF 0.49) — the policy learned
+to pick **near-integral variables**. Solver features match training-data
+feature means (not a layout bug). Suspect: the HiGHS collector's stored SB
+scores (collector script missing) reward one-sided gains (sum/max) rather
+than the product → this would also explain why the deployed rows needed the
+80 % MF blend. Audit queued (lab job 009b, `tools/label_audit.py`).
+**Label audit (lab job 009b, 2026-12-12, `results/jobs/009b-label-audit/`):**
+stored HiGHS labels are not near-integral (label fractionality 0.28 / 0.40 /
+0.36 easy/medium/hard), but the **stored SB scores are anti-correlated with
+fractionality within a node** (Spearman −0.31 / −0.15 / −0.28) and very flat
+(max/median ≈ 1.75), whereas true product SB gives +0.70 (Codex pilot) and the
+Ecole/SCIP data +0.14. The policy is trained with soft KL on the whole stored
+score vector → learns that anti-fractional order → near-integral picks. The
+stored scores are not product SB; their formula is unrecoverable (collector
+missing). **All checkpoints so far imitate this label.**
+**Pair correction at scale (lab job 009, 30,583 train / 3,836 test nodes,
+targets = stored SB):** no gain — pair linear Δρ −0.067, MLP −0.016;
+parent-only equally bad; shuffled ±0. Inconclusive for lookahead given the
+labels; redo on product-SB data if needed.
+**Full-solver easy benchmark, raw policy (2026-12-12, CPU, `results/v3/`):**
+30 instances, 300 s: PC solves 100% (SGM 1,455 nodes, 6.5 s); joint-v2 raw
+policy 67% (4,638 nodes, 100.5 s); old raw policy 60% (5,416, 141.8 s); both
+far worse than PC (p < 1e-6), joint vs old n.s. — consistent with the
+label diagnosis (policy imitates an anti-fractional score).
+**Product-SB collector (Codex, `tools/collect_sb_product.py`, archived report):**
+features captured from the solver's own `_encode` (round-trip logits exact),
+labels = product SB (pilot: winner fractionality 0.375 / 0.333, ρ(SB, frac)
++0.70 / +0.86). Lab job 009c collects ~800 easy × 150 + 120 medium × 100
+nodes (~10 h, CPU). Job 010 (no-dyn ablation on old labels) moved to
+`jobs/drafts/` — redo on the new data.
+Implication: **retrain the policy on product-SB labels** (fresh collection
+with our HiGHS SB, e.g. built on `sb_imitation_eval.py`); job 009's raw-policy
+shortlist is affected.
+
+**Next decision after a fixing (2026-12-21, [review and calculation](research/algorithmic-reasoning-child-decisions.md)).**
+Saved product-SB prefixes at `dfcf33e`, 20 easy (seed 1000) and 5 medium (seed 1100).
+The parent list minus the chosen column retained a child winner on 344/345
+edges. The parent's runner-up won on 98/345. Both children were expanded
+for 103 parents, with disjoint winner sets on 94. These are descriptive
+expert labels, with no measurement of model accuracy or solver speed.
+
+**Graph locality ([analysis](research/graph-locality-and-cut-generation.md), 2026-12-21).**
+Of 103 matched sibling pairs in the same pilot, the next SB winner was a
+remaining parent candidate sharing a tight row with the chosen variable
+in 39 down vs 8 up children. Restricting both rankings to candidates common
+to parent and both children gave 33 vs 8. This motivates a directional
+feature for the one-step check, with no hard neighborhood restriction.
+
+**Learned cut-mode choice (2026-12-11, `tools/cut_policy.py`,
+`results/cut_policy/`):** 330 easy instances (train seeds 10–29 = 200, test
+seeds 0, 2, 3, 30–39 = 130), each solved under none / none_b (exact repeat) /
+zh_r2 (2 root rounds) / zh_root (10) / zh_tree; root features (two zero-half
+rounds, fractionality, greedy-incumbent gap; 0.03 s) → ridge per mode, λ by
+leave-one-seed-out CV. Test SGM time ratio vs none [95% CI]:
+| policy | ratio |
+|---|---|
+| zh_r2 / zh_root / zh_tree | 1.03 [0.97, 1.09] / 1.06 [1.00, 1.14] / 1.30 [1.23, 1.37] |
+| learned ridge | 1.03 [0.99, 1.08] |
+| threshold rule on round-1 gain | 1.02 |
+| per-instance oracle (4 modes) | **0.83** [0.80, 0.87] |
+| timing-noise oracle (none vs none_b) | 0.99 |
+Reading: (1) on 130 test instances root zero-half is **not** time-neutral
+(1.06; the 0.97 on the 30-instance set was within noise) though it still cuts
+nodes (−25% SGM; 85/330 instances get *larger* trees). (2) The 17% oracle
+headroom is real w.r.t. timing noise (1%) but **no root feature predicts it**
+(all |Spearman| ≤ 0.16) → much of it is likely tree-search performance
+variability (cuts change LP solutions → different PC branching path), which
+the exact-repeat control does not capture. (3) Benefit grows with difficulty:
+on instances where none takes > 10 s, zh_root is 0.96× time (nodes 0.72×),
+zh_r2 0.94×; on < 10 s instances cuts cost 4–13%. → next: a *dynamic*
+decision (add globally valid cuts once the tree proves hard, e.g. after K
+nodes), and a variability control (none with perturbed tie-breaking).
+
+**Real-child dynamics check (2026-12-11, CPU, `tools/real_child_check.py`,
+`results/real_child/easy.json`):** 49 parent nodes (depth 2–10) on 10 easy
+instances (seed 0), deployed MF-blend top-5 shortlist, judged by subtree work
+(nodes with LP < optimum under MF branching; no censoring). Mean regret vs.
+the work-best candidate (lower is better):
+| method | phase 3 best | phase 4 final |
+|---|---|---|
+| policy alone | 24.9 | 30.0 |
+| score on imagined children | 29.2 | 40.0 |
+| same score on real children | 21.0 | 29.1 |
+| most-fractional | 37.9 | 37.9 |
+| strong-branching oracle | 18.0 | 18.0 |
+Paired bootstrap (95%): policy beats MF on both checkpoints (−12.9
+[−26.7, −1.0]; −7.8 [−13.8, −2.2]). Imagined vs. policy: +4.3 [−9.2, 17.8] /
++9.9 [−0.5, 20.9]; real vs. policy: −3.9 [−17.1, 8.2] / −1.0 [−20.0, 13.5].
+Within-node Spearman(score, −work): SB 0.43, phase-4 policy 0.23, phase-4
+real-child score −0.12, phase-4 imagined −0.07, MF −0.02.
+Reading: **even with real children the current score does not rank
+candidates by work** → the score / its training targets are the first
+bottleneck (consistent with training flaw 2), not only the transition. The
+learned policy itself carries signal (beats MF). Headroom exists (SB oracle
+regret 18 vs. policy 25–30). Phase 4's real-child score is worse than phase 3's
+(weak evidence for encoder drift, flaw 1). Small sample: one seed, easy tier.
+
+**Child-outcome heads (2026-12-11, CPU, `tools/child_outcomes.py`,
+`results/child_outcomes/`):** frozen phase-3 encoder + dynamics; new MLP heads
+trained on log(1 + child subtree work) from 304 train / 80 val parent nodes
+(seeds 10–17, 3,040 child rows); test = 75 parents on seed 0. Mean regret
+(lower better) and difference vs. policy with 95% bootstrap CI:
+| method | regret | vs. policy |
+|---|---|---|
+| policy | 25.5 | — |
+| most-fractional | 25.8 | +0.3 [−12.4, 9.8] |
+| D: direct directional head (no dynamics) | 26.1 | +0.6 [−2.5, 4.0] |
+| C on real children | 24.7 | −0.8 [−5.7, 4.9] |
+| C on imagined children | 21.2 | −4.3 [−19.1, 5.9] |
+| strong-branching oracle | 11.0 | −14.5 [−30.9, −2.5] |
+Reading: retrained heads do **not** yet beat the policy significantly
+(validation Huber on log-work: D 0.99, C 0.65 → work is hard to predict from
+these features with ~3k rows). Headroom is real (SB oracle). Next: train on
+child LP-bound gain (cheaper, less noisy, SB-like signal), more data via the
+lab runner, and fine-tune the encoder rather than freezing it.
+
+**Rollout-depth ablation (10 medium, seed 0):** K = 1/2/3 no better than the
+policy; K = 3 significantly worse (p = 0.027). Not shown in report or deck
+(user's choice).
+
+**Positives to lead with:**
+- Neural-Best beats imitation on proven gap on 29/30 medium and 15/15 hard
+  instances (Wilcoxon p ≤ 1e-4).
+- Hard tier: Neural-Best primal gap 1.69% beats SCIP (2.82 / 2.07%) and all
+  SB variants (1.79–2.86%); proven gap within 0.1 pt of PC-0;
+  primal integral matches SB-1.
+- Every returned solution independently verified feasible; no uncertified prune.
+
+**Not yet run:** easy tier; `tools/dynamics_check.py`; equal-node analysis.
+Raw JSONL results live only on the user's server (`results/rebuttal/`) —
+ask for them to be committed (`git add -f`) for per-run plots/analysis.
+
+**Seed manifest (instance = `tools/run_benchmark.instance(tier, seed, idx)`):**
+| use | easy seeds | medium seeds |
+|---|---|---|
+| v3 encoder/policy training data (job 009c) | 1200–1239 × idx 0–19 | 1300–1311 × idx 0–9 |
+| membership dive head (`head.pt`) | 1200–1204 × 0–9 | 1300–1302 × 0–9 |
+| completion-cost head (`head_cc.pt`) | 1200–1209 × 0–9 | 1300–1305 × 0–9 |
+| dive-path collector (job 021) | 1400–1429 × 0–9 | 1500–1509 × 0–9 |
+| product-SB pilot (Codex) | 1000 × 0–19 | 1100 × 0–4 |
+| solver / dive evaluation | 0, 2, 3 × 0–9 | 0, 2, 3 × 0–4 |
+| fresh branching replication | 50–52 × 0–9 | – |
+| fresh-node SB evaluation | 100–104, 200–201 | 100–101 |
+| Codex completion-cost validation | 740000–740029 × 0 | 740100–740129 × 0 |
+All evaluation seeds are disjoint from all training seeds. (Seed 1 = old dev seed.)
+
+- **Write-up (2026-12-26):** All pending markers filled (2026-12-25). 2026-12-26: report §"The complete solver against SCIP" (Table `tab:vs-scip`, `paper/fig_primal_vs_scip.pdf` from `paper/make_primal_plot.py`), abstract/contributions/conclusion updated; Holm-adjusted p = 0.052 for final solutions stated as not conclusive. Deck: new slides 22–24 (v3 + hybrid, complete solver vs SCIP, component attribution), Key Findings / Conclusion / Next Steps / Future Scope rewritten.
+
+## 3. The evaluation bug (fixed)
+
+HiGHS `time_limit` is checked against a run clock that is cumulative over all
+`run()` calls on one `Highs` object. Commit `7ea7822` passed the remaining
+wall time as each LP's limit, so late LPs returned "time limit", were treated
+as infeasible and pruned, the queue drained, and neural rows showed false
+"100% complete". Fixed in `lp_backend.py` (limit offset by `getRunTime()`,
+`LPResult.status`, cold retry), with pruning only on certified infeasibility
+and "optimal" only when no open/unresolved node remains. Tests:
+`tests/test_lp_status.py`.
+
+## 4. Known issues
+
+The MTech report and deck still need the PC-0 label correction for the
+historical solver rows. Keep the raw records and node-level MF labels intact.
+
+**Rollout target mismatch (2026-12-14).** The reward head predicts changes in
+normalized bound progress and the terminal value head predicts progress already
+achieved. The work heads predict log counts, so their sums can reverse rankings
+by total work. These are design risks, not established causes of the measured
+regret. See the [derivation and controls](research/tree-value-backups.md).
+
+**Historical training flaws in the old phase 4.**
+*Fixed in code 2026-12-11, joint v2 results in §2* (`tests/test_train_joint.py`): Phase 4
+freezes encoder + dynamics unless `--phase4_dyn` (then adds 0.5·L_dyn from raw
+path batches); the parent-equality value-consistency term is removed; Phase 3
+honours `--phase3_train_encoder`; `train_highs.py` `strict=` crash fixed.
+1. `Trainer.train_joint` (Phase 4) unfreezes everything incl. the encoder but
+   has **no dynamics loss** (`p + 0.5v + 0.1i + 0.1 v_consist + 0.3s + 0.5c`),
+   so the encoder drifts away from the latents Phase 3 dynamics learned. The
+   paper's objective includes `0.5 L_dyn`.
+2. `v_consist = mse(V(z_pred), V(z_parent).detach())` with no direction or
+   history: trains the imagined child's value to equal the parent's, erasing
+   the differences rollout needs to rank candidates.
+
+**Data / benchmark issues (from `docs/COMPLETION_REVIEW.md`; fix before the
+GPU retrain):**
+- Ecole collector `_root_cover_matrix` rebuilds A from Ecole's normalised
+  coefficients with every RHS = 1 → wrong system → invalid Gomory cuts and cut
+  labels (a cut requiring ≥ 4.0 was violated by a feasible point at −15.77).
+  `tests/test_collection.py::test_root_gomory_cuts_are_valid` generates zero
+  cuts, so its assertion never runs. Does not affect reported results (solver
+  builds its pool from the true A; deployed cut rule is parameter-free).
+- Feature layout: the Ecole collector stores raw Ecole features but
+  `TransitionDataset` / `_frac_mask_from_features` read column 14 with the
+  HiGHS convention (71 vs. 56 fractional on one node; SCIP says 56). Matters
+  because retrain data must come from the Ecole collector (HiGHS one missing).
+- Latent-cache path splits individual paths, not instances (siblings leak into
+  validation); cache reuse ignores encoder weights.
+- `--phase3_train_encoder` enables encoder grads, then `train_dynamics`
+  freezes them again. Optional GNN gradient checkpointing gives wrong
+  gradients (loop-variable capture); default off — don't use it.
+- `tools/run_benchmark.py` resumes on (tier, seed, idx, row) only — a run with
+  a different budget/checkpoint/code silently reuses old records and rewrites
+  metadata. `analyze_benchmark.py` merges on the same key and can mark a
+  contradictory bound/incumbent pair "certified". `incumbent_check` has no
+  [0, 1] bound check.
+- Historical policy and MF-blend timings include unused dynamics history.
+  Fixed in `462d79a`. Rebenchmark on target hardware before claiming speedup.
+- README still claims 100% completion.
+
+**Bugs:**
+- `scripts/train_highs.py` calls `load_weights_only(..., strict=False)` (also
+  `scripts/prebuild_latent_cache.py`) but the function has no `strict`
+  parameter → crash. So the committed script is not what produced the checkpoint.
+- `neural_bnb._cut_beam` (~line 776) unpacks 3 values from `dynamics_step`,
+  which returns 2 → crash in `cut_mode="latent"` (unused in reported rows).
+- `bnb_wm/solver/bnb_solver.py` (old solver, still imported by
+  `evaluate/ablation.py`, `smoke_test.py`, several scripts/tools): treats any
+  non-feasible LP status as infeasible, counts child LPs as nodes (~3× counts),
+  rebuilds every LP row by row. Never mix its numbers with the corrected harness.
+- `tests/test_dataset.py`: 2 failures (KeyError `depths`). `gnn_smoke_test.py`
+  fails ("step_full h shape") when collected by plain `pytest`.
+- `rebuttal_runs.sh` git-clean check passes silently in a non-git folder.
+
+**Reproducibility gaps:**
+- `phase4_final.pt` has a split `var_dynamics` layout (`W_h/W_z/W_a/out`) and a
+  trained `dynamics.h_cons_proj` (max |w| 0.153) that exist in no committed
+  code. The loader converts the split layout exactly and drops `h_cons_proj`
+  (affects rollout rows only). Origin never found.
+- `collect_highs.py` (collector of the HiGHS-layout training data) is
+  referenced but missing from the repo.
+- `train_highs.py` hard-codes seed 42; results used `phase4_final.pt`
+  (last epoch), not `phase4_best.pt`.
+
+**Paper ↔ code mismatches** (documented in the report):
+- Neural-Best = rollout depth 1 + MF blend 0.2 + size weight 1 + attention
+  cuts; "Rollout" row = depth 3; all rows use best-bound node selection.
+- Cut scorer is parameter-free attention blended with violation rank, up to
+  10 cuts/node, depth ≤ 20 — not Eq. 21. Rollout picks argmax of the rollout
+  score; Eq. 18 blending is not implemented.
+- PolicyHead computes `v(W_q z ⊙ tanh(W_k h + W_z z))`, not Eq. 15;
+  IntegralityHead gets raw (not normalised) depth / n_frac; training frac
+  threshold 0.05 vs. solver 1e-4. Rollout keeps the root's fractional mask in
+  imagined states.
+
+## 5. Decisions
+
+- **Code prep for the two backup tracks (2026-12-23, no lab jobs):**
+  `ClassicalBnBSolver(branch_rule="mf")` = genuine most-fractional (rows
+  `mf_true`, `pc0`; old `mf` kept = PC-0); `NeuralBnBSolver` no longer computes
+  dynamics history that nothing reads (policy / hybrid / MF with best-bound
+  order; results identical, tested); `branch_mode="hybrid"` = neural policy to
+  depth `neural_max_depth`, PC-0 with no encoder call below (rows
+  `hybrid_d0/d3/d6`, group `branching`); `tools/dive_baselines.py` =
+  model-free primal baselines (greedy, root rounding, LP diving k = 1/4/16,
+  same exact repair). Tests: `tests/test_branch_rules.py`.
+
+- **Local-bound features (2026-12-21):** the encoder never saw a node's
+  fixings (variable feature cols 17/18 were constant 0/1). New models carry
+  `encoder.bound_features = 1` and get the node's lb/ub in cols 17/18;
+  checkpoints saved before this load with 0 and stay bit-identical. The
+  product-SB collector records the new layout (protocol 2), so all v3 data and
+  models use it. Architecture decisions: `docs/research/architecture-review-2026-12-21.md`.
+
+- Continue the project; no withdrawal. Honest results, constructive framing.
+- No retraining was possible before the report deadline; retraining is now the
+  first step of the next phase.
+- Cut selection is de-emphasised (the deployed rule had no measurable effect
+  on the root pool). The cut-opportunity check (§2) found no headroom, so
+  learned cut selection *on the current pool* has no headroom.
+- **Cutting planes stay central (user decision, 2026-12-09).** Direction: stronger
+  Set Cover cuts (zero-half first), multi-round / in-tree separation, and a
+  learned *cut-or-branch / how-much-to-cut* decision for the world model.
+  Literature + design from Codex: `agent-bridge/archive/2026-12-09-setcover-cuts/report.md`
+  and `docs/research/decision-relevant-dynamics.md` (verified: zero-half
+  validity and violation formula, Set Cover completion lemma, 2ε regret
+  bound; paper numbers such as NeuralCut Table 1 still to be checked).
+- **Cut design (2026-12-11):** (1) original-row zero-half separator, bounded
+  heuristic, root first, with an exact MIP separator as an offline reference;
+  (2) learned decision = "one more separation round vs. resume branching",
+  judged by verified lower-bound progress over a fixed time horizon; must beat
+  a fixed round cap + marginal-gain stall rule and a direct action-value
+  predictor; (3) cut actions are typed (row coefficients/RHS/scope or
+  separator + budget), not branch-style embeddings; (4) candidate second
+  family for a cut claim: binary packing (verify NeuralCut Table 1 first).
+- **Lab PC runner live (2026-12-11):** `scripts/lab_runner.sh` in
+  `/media/.../varun/cutworld` (git clone, env `varun`, GPU 1, push via
+  fine-grained token in `varun/.cutworld_keys`). Queue jobs in `jobs/queue/`;
+  results come back under `results/jobs/<job>/`. `tmux` is not installed —
+  run it with `nohup`. Job 001 passed; phase 3/4 checkpoints are now in the
+  repo (`checkpoints/highs_retrain/`). `pytest` missing in env `varun`.
+- Each component must earn its place (2026-12-09): dynamics if predicted
+  children improve a *later* decision and pay for inference time; cuts if the
+  pool has spread, a selector can find it, and the gain survives the budget.
+- Codex is used for reviews/research via `agent-bridge/` (protocol in
+  `agent-bridge/README.md`).
+- Rollout-depth ablation is kept out of the report/deck.
+- Goal: finished, credible, public work — clean reproducible repo, open
+  preprint with honest results, at least one clear positive result (also
+  serves the user's AI/ML job search).
+
+- **Lab PC (2026-12-08):** experiments run on a lab PC shared with the
+  supervisor, reached over AnyDesk. **No Claude Code, SSH tools or system-wide
+  installs there**, and nothing may touch the supervisor's files. Agreed
+  workflow ("git bridge"): the user keeps a personal `git clone` in their own
+  folder on the lab PC; Claude writes one self-contained script per experiment
+  (writes only inside the repo folder, no sudo / `rm -rf`, prints its plan
+  first), the user runs `git pull` + that script (long jobs under `nohup` or
+  `tmux`) and pushes results with `git add -f results/...`; all analysis,
+  plots, report and deck work happens in the cloud session.
+- CPU-only work (classical/SCIP runs, analysis, small dynamics checks,
+  imagined-diving prototyping) runs in the cloud session (4 CPUs, 15 GB, no
+  GPU) once the checkpoint is pushed; only GPU work (retraining, full neural
+  benchmarks) goes to the lab PC.
+
+## 6. Plan
+
+**[Proposed test after 021](research/optimality-aware-diving.md#4-a-minimal-experiment-sequence) (2026-12-24).**
+Compare one imagined update with copying the latest embeddings at identical
+two-step refreshes. Verify the frozen encoder matches v3 and keep the LP
+mask rule, completion-cost head and repair fixed. Include multiple LP dives
+in a common time budget for any deployment comparison.
+
+**Two fallback studies (2026-12-23).** Inspect job 016 JSON for all four
+checkpoint paths. It measures static imitation against MF and SB. PC-0
+depends on the LP history, so use the `branching` group on fresh instances
+to compare the validated policy, hybrid depths, PC-0, genuine MF and SB-4.
+For [imagined diving](research/imagined-diving-and-dynamics-objectives.md)
+compare the new [within-parent ranking proposal](research/branching-diving-pilot-2026-12-23.md#next-decision)
+against a direct scorer, keeping LP schedules, repair and time matched.
+No changes to the lab queue.
+
+**Proposed dynamics check after product-SB evaluation (2026-12-21).**
+Compare a frozen policy on parent, imagined and real child embeddings with
+the same inherited candidate list. Swap sibling directions as a control.
+If the real child helps, isolate one [child policy loss](research/algorithmic-reasoning-child-decisions.md#one-proposed-change)
+before changing architecture. This measures the next decision. Ranking
+current branches by expected work remains a separate question.
+
+**Proposed follow-up after product-SB evaluation (2026-12-14).** On held-out
+instances, compare direct work prediction with one- and two-level tree backups
+using real child LPs and a fixed continuation rule. Substitute imagined states
+only after the real-state score helps. See [protocol](research/tree-value-backups.md#decision-protocol).
+
+**Next-week target (2026-12-12): one clean positive result + an ablation per
+component.** Main line: lookahead correction at scale (lab job 009). Backup
+lines running in parallel:
+- B1 full-solver result: joint-v2 policy vs old policy vs PC on easy (CPU,
+  `results/v3/`), then medium on the lab GPU.
+- B2 dynamics as representation learning: job 010 = joint settings without
+  L_dyn; if joint (with L_dyn) beats it on policy quality, the dynamics loss
+  is justified even without lookahead.
+- B3 standard imitation ablation (Codex task 2026-12-12-ablation-suite):
+  acc@1/acc@5/SB-rank on fresh SB-labelled nodes for every checkpoint.
+- Cuts: zero-half root cuts (−31% nodes easy) as the cut component's result.
+
+**Next (CPU, here):**
+1. ~~Zero-half separator~~ done (§2): 13% of root gap on easy. Next: add it to
+   the solver as a cut mode and measure end-to-end on easy (solvable: nodes
+   and time to optimality) and medium (gap at time limit). Original spec:
+   zero-half separator (original rows) + exact MIP reference; measure root
+   gap closed over rounds on easy vs. SCIP zero-half (6.84%) and our Gomory
+   pool (2.65%). Re-measure medium with explicit LP re-solves (the SCIP
+   dual-bound harness gave impossible negative values).
+2. ~~Real-child dynamics check~~ done (§2): score is the bottleneck → retrain
+   the child-scoring heads on directional child outcomes (bound gain / work),
+   and compare with a direct directional-score predictor.
+3. Collect (state, separation round, next state, time) transitions with our
+   solver for the cut-or-branch decision.
+
+**Next research direction: imagined diving** (learned primal heuristic).
+Fix variables one at a time; between real LP re-solves, advance the state with
+`dynamics_step_full` instead of solving an LP; track Set Cover row coverage
+exactly. Reject locks that leave an uncovered row with no free option.
+Repair and verify the cover. Parameter `k` = fixings between LP solves (`k=1` ordinary learned
+dive, `k=∞` fully imagined). Aim: good solutions fast (primal gap / primal
+integral), not optimality proofs.
+
+Before the retrain (CPU, this order):
+a. ~~**Cut-opportunity check**~~ **done 2026-12-09 → no headroom; drop learned
+   cut selection as a research claim (keep cuts as an optional solver
+   feature).** User overruled dropping cuts (2026-12-09): cuts stay; next is
+   the SCIP headroom check (done, see §2) and the Codex cut-design task.
+   Original spec
+   (no checkpoint needed): on held-out root LPs,
+   per-cut reoptimised bound gain → pool opportunity (best cut vs. none),
+   selection opportunity (best vs. random / raw violation / efficacy /
+   attention), joint gain of several cuts and re-solve cost.
+b. **Real-child dynamics check** (needs the checkpoint): same shortlist ranked
+   by policy, imagined children, real LP-solved children with the same score,
+   plus a direct directional-score predictor; judge by regret on downstream
+   work for small solvable instances.
+c. Decide the training objective separately for branching and diving
+   (`docs/research/branching-and-diving-theory.md`); consider a constraint-
+   propagation transition (PlanB&B-style) if (b) localises error to variables
+   sharing rows with the fixed column.
+d. Fix the data/benchmark issues in §4; drop the cut loss from Phase 4 unless
+   (a) justifies cuts.
+
+Steps:
+1. Fix training flaws 1–2 and the crash bugs; retrain once (user's server),
+   keeping Phase 2/3/4 checkpoints from the same run.
+2. Offline go/no-go (primary endpoint: paired difference in next-variable
+   agreement / regret at depth 3, predicted vs. frozen, real re-solve as
+   reference; report depths 1/5/10 with instance-resampled intervals): on ~50 instances record real dive trajectories; at depths
+   1/3/5/10 compare predicted vs. true `z` (latent error), decision agreement
+   and value error against a frozen-state baseline. Go if predicted states beat
+   frozen ones on decision agreement at depth ≥ 3.
+3. If go: `bnb_wm/solver/imagined_dive.py`; compare against greedy (Chvátal),
+   LP diving, policy-with-frozen-state, SCIP heuristics at equal time.
+4. Add a second problem class with harder feasibility (combinatorial auctions
+   or capacitated facility location).
+5. If no-go: write up as a controlled negative study (workshop / arXiv).
+
+Other open items: easy-tier and dynamics-check runs; equal-node analysis from
+anytime traces; per-run figures (need raw JSONL); GCNN and PlanB&B baselines
+(PlanB&B — Strang et al., AAAI 2026, arXiv 2511.09219 — released a Set Cover
+checkpoint; check licence, generator and CPU feasibility); release checkpoint
++ raw results.
+
+## 7. Session log
+
+- 2026-12-23: report, deck and figures relabelled: solver-level "Most-fractional" → "Pseudocost (PC-0)" with a definition; MF-blend unchanged.
+
+- 2026-09 → 11: rebuttal work — diagnosed and fixed the time-limit bug, built
+  benchmark/analysis tooling, ran corrected benchmark on the server, wrote the
+  MTech report, full code read-through, updated the presentation, created this
+  file and `CLAUDE.md`.
+- 2026-12-01 → 08: added `CLAUDE.md`, this file, project skills
+  (`/run-benchmark`, `/update-figures`, `/lit-review`, `/wrap-up`) and a
+  personal cloud environment **bnb-world-model** whose setup script installs
+  all dependencies (pick it when starting a session). Decided the lab-PC git
+  bridge (§5). Revised CV points saved in `docs/notes/cv_points.md`.
+- 2026-12-09: traced the collector, training phases, corrected solver, benchmark
+  and report on revision `03580e7`. The five test modules covering LP status,
+  rollout, sequence targets, checkpoint compatibility and neural search passed
+  all 453 cases on CPU. This was a code review with no new research results.
+- 2026-12-09: added [completion review](COMPLETION_REVIEW.md) with CPU
+  counterexamples for Ecole cut reconstruction, feature layout, optional
+  encoder gradient checkpointing, benchmark resume and certification checks.
+  The proposed experiment gates are recommendations pending a new run.
+- 2026-12-09: added the [branching and diving theory review](research/branching-and-diving-theory.md), with a checked four-variable Set Cover example and a proposed real-child scoring comparison.
+- 2026-12-09: compared five published approaches with the [current dynamics and cut-selection paths](research/dynamics-and-cut-selection.md), including real-child and single-cut reference comparisons for a future run.
+- 2026-12-09: merged the agent-bridge protocol with the two research commits
+  and added the completion review to version control. The bridge queue was idle.
+- 2026-12-09 (Claude): reviewed the completion review and both research notes;
+  spot-checked the resume key, policy-mode dynamics calls, `incumbent_check`
+  and the collector matrix reconstruction (all confirmed). Recorded the issues
+  in §4, narrowed the cut-ablation claim (§2), added the pre-retrain CPU checks
+  to §6. Started the cut-opportunity check.
+- 2026-12-09 (Claude): ran the cut-opportunity check (30 easy + 15 medium,
+  seeds 0/2/3): whole root Gomory pool closes ~2.7% / ~0.2% of the gap; plain
+  violation top-10 already matches greedy and the full pool. Results in §2,
+  raw records in `results/cut_opportunity/`. Next: real-child dynamics check
+  (needs the checkpoint).
+- 2026-12-09 (Claude): user decided cutting planes stay central. Ran the SCIP
+  per-separator headroom check (§2): zero-half best on easy (6.8% of gap vs.
+  3.1% Gomory), nothing measurable on medium. Opened Codex task
+  `2026-12-09-setcover-cuts` (strong Set Cover cuts, learned cut-loop decisions,
+  benchmarks, design proposal).
+- 2026-12-11 (Codex): completed the [Set Cover cut research handoff](../agent-bridge/archive/2026-12-09-setcover-cuts/report.md) and [decision-relevant dynamics review](research/decision-relevant-dynamics.md). These are theoretical design proposals based on published work and existing project records.
+- 2026-12-11: lab-PC runner set up and job 001 passed (checkpoints published).
+  Reviewed Codex's cut report and dynamics note, verified the maths, archived
+  the task, recorded the cut design (§5) and next CPU steps (§6).
+- 2026-12-11: real-child dynamics check (§2): policy beats MF; neither
+  imagined nor real-child scoring beats the policy → fix the score/targets
+  before the transition.
+- 2026-12-11: zero-half separator closes 13.2% of the easy root gap (vs. 2.5%
+  for our Gomory pool, 6.8% for SCIP's zero-half); medium still ~0.3%.
+- 2026-12-11: trained child-outcome heads on real subtree work (frozen phase-3
+  model): no significant gain over the policy yet; SB oracle shows headroom.
+- 2026-12-11: zero-half end-to-end: −36% nodes on easy, but slower in time at
+  both tiers with fixed policies; per-instance oracle choice saves ~8% time.
+- 2026-12-11: vectorised zero-half separator (30–60× faster). Root zero-half
+  −31% nodes on the 30-instance set (time 0.97, within noise); medium gap unchanged.
+- 2026-12-11: learned per-instance cut mode (130 test inst.): no gain (1.03×);
+  oracle 0.83× but unpredictable from root features; cuts pay off on hard
+  instances (> 10 s: 0.94–0.96×). Retrain fixes in code. Pilots 003–005: heads-only
+  ~19 min/epoch (all 3,251 HiGHS files); joint (+L_dyn) fits at batch 16 /
+  path 8 with no OOM, ~70 min/epoch. Full retrain queued: 006 heads (≤15 ep),
+  007 joint (≤8 ep) → `checkpoints/retrain_v2/{heads,joint}/` pushed back.
+  Training data lives read-only in the old folder
+  (`varun/bnb-world-model/bnb-world-model/data/highs_trajectories`).
+- 2026-12-14 — [Six-paper review](research/tree-value-backups.md) and replay of
+  99 easy parents. Imagined scoring vs joint-v2 policy reduced work on 18,
+  increased it on 46 and tied on 35. No new training or solver runs.
+- 2026-12-21 — [Algorithmic reasoning and state abstraction](research/algorithmic-reasoning-child-decisions.md).
+  Reviewed 16 papers and 345 saved transitions. No training or solver runs.
+- 2026-12-21 — [Graph dynamics and cuts](research/graph-locality-and-cut-generation.md).
+  Matched 103 sibling pairs and checked five sources. No solver or training changes.
+- 2026-12-23 — [Hybrid branching](research/hybrid-branching-and-selective-inference.md) and [imagined diving](research/imagined-diving-and-dynamics-objectives.md).
+  Audited PC vs MF and [replayed 100 roots and 103 sibling pairs](research/fallback-evidence-2026-12-23.md). No new training or solver runs.
+- 2026-12-23 — Verified shared branching changes, isolated PC timing and added
+  [paired CPU dive controls](research/branching-diving-pilot-2026-12-23.md). 514 tests passed, two known dataset failures. No lab jobs.
+- 2026-12-24 — [State transition graphs and diving](research/optimality-aware-diving.md).
+  Reviewed 21 primary works, audited 100 small and 30 easy instances and reanalyzed saved dives. No lab changes.
+- 2026-12-24 — Verified the matched copy controls and restored medium bounds at
+  `452b135`. Added paired intervals in §2. No training or queue changes.
+- 2026-12-24 — [Checked completion-cost diving](research/completion-cost-validation.md)
+  against frozen membership and LP controls on 60 new instances. No lab changes.
+
+- 2026-12-25 — Built and checked the 21-page report from a clean source
+  directory. Restored the deck logo, fixed layout and PDF anchors, and
+  corrected the MuZero BibTeX entry type. No experimental changes.

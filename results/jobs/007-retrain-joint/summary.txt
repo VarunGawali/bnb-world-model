@@ -1,0 +1,21 @@
+Found 2451 trajectory files for TransitionDataset (from 2 dir(s))
+[Phase4] joint with dynamics loss; trainable params 1,494,406
+[Phase4] Epoch 01 | TotalLoss=2.1282 | ValAcc=0.347
+  Saved best Phase 4 model
+[Phase4] Epoch 02 | TotalLoss=1.3654 | ValAcc=0.367
+  Saved best Phase 4 model
+[Phase4] Epoch 03 | TotalLoss=1.3154 | ValAcc=0.380
+  Saved best Phase 4 model
+[Phase4] Epoch 04 | TotalLoss=1.2906 | ValAcc=0.384
+  Saved best Phase 4 model
+[Phase4] Epoch 05 | TotalLoss=1.2744 | ValAcc=0.387
+  Saved best Phase 4 model
+[Phase4] Epoch 06 | TotalLoss=1.2633 | ValAcc=0.390
+  Saved best Phase 4 model
+[Phase4] Epoch 07 | TotalLoss=1.2544 | ValAcc=0.392
+  Saved best Phase 4 model
+[Phase4] Epoch 08 | TotalLoss=1.2483 | ValAcc=0.391
+[Phase4] Epoch 09 | TotalLoss=1.2433 | ValAcc=0.395
+  Saved best Phase 4 model
+[Phase4] Epoch 10 | TotalLoss=1.2404 | ValAcc=0.396
+  Saved best Phase 4 model

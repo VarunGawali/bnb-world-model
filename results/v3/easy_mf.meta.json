@@ -1,0 +1,47 @@
+{
+  "args": {
+    "tier": "easy",
+    "seeds": [
+      0,
+      2,
+      3
+    ],
+    "n_instances": 10,
+    "first_instance": 0,
+    "group": null,
+    "rows_include": [
+      "mf"
+    ],
+    "rows": "/home/user/bnb-world-model/configs/benchmark_rows.yaml",
+    "time_limit": 300.0,
+    "node_limit": 100000,
+    "checkpoint": null,
+    "device": "cpu",
+    "workers": 4,
+    "reference": null,
+    "save_solutions": false,
+    "out": "results/v3/easy_mf.jsonl",
+    "dry_run": false
+  },
+  "provenance": {
+    "commit": "f578e08ff58b39f3dcdb264f40ddd78e8bd0b0a1",
+    "dirty": false,
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+    "cpu": "x86_64",
+    "n_cpu": 4,
+    "numpy": "2.5.3",
+    "torch": "2.15.0+cu132",
+    "highspy": "installed",
+    "pyscipopt": "6.3.0"
+  },
+  "rows": {
+    "mf": [
+      "classical",
+      {
+        "sb_init": 0,
+        "eta": 99
+      }
+    ]
+  }
+}

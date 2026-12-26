@@ -1,0 +1,31 @@
+== plan: arm nodyn from scratch, <= 15 epochs, lr 1e-3, batch 16
+Found 920 trajectory files for TransitionDataset (from 2 dir(s))
+[Phase4] all parameters, NO dynamics loss (ablation); trainable params 1,494,406
+[Phase4] Epoch 01 | TotalLoss=1.9548 | ValAcc=0.278
+  Saved best Phase 4 model
+[Phase4] Epoch 02 | TotalLoss=1.7583 | ValAcc=0.288
+  Saved best Phase 4 model
+[Phase4] Epoch 03 | TotalLoss=1.6977 | ValAcc=0.289
+  Saved best Phase 4 model
+[Phase4] Epoch 04 | TotalLoss=1.6696 | ValAcc=0.296
+  Saved best Phase 4 model
+[Phase4] Epoch 05 | TotalLoss=1.6485 | ValAcc=0.302
+  Saved best Phase 4 model
+[Phase4] Epoch 06 | TotalLoss=1.6338 | ValAcc=0.304
+  Saved best Phase 4 model
+[Phase4] Epoch 07 | TotalLoss=1.6223 | ValAcc=0.305
+  Saved best Phase 4 model
+[Phase4] Epoch 08 | TotalLoss=1.6113 | ValAcc=0.304
+[Phase4] Epoch 09 | TotalLoss=1.6002 | ValAcc=0.306
+  Saved best Phase 4 model
+[Phase4] Epoch 10 | TotalLoss=1.5889 | ValAcc=0.308
+  Saved best Phase 4 model
+[Phase4] Epoch 11 | TotalLoss=1.5781 | ValAcc=0.309
+  Saved best Phase 4 model
+[Phase4] Epoch 12 | TotalLoss=1.5679 | ValAcc=0.312
+  Saved best Phase 4 model
+[Phase4] Epoch 13 | TotalLoss=1.5596 | ValAcc=0.314
+  Saved best Phase 4 model
+[Phase4] Epoch 14 | TotalLoss=1.5532 | ValAcc=0.314
+[Phase4] Epoch 15 | TotalLoss=1.5491 | ValAcc=0.314
+  Saved best Phase 4 model
