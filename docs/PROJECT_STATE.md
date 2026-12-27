@@ -466,10 +466,10 @@ LB after 2,000 nodes paired vs v3 (screen: ≥ 5% extra closure, CI excl. 0).
 |---|---|---|---|---|---|---|---|---|
 | v3 hybrid | – | – | – | – | – | – | 0 | 105 s |
 | random top-5 (2 seeds, mean) | −2.7% [−3.2, −2.2] | 0/20 | <0.001 | 1/19 | 0/20 | 84% | 0 | 106 s |
-| exact SB product | +0.06% [−0.4, +0.6] | 10/10 | 0.78 | 16/4 (p=0.001) | 14/6 (p=0.04) | 58% | 61 | 168 s |
-| B-min | −2.3% [−2.9, −1.7] | 2/18 | <0.001 | 12/8 | 2/18 | 75% | 63 | 174 s |
-| exact two-step | −1.9% [−2.5, −1.4] | 1/19 | <0.001 | 10/10 | 1/19 | 75% | 190 | 303 s |
-| two-step + 1 discrepancy | −2.0% [−2.4, −1.6] | 0/20 | <0.001 | 10/10 | 0/20 | 76% | 251 | 405 s |
+| exact SB product | +0.06% [−0.4, +0.6] | 10/10 | 0.78 | 16/4 (p=0.001) | 14/6 (p=0.04) | 58% | 1,214 | 168 s |
+| B-min | −2.3% [−2.9, −1.7] | 2/18 | <0.001 | 12/8 | 2/18 | 75% | 1,267 | 174 s |
+| exact two-step | −1.9% [−2.5, −1.4] | 1/19 | <0.001 | 10/10 | 1/19 | 75% | 3,795 | 303 s |
+| two-step + 1 discrepancy | −2.0% [−2.4, −1.6] | 0/20 | <0.001 | 10/10 | 0/20 | 76% | 5,021 | 405 s |
 → **No arm passes the screen. Unlike easy, medium is not flat:** v3's
 ranking matters (random top-5 loses on 20/20), v3 ≈ its teacher (exact SB)
 at 2,000 nodes (SB only leads early, fading by 1,000 nodes), and **deeper
@@ -478,7 +478,8 @@ one-step SB/v3** from 250 nodes on. So better prediction of future child
 bounds — the current dynamics target — has no headroom here; per the agreed
 plan, the next step is to revisit the world-model target (subtree work,
 global tree dynamics, cut interventions). Wall times inflated by
-state-cleared probes (~50 ms vs ~7 ms warm).
+state-cleared probes (~50 ms vs ~7 ms warm). (Spec-LP column corrected
+2026-12-28; first version was divided by 20 twice — caught by Codex.)
 
 **Hard tier vs SCIP (Track A, 2026-12-27, `results/v3_hard/hard.jsonl`):**
 1000×2000, 600 s, 15 instances (seeds 0/2/3 × 5), cloud CPU, 4 workers, all
@@ -541,6 +542,21 @@ plausible explanation for the dynamics failures; irreducible target noise is
 negligible for z and h. (The earlier 39 vs 31 node divergence is consistent
 with rare near-tie flips cascading through the tree.) Caveat: parents at
 depth ≤ 6 only.
+
+**Alternative world-model targets (Codex, 2026-12-28, archived in
+`agent-bridge/archive/2026-12-28-wm-targets/`):** ranks (1) action-conditioned
+frontier evolution / work to reach a bound threshold, (2) marginal value of a
+policy call vs PC-0, (3) delayed cut-batch response, (4) invariant
+observations (largely settled by the ambiguity diagnostic). Verified: its
+trace script reproduces exactly. Exploratory, post hoc (thresholds chosen
+after seeing the data): exact SB reaches 10/15/20% of the initial gap in
+0.887/0.875/0.910× v3's nodes (20%: earlier on 14, later on 2), at 2.2–2.5×
+recorded time; two-step/B-min/LDS need 1.04–1.07× v3, random top-5
+1.19–1.24×. Key structural point: with no pruning, the frontier-count update
+after an expansion is identical for every branching variable — action
+effects appear only through the solved child bounds. Citations not checked
+(arXiv unreachable from the cloud). Proposed CPU test 1 (force v3 rank 1/2/5
+at the root, 128 nodes, replay early winner to 500) under review.
 
 **Track B literature review (Codex, 2026-12-27, archived in
 `agent-bridge/archive/2026-12-27-trackb-world-model-review/`):** recommends

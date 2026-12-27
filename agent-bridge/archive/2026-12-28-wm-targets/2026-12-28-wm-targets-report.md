@@ -26,7 +26,7 @@ All costs here are planning estimates for one CPU worker, excluding queueing. Fi
 Run from repository root with standard Python. [Script](2026-12-28-frontier.py) and [output](2026-12-28-frontier.txt) use [ambiguity results](../../results/ambiguity), [raw medium records](../../results/trackb_pilot/medium_dev.jsonl) and [historical cut results](../../results/zerohalf_e2e_fast/medium.json).
 
 ```sh
-python agent-bridge/from-codex/2026-12-28-frontier.py
+python agent-bridge/archive/2026-12-28-wm-targets/2026-12-28-frontier.py
 ```
 
 [Registered endpoint](../../results/trackb_pilot/medium_preregistration.md) and [results](../../results/trackb_pilot/medium_analysis.txt) remain controlling. At 2,000 nodes exact SB gives +0.06% of v3's bound improvement [−0.44,+0.56], versus −2.69% for mean random top five. B-min loses 2.33 points of relative closure vs SB, while adding depth to B-min recovers about 0.38 points without clear evidence. Do not infer that depth caused the whole loss. The [easy pilot](../../docs/PROJECT_STATE.md#L433-L457) changed many decisions without a material average tree reduction. The exploratory two-step product arm was not in this snapshot.
