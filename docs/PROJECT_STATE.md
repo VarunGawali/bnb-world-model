@@ -430,6 +430,37 @@ continuation sensitivity and data size are not isolated), and the oracle is
 the best choice under one continuation heuristic, not an upper bound on all
 lookahead.
 
+**Stage 1 planning diagnostics (2026-12-27, `tools/planning_diag.py`,
+`results/planning_diag/medium_dev/{records.jsonl,analysis.json}`):** 300
+states (10 per instance) along head_cc dives on 30 untouched medium dev
+instances (seeds 750000–750029; 760000+ reserved for confirmation); head's
+top-4 candidates at each state.
+- **A. Continuation sensitivity.** Within-state ranking agreement of the 4
+  candidates between continuation policies is weak: Spearman 0.15–0.20 for
+  every pair (det vs head 0.16, det vs mean of 4 randomised 0.17, two
+  randomised LP continuations with common seeds 0.15–0.17); same best action
+  35–40% of the time (chance ≈ 25%). **Within-action variation (continuation
+  randomness) is 3× the between-action variation** (relative variance 1.5e-4
+  vs 5.1e-5; between-action std ≈ 0.7% of cost). Cross-policy regret
+  0.6–1.2% vs 0.8–1.3% for a random choice.
+- **B. Truncated rollout** (H real LP steps + greedy completion, judged by the
+  full deterministic completion): H = 0–5 recover nothing (−13% to +3% of the
+  head's regret); H = 10 recovers 23% (p = 0.04) — i.e. only when most of the
+  continuation is shared with the evaluation.
+- **C. Search vs planning** (best of 4 completions from the state, gap to the
+  best found): 4 alternative first actions 0.88%; 4 randomised continuations
+  of the SAME first action 0.79%; 4 free randomised dives 0.90%; single
+  completion 1.89%. alt − same +0.09 pt (p = 0.12), alt − free −0.01 pt (p = 0.79).
+→ **The ceiling test's rollout gain comes from generating several solutions
+(portfolio diversity), not from identifying better first actions. Action
+consequences are dominated by continuation randomness, so one-step
+completion labels are mostly noise.** This explains the failure of every
+learned value / dynamics / controller variant and means decision-focused
+dynamics has no reliable target on this problem (Stage 2 decision:
+"multiple independent dives explain most gains → prioritise efficient
+solution portfolios"). Per state: head continuation 11.3 s, 4 randomised LP
+2.4 s, det 0.6 s (CPU).
+
 **Locality diagnostic for incremental graph dynamics (2026-12-27,
 `tools/locality_check.py`, `results/locality/{medium,easy}.json`):** 24
 LP-dive transitions per tier (3 fresh instances), child vs parent, grouped by
