@@ -52,6 +52,14 @@ class SolverConfig:
     # dive from the current node's local bounds, as long as total dive time
     # stays below dive_time_frac of elapsed time. "lp4" -> one randomised LP
     # dive per trigger; "learned" -> one learned dive. 0 disables.
+    # Track B pilot: rerank the policy's top-k at hybrid nodes (depth <=
+    # neural_max_depth) with "sb" (exact product strong branching on the top-k),
+    # "tableau" (one-row simplex-tableau estimate of both child gains, no LP
+    # solves) or "twostep" (exact frontier bound after branching each child on
+    # its most fractional variable). Speculative LPs never change incumbents,
+    # pseudocosts or node bases; their count/iterations/time are recorded apart.
+    shallow_rerank: str = "none"
+    rerank_k: int = 5
     dive_every: int = 0
     dive_time_frac: float = 0.10
 

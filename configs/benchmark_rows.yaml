@@ -41,6 +41,9 @@ rows:
   hybrid_d0: {solver: neural, branch_mode: hybrid, neural_max_depth: 0, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0}
   hybrid_d3: {solver: neural, branch_mode: hybrid, neural_max_depth: 3, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0}
   hybrid_d6: {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0}
+  hybrid_d3_sb5:    {solver: neural, branch_mode: hybrid, neural_max_depth: 3, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, shallow_rerank: sb, rerank_k: 5}
+  hybrid_d3_tab5:   {solver: neural, branch_mode: hybrid, neural_max_depth: 3, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, shallow_rerank: tableau, rerank_k: 5}
+  hybrid_d3_2step5: {solver: neural, branch_mode: hybrid, neural_max_depth: 3, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, shallow_rerank: twostep, rerank_k: 5}
   hybrid_d6_lp4:   {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, root_dive: lp4}
   hybrid_d6_learn: {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, root_dive: learned, dive_refresh: 2}
   hybrid_d6_lp4_p:   {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, root_dive: lp4, dive_every: 200, dive_time_frac: 0.1}
@@ -95,4 +98,6 @@ groups:
   # primal study: hybrid d<=6 with / without root dives vs SCIP
   primal:    [hybrid_d6, hybrid_d6_lp4, hybrid_d6_learn, scip_default]
   primal_periodic: [hybrid_d6_lp4_p, hybrid_d6_learn_p]
+  # Track B pilot: shallow reranking of the v3 top 5
+  trackb: [hybrid_d3, hybrid_d3_sb5, hybrid_d3_tab5, hybrid_d3_2step5]
   cuts:      [paper_policy, cuts_random, cuts_violation, cuts_attention]

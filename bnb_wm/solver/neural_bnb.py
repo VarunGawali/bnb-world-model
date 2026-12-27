@@ -376,6 +376,8 @@ class NeuralBnBSolver:
             branch_var, child_tokens = self._select_branch_var(
                 h_vars, z, lp.x, frac_idx, node, leaf_prob)
             self._timing["branch"] += time.perf_counter() - t_br
+            if cfg.branch_mode == "hybrid" and cfg.shallow_rerank != "none":
+                branch_var = self._shallow_rerank(node, lp, frac_idx, global_ub, branch_var)
 
             # children (lazy LPs)
             next_id = self._push_children(heap, node, branch_var, lp, global_ub,
@@ -386,6 +388,8 @@ class NeuralBnBSolver:
         status, gap = final_status(
             heap, unresolved, best_sol, global_ub, self._diag, cfg.gap_tolerance)
         self._diag["global_lb"] = open_lb(heap, unresolved, global_ub)
+        self._diag["lp_iters_total"] = int(getattr(self._lp, "lp_iters", 0))
+        self._diag["lp_count_total"] = int(self._lp.lp_count)
 
         return self._result(
             status,
@@ -638,6 +642,143 @@ class NeuralBnBSolver:
             self._diag["node_dive_rejected"] = self._diag.get("node_dive_rejected", 0) + (x is not None)
             return np.inf, None
         return float(self._c @ x), x
+
+    # ------------------------------------------------------------------
+    # Track B pilot: shallow reranking of the policy's top-k
+    # ------------------------------------------------------------------
+    def _spec_lp(self, vlb, vub, basis):
+        """Speculative LP: counted apart, never touches incumbents/pseudocosts."""
+        lpb = self._lp
+        c0, i0 = lpb.lp_count, getattr(lpb, "lp_iters", 0)
+        t0 = time.perf_counter()
+        r = self._lp_solve(vlb, vub, basis)
+        d = self._diag
+        d["spec_lp"] = d.get("spec_lp", 0) + (lpb.lp_count - c0)
+        d["spec_iters"] = d.get("spec_iters", 0) + (getattr(lpb, "lp_iters", 0) - i0)
+        d["spec_time"] = d.get("spec_time", 0.0) + time.perf_counter() - t0
+        return r
+
+    def _shallow_rerank(self, node, lp, frac_idx, global_ub, default_var):
+        cfg = self.cfg
+        t0 = time.perf_counter()
+        sc = self._last_policy_scores
+        ft = torch.as_tensor(frac_idx, dtype=torch.long, device=self.device)
+        order = frac_idx[np.argsort(-sc[ft].detach().cpu().numpy(), kind="stable")]
+        top = order[: cfg.rerank_k]
+        U = global_ub if np.isfinite(global_ub) else np.inf
+        v = float(lp.obj)
+        x = lp.x
+
+        def child_bounds(j, up, lb, ub):
+            lb, ub = lb.copy(), ub.copy()
+            if up:
+                lb[j] = 1.0
+            else:
+                ub[j] = 0.0
+            return lb, ub
+
+        def gain(r):
+            if not r.feasible:
+                return (U - v) if np.isfinite(U) else 1e6
+            return max(0.0, r.obj - v)
+
+        if cfg.shallow_rerank == "tableau":
+            g = self._tableau_gains(lp, top, node, U - v if np.isfinite(U) else 1e6)
+            score = None if g is None else [max(a, 1e-6) * max(b, 1e-6) for a, b in g]
+        else:
+            score, sbprod = [], []
+            for j in top:
+                kids = []
+                for up in (True, False):
+                    lb, ub = child_bounds(int(j), up, node.var_lb, node.var_ub)
+                    kids.append((self._spec_lp(lb, ub, lp.basis), lb, ub))
+                gs = [gain(r) for r, _, _ in kids]
+                sbprod.append(max(gs[0], 1e-6) * max(gs[1], 1e-6))
+                if cfg.shallow_rerank == "twostep":
+                    front = []
+                    for r, lb, ub in kids:
+                        if not r.feasible or r.obj >= U - 1e-9 or self._is_integral(r.x):
+                            front.append(U); continue
+                        fr = np.abs(r.x - np.round(r.x)); fr[(lb == ub)] = 0
+                        k = int(np.argmax(fr))
+                        gc = []
+                        for up in (True, False):
+                            lb2, ub2 = child_bounds(k, up, lb, ub)
+                            r2 = self._spec_lp(lb2, ub2, r.basis)
+                            gc.append(U if (not r2.feasible or r2.obj >= U - 1e-9) else
+                                      (U if self._is_integral(r2.x) else r2.obj))
+                        front.append(min(gc))
+                    score.append((min(front), sbprod[-1]))
+            if cfg.shallow_rerank == "sb":
+                score = sbprod
+        if score is None:
+            best = default_var
+            self._diag["rerank_fallback"] = self._diag.get("rerank_fallback", 0) + 1
+        else:
+            best = int(top[max(range(len(top)), key=lambda i: (score[i], -i))])
+        d = self._diag
+        d["rerank_nodes"] = d.get("rerank_nodes", 0) + 1
+        d["rerank_changed"] = d.get("rerank_changed", 0) + int(best != default_var)
+        d["rerank_time"] = d.get("rerank_time", 0.0) + time.perf_counter() - t0
+        return best
+
+    def _tableau_gains(self, lp, top, node, infeas_gain):
+        """One-row tableau (Driebeck-Tomlin style) lower estimate of the LP gain
+        of fixing each basic candidate up and down: continuous fractional
+        knapsack over nonbasic movements priced by reduced cost; other basic
+        bounds ignored. Returns [(gain_up, gain_down)] or None if the basis is
+        unusable. No LP solves."""
+        import scipy.linalg as sla
+        hs = self._lp._hs
+        kB, kU = hs.HighsBasisStatus.kBasic, hs.HighsBasisStatus.kUpper
+        A = self._A
+        m, n = A.shape
+        cs, rs = lp.sol["col_status"], lp.sol["row_status"]
+        M = np.hstack([A, -np.eye(m)])
+        cost = np.concatenate([self._c, np.zeros(m)])
+        stat = list(cs[:n]) + list(rs[:m])
+        basic = [i for i, s_ in enumerate(stat) if s_ == kB]
+        if len(basic) != m:
+            return None
+        pos = {b: k for k, b in enumerate(basic)}
+        try:
+            lu = sla.lu_factor(M[:, basic])
+            y = sla.lu_solve(lu, cost[basic], trans=1)
+        except Exception:
+            return None
+        nb = np.array([i for i in range(n + m) if stat[i] != kB])
+        lo = np.concatenate([node.var_lb, self._b.astype(float)])
+        hi = np.concatenate([node.var_ub, np.full(m, np.inf)])
+        free = hi[nb] - lo[nb] > 1e-9
+        nb = nb[free]
+        s_dir = np.where(np.array([stat[i] == kU for i in nb]), -1.0, 1.0)
+        r_nb = cost[nb] - M[:, nb].T @ y
+        q = np.maximum(r_nb * s_dir, 0.0)
+        cap = hi[nb] - lo[nb]
+        out = []
+        for j in top:
+            j = int(j)
+            if j not in pos:
+                return None
+            e = np.zeros(m); e[pos[j]] = 1.0
+            w = sla.lu_solve(lu, e, trans=1)
+            a = -(w @ M[:, nb]) * s_dir
+            res = []
+            for d in (1.0 - lp.x[j], -lp.x[j]):
+                ok = np.sign(a) == np.sign(d)
+                ok &= np.abs(a) > 1e-9
+                if not ok.any():
+                    res.append(infeas_gain); continue
+                ratio = q[ok] / np.abs(a[ok]); order = np.argsort(ratio)
+                need, tot = abs(d), 0.0
+                for k in order:
+                    take = min(need, np.abs(a[ok][k]) * cap[ok][k])
+                    tot += ratio[k] * take; need -= take
+                    if need <= 1e-12:
+                        break
+                res.append(tot if need <= 1e-12 else infeas_gain)
+            out.append(tuple(res))
+        return out
 
     def _primal_heuristic(self, x_lp: np.ndarray):
         A, b, c = self._A, self._b, self._c
@@ -1071,6 +1212,7 @@ class NeuralBnBSolver:
             return v, self._child_tokens(z, h_vars, v, node.past_tokens)
 
         scores = self._policy_scores(h_vars, z, x_lp)
+        self._last_policy_scores = scores
         frac_t = torch.as_tensor(frac_idx, dtype=torch.long, device=self.device)
         if cfg.branch_mode in ("policy", "hybrid"):
             # An arbitrarily negative logit must never select a fixed variable.

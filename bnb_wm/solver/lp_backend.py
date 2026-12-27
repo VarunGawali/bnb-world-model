@@ -331,6 +331,10 @@ class LPBackend:
         h.run()
         self.lp_count += 1
         try:
+            self.lp_iters = getattr(self, "lp_iters", 0) + int(h.getInfo().simplex_iteration_count)
+        except Exception:
+            pass
+        try:
             ms = h.getModelStatus()
         except Exception:
             return "error"
