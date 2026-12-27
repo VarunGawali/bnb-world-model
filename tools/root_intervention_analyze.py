@@ -107,6 +107,47 @@ def main(path):
         compare(f"arm {a} vs v3", lambda s, a=a: F[s][a], lambda s: F[s]["A"])
     print(f"\nScreen (root vs deep): it20 ratio <= 0.95 -> {gm <= 0.95}; LB@500 no worse -> {d >= 0}")
 
+    # ---- supplementary checks (selection-timing bias) ----
+    print("\n== Supplementary: deep intervention timing vs the 10% selection crossing ==")
+    before = 0
+    for s, ni, dp, _, _ in info:
+        n10 = F[s]["A"]["n10"]
+        pre = n10 is not None and ni is not None and n10 <= ni
+        before += int(pre)
+        print(f"  {s}: deep node {ni} | A reaches 10% at node {n10} -> "
+              f"{'10% reached BEFORE intervention' if pre else 'intervention first'}")
+    print(f"  10% crossing before the deep intervention on {before}/{len(seeds)} instances")
+    tie_deep = sum(len({early_key(F[s][a]) for a in DEEP}) < 3 for s in seeds)
+    tie_root = sum(len({early_key(F[s][a]) for a in ROOT}) < 3 for s in seeds)
+    print(f"  instances with tied early keys: deep {{A,E,F}} {tie_deep}/{len(seeds)}, "
+          f"root {{A,B,C}} {tie_root}/{len(seeds)} (ties resolve to A)")
+
+    print("\n== Supplementary: both portfolios selected by LB at 128 nodes ==")
+    sel2 = {s: {g: max(arms, key=lambda a: F[s][a][f"p{EARLY}"]) for g, arms in (("root", ROOT), ("deep", DEEP))}
+            for s in seeds}
+    print("  picks:", {s: (sel2[s]["root"], sel2[s]["deep"]) for s in seeds})
+    compare("root-best vs deep-best (LB128)", lambda s: F[s][sel2[s]["root"]], lambda s: F[s][sel2[s]["deep"]])
+    compare("root-best vs v3 (LB128)", lambda s: F[s][sel2[s]["root"]], lambda s: F[s]["A"])
+    compare("deep-best vs v3 (LB128)", lambda s: F[s][sel2[s]["deep"]], lambda s: F[s]["A"])
+
+    print("\n== Supplementary: ordinary iterations from 10% to 20% (work after the selection signal) ==")
+    def w1020(f):
+        return None if f["it10"] is None or f["it20"] is None else f["it20"] - f["it10"]
+    for name, pk in (("selection by it10", sel), ("selection by LB128", sel2)):
+        for x, y in (("root", "deep"), ("root", None), ("deep", None)):
+            pairs = [(w1020(F[s][pk[s][x]]), w1020(F[s][pk[s][y]] if y else F[s]["A"])) for s in seeds]
+            pairs = [(a_, b_) for a_, b_ in pairs if a_ and b_]
+            if not pairs:
+                continue
+            rat = np.array([a_ / b_ for a_, b_ in pairs])
+            print(f"  {name:19s} {x}-best vs {y + '-best' if y else 'v3'}: ratio {np.exp(np.mean(np.log(rat))):.3f} "
+                  f"(W/L {int((rat < 1).sum())}/{int((rat > 1).sum())}, n {len(rat)})")
+    for a in "BCDEF":
+        pairs = [(w1020(F[s][a]), w1020(F[s]["A"])) for s in seeds]
+        rat = np.array([a_ / b_ for a_, b_ in pairs if a_ and b_])
+        if len(rat):
+            print(f"  arm {a} vs v3: ratio {np.exp(np.mean(np.log(rat))):.3f} (W/L {int((rat < 1).sum())}/{int((rat > 1).sum())})")
+
     print("\n== Persistence of action quality (within instance) ==")
     for grp, arms in (("root {A,B,C}", ROOT), ("deep {A,E,F}", DEEP), ("all six", tuple("ABCDEF"))):
         rho5, rho2, reg5, reg2, rev5, rev2, spread = [], [], [], [], [], [], []
