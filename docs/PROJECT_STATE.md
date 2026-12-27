@@ -430,6 +430,25 @@ continuation sensitivity and data size are not isolated), and the oracle is
 the best choice under one continuation heuristic, not an upper bound on all
 lookahead.
 
+**Hard tier vs SCIP (Track A, 2026-12-27, `results/v3_hard/hard.jsonl`):**
+1000×2000, 600 s, 15 instances (seeds 0/2/3 × 5), cloud CPU, 4 workers, all
+rows in one batch (one crashed job — caused by editing solver code mid-run —
+removed and rerun). Primal gap vs best row.
+| row | primal | proven | LB | PI | nodes |
+|---|---|---|---|---|---|
+| PC-0 | 2.14% | 31.33% | 46.58 | 0.029 | 3,085 |
+| hybrid d≤6 | 2.75% | 31.06% | 47.05 | 0.043 | 2,354 |
+| **hybrid d≤6 + periodic LP dives** | **0.32%** | **29.42%** | 47.02 | **0.005** | 2,263 |
+| SCIP default | 4.27% | 34.33% | 45.47 | 0.069 | 1,332 |
+- **hybrid + periodic LP dives vs SCIP: primal, proven gap, primal integral
+  and lower bound all better on 15/15 (p = 6e-5 each).**
+- vs PC-0: primal 14/15 (p = 0.008), proven gap 14/15 (p = 0.003), PI
+  14/15, LB 15/15.
+- plain hybrid vs SCIP: proven gap and LB 15/15, PI 14/15, primal 11/15
+  (p = 0.015); vs PC-0: LB 15/15 but PI worse (1/14) — the dives supply the
+  incumbents. All incumbents feasible; nobody closes an instance.
+(SCIP PI uses the corrected trace.)
+
 **HiGHS state carry-over and transition ambiguity (2026-12-27):** while
 building the Track B pilot, speculative LP probes on the main HiGHS object
 changed the search even with unchanged branching decisions (39 vs 31 and 51
