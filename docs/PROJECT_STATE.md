@@ -591,6 +591,25 @@ early-detectable change in computational work on medium.** Per the agreed
 decision table: move to interventions with larger effect — sequences /
 policies of decisions, or cut interventions.
 
+**Cut-intervention smoke test (2026-12-28, `tools/cut_smoke.py`,
+`results/cut_smoke/{medium,hard}.json`):** root pools on the test-1 medium
+instances (750030–750039; reference = 2,000-node v3 run) and 3 hard.
+| medium, mean of 10 | % of (U − L0) | % of 2,000-node branching progress |
+|---|---|---|
+| Gomory, all 50 (all violated) | 0.13% | 0.38% |
+| zero-half, all (~12 cuts) | 0.30% | 0.90% |
+| zero-half top-8 by efficacy | 0.28% | 0.85% |
+| Gomory + zero-half | 0.33% | 0.99% |
+| zero-half, 10 rounds (~17 cuts) | 0.40% (max 0.76%) | 1.16% (max 2.4%) |
+Gomory cuts are 99.9% dense and near-duplicates (median max cosine 0.97);
+top-8 = all 50. Hard: **no** violated zero-half cuts at the root; Gomory lift
+≈ 0.005 absolute. No cut invalid at the reference incumbent. → On medium/hard
+the entire available pool moves the bound by ~1% of what 2,000 nodes of
+branching do; differences *between* selection rules are smaller still
+(≤ 0.2% of the gap). The planned 7-arm cut pilot has no measurable headroom
+with these separators on these tiers (matches the 2026-12-09/11 findings);
+easy is the only tier where cuts matter (13% root gap, −31% nodes).
+
 **Track B literature review (Codex, 2026-12-27, archived in
 `agent-bridge/archive/2026-12-27-trackb-world-model-review/`):** recommends
 keeping Track B on branching: a basis-conditioned sibling-response model
