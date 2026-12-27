@@ -88,7 +88,7 @@ def main(path):
             for s in seeds if all(s in feats[r] for r in RAND)}
 
     order = [r for r in ["tbm_v3", "rand_mean", "tbm_rtop5a", "tbm_rtop5b", "tbm_sb",
-                         "tbm_sbmin", "tbm_2step", "tbm_lds"] if r in feats]
+                         "tbm_sbmin", "tbm_2step", "tbm_lds", "tbm_2prod"] if r in feats]
 
     print(f"n instances = {len(seeds)}\n")
     print("== Primary: LB after 2000 nodes vs v3 ==")

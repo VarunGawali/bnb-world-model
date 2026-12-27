@@ -9,6 +9,7 @@ tbm_sb        20   +0.0029    +0.06% [ -0.44,  +0.56] 10/10   0.784
 tbm_sbmin     20   -0.1336    -2.27% [ -2.85,  -1.69]  2/18   0.000
 tbm_2step     20   -0.1118    -1.89% [ -2.47,  -1.36]  1/19   0.000
 tbm_lds       20   -0.1185    -2.01% [ -2.44,  -1.57]  0/20   0.000
+tbm_2prod     20   -0.0191    -0.34% [ -0.93,  +0.36]  5/15   0.076
 
 == Secondary: means per arm ==
 arm                auc     lb100     lb250     lb500    lb1000    lb2000       gap       obj      open lp_solves  lp_iters   spec_lp spec_iters spec_unres      wall
@@ -20,6 +21,7 @@ tbm_sb          0.2344      51.6     52.34     52.87      53.4     53.96    0.17
 tbm_sbmin       0.2292      51.5     52.26     52.77     53.28     53.82    0.1765     65.41      2001      2000 6.705e+05      1267 7.731e+05         0     173.9
 tbm_2step       0.2292     51.48     52.25     52.77     53.28     53.84    0.1845      66.1      2001      2000 6.707e+05      3795  2.29e+06         0     302.6
 tbm_lds         0.2293      51.5     52.27     52.78     53.28     53.84    0.1759     65.41      2001      2000 6.697e+05      5021  3.04e+06         0       405
+tbm_2prod       0.2318     51.48     52.26      52.8     53.36     53.94    0.1768     65.58      2001      2000 6.529e+05      3468 2.064e+06         0     267.9
 
 == Decisions changed (shallow nodes) ==
 rand_mean    rerank nodes 2477, changed 84.2%, fallback 0
@@ -29,6 +31,7 @@ tbm_sb       rerank nodes 2427, changed 58.0%, fallback 0
 tbm_sbmin    rerank nodes 2534, changed 74.9%, fallback 0
 tbm_2step    rerank nodes 2530, changed 74.8%, fallback 0
 tbm_lds      rerank nodes 2534, changed 75.8%, fallback 0
+tbm_2prod    rerank nodes 2312, changed 68.3%, fallback 0
 
 == AUC and LB checkpoints vs v3 (paired) ==
 auc     rand_mean    mean d -0.0078  W/L 0/20  p 0.000
@@ -38,6 +41,7 @@ auc     tbm_sb       mean d +0.0013  W/L 14/6  p 0.040
 auc     tbm_sbmin    mean d -0.0039  W/L 2/18  p 0.000
 auc     tbm_2step    mean d -0.0039  W/L 1/19  p 0.000
 auc     tbm_lds      mean d -0.0038  W/L 0/20  p 0.000
+auc     tbm_2prod    mean d -0.0013  W/L 9/11  p 0.154
 lb100   rand_mean    mean d -0.1594  W/L 1/19  p 0.000
 lb100   tbm_rtop5a   mean d -0.1692  W/L 1/19  p 0.000
 lb100   tbm_rtop5b   mean d -0.1496  W/L 1/19  p 0.000
@@ -45,6 +49,7 @@ lb100   tbm_sb       mean d +0.0932  W/L 16/4  p 0.001
 lb100   tbm_sbmin    mean d +0.0002  W/L 12/8  p 0.648
 lb100   tbm_2step    mean d -0.0222  W/L 10/10  p 0.674
 lb100   tbm_lds      mean d -0.0011  W/L 10/10  p 0.927
+lb100   tbm_2prod    mean d -0.0237  W/L 5/15  p 0.154
 lb250   rand_mean    mean d -0.1812  W/L 0/20  p 0.000
 lb250   tbm_rtop5a   mean d -0.1950  W/L 0/20  p 0.000
 lb250   tbm_rtop5b   mean d -0.1675  W/L 0/20  p 0.000
@@ -52,6 +57,7 @@ lb250   tbm_sb       mean d +0.0468  W/L 16/4  p 0.001
 lb250   tbm_sbmin    mean d -0.0344  W/L 5/15  p 0.017
 lb250   tbm_2step    mean d -0.0397  W/L 5/15  p 0.006
 lb250   tbm_lds      mean d -0.0276  W/L 7/13  p 0.053
+lb250   tbm_2prod    mean d -0.0284  W/L 7/13  p 0.294
 lb500   rand_mean    mean d -0.1561  W/L 1/19  p 0.000
 lb500   tbm_rtop5a   mean d -0.1650  W/L 1/19  p 0.000
 lb500   tbm_rtop5b   mean d -0.1473  W/L 1/19  p 0.000
@@ -59,6 +65,7 @@ lb500   tbm_sb       mean d +0.0470  W/L 15/5  p 0.004
 lb500   tbm_sbmin    mean d -0.0477  W/L 4/16  p 0.001
 lb500   tbm_2step    mean d -0.0544  W/L 4/16  p 0.000
 lb500   tbm_lds      mean d -0.0462  W/L 4/16  p 0.001
+lb500   tbm_2prod    mean d -0.0174  W/L 9/11  p 0.812
 lb1000  rand_mean    mean d -0.1722  W/L 0/20  p 0.000
 lb1000  tbm_rtop5a   mean d -0.1747  W/L 0/20  p 0.000
 lb1000  tbm_rtop5b   mean d -0.1698  W/L 1/19  p 0.000
@@ -66,3 +73,4 @@ lb1000  tbm_sb       mean d +0.0237  W/L 15/5  p 0.058
 lb1000  tbm_sbmin    mean d -0.1030  W/L 1/19  p 0.000
 lb1000  tbm_2step    mean d -0.1011  W/L 0/20  p 0.000
 lb1000  tbm_lds      mean d -0.0982  W/L 0/20  p 0.000
+lb1000  tbm_2prod    mean d -0.0202  W/L 8/12  p 0.231

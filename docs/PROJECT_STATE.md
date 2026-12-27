@@ -470,6 +470,7 @@ LB after 2,000 nodes paired vs v3 (screen: ≥ 5% extra closure, CI excl. 0).
 | B-min | −2.3% [−2.9, −1.7] | 2/18 | <0.001 | 12/8 | 2/18 | 75% | 1,267 | 174 s |
 | exact two-step | −1.9% [−2.5, −1.4] | 1/19 | <0.001 | 10/10 | 1/19 | 75% | 3,795 | 303 s |
 | two-step + 1 discrepancy | −2.0% [−2.4, −1.6] | 0/20 | <0.001 | 10/10 | 0/20 | 76% | 5,021 | 405 s |
+| two-step **product** (exploratory, added 2026-12-28) | −0.34% [−0.9, +0.4] | 5/15 | 0.08 | 5/15 | 9/11 | 68% | 3,468 | 268 s |
 → **No arm passes the screen. Unlike easy, medium is not flat:** v3's
 ranking matters (random top-5 loses on 20/20), v3 ≈ its teacher (exact SB)
 at 2,000 nodes (SB only leads early, fading by 1,000 nodes), and **deeper
@@ -478,7 +479,11 @@ one-step SB/v3** from 250 nodes on. So better prediction of future child
 bounds — the current dynamics target — has no headroom here; per the agreed
 plan, the next step is to revisit the world-model target (subtree work,
 global tree dynamics, cut interventions). Wall times inflated by
-state-cleared probes (~50 ms vs ~7 ms warm). (Spec-LP column corrected
+state-cleared probes (~50 ms vs ~7 ms warm). **Two-step product follow-up (exploratory):** vs two-step min +1.55%
+[+1.0, +2.1], 16/4, p = 1e-4; vs one-step SB −0.40% [−0.9, +0.1], 8/12,
+p = 0.19. → The two-step loss came from the min aggregation; with the product
+rule a second step adds nothing over one-step SB (and SB ≈ v3). No evidence
+that deeper LP-bound lookahead helps here. (Spec-LP column corrected
 2026-12-28; first version was divided by 20 twice — caught by Codex.)
 
 **Hard tier vs SCIP (Track A, 2026-12-27, `results/v3_hard/hard.jsonl`):**
