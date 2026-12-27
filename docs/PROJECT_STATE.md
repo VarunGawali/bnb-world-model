@@ -430,6 +430,34 @@ continuation sensitivity and data size are not isolated), and the oracle is
 the best choice under one continuation heuristic, not an upper bound on all
 lookahead.
 
+**Locality diagnostic for incremental graph dynamics (2026-12-27,
+`tools/locality_check.py`, `results/locality/{medium,easy}.json`):** 24
+LP-dive transitions per tier (3 fresh instances), child vs parent, grouped by
+bipartite distance from the fixed column j (d2 = columns sharing a row with j).
+| | medium | easy |
+|---|---|---|
+| columns within distance 2 of j | 75% | 40% |
+| rows within distance 3 | 94% | — |
+| LP value changes: d2 / d4+ columns | 8.7% / 9.2% | 12.9% / 12.0% |
+| reduced cost changes: d2 / d4+ | 88% / 87% | 80% / 79% |
+| embedding rel. change (median) d2 / d4+ | 0.13 / 0.10 | 0.20 / 0.14 |
+|   structural part (new bounds, old LP) d2 / d4+ | 0.02 / 0.00 | 0.06 / 0.00 |
+|   LP-induced part d2 / d4+ | 0.12 / 0.10 | 0.18 / 0.14 |
+| head top-1 agreement with full re-encode: copy | 0.58 | 0.54 |
+|   update only d ≤ 2 columns | 0.71 | 0.79–0.83 |
+|   structural-only encoding | 0.54 | 0.71 |
+| encoder time / message passing share | 252 ms / 238 ms (5 GATv2 layers ≈ 48 ms each; pool 1 ms) | 14.8 ms |
+→ **Changes are not local.** At 5% density one hop reaches 75% of the
+medium graph; LP re-optimisation changes reduced costs on ~87% of columns
+regardless of distance, and embedding changes are almost as large far from j
+as near it. The exactly computable structural change is small (0.00–0.06);
+almost all change is LP-induced and global. A selective update of the d ≤ 2
+neighbourhood recovers more decisions than copying (0.71 vs 0.58 top-1) but
+must recompute ~75% of the graph, so it saves ≤ 25% of the encoder. **No
+promising basis for incremental graph dynamics on these instances.** The
+encoder cost is message passing over the full graph; speed-ups would come
+from a smaller/shallower encoder or GPU, not from dynamics.
+
 **LP-free diving audit (2026-12-27, cloud CPU, 1 thread, 3 fresh instances
 per tier, medians per dive step):**
 | per step | medium | easy |
