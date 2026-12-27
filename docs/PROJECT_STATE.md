@@ -430,6 +430,31 @@ continuation sensitivity and data size are not isolated), and the oracle is
 the best choice under one continuation heuristic, not an upper bound on all
 lookahead.
 
+**Track B pilot — value of exact lookahead at shallow nodes (2026-12-27,
+`results/trackb_pilot/easy_dev.jsonl`, group `trackb`):** 20 fresh easy
+dev instances (seeds 750000–750019), hybrid d ≤ 3, v3 top-5 reranked at every
+node of depth ≤ 3 (probes isolated, time-budgeted). All arms optimal with
+identical objectives; 0 unresolved probes, 0 fallbacks.
+| arm | SGM nodes | ratio vs v3 [95% CI] | b/w | decisions changed | spec LPs | time (excl. rerank) |
+|---|---|---|---|---|---|---|
+| v3 hybrid | 424 | 1 | – | – | 0 | 2.71 s |
+| exact SB top-5 (product) | 430 | 1.01 [0.94, 1.10] | 8/12 | 190/291 | 146 | 3.80 (2.72) s |
+| B-min (one-step min frontier) | 427 | 1.01 [0.94, 1.08] | 10/8 | 193/298 | 149 | 3.94 (2.86) s |
+| tableau estimate | 467 | 1.10 [1.00, 1.22] | 6/14 | 238/294 | 0 | 2.99 (2.93) s |
+| exact two-step | 427 | 1.01 [0.94, 1.07] | 11/9 | 207/300 | 448 | 6.21 (3.02) s |
+| two-step + 1 discrepancy | 424 | 1.00 [0.93, 1.08] | 12/8 | 200/300 | 582 | 6.76 (2.80) s |
+| two-step + random alternative | 423 | 1.00 [0.93, 1.07] | 10/10 | 213/300 | 587 | 6.67 (2.79) s |
+Pairwise (nodes): B-min vs SB 0.995 (p = 0.48); tableau vs SB 1.08 (p = 0.49);
+two-step vs B-min 0.998 (p = 0.72); discrepancy vs two-step 0.994 (p = 0.25);
+discrepancy vs random 1.001 (p = 0.32). Discrepancy skip saved 168 of 1,500
+alternative evaluations.
+→ **Clean null on easy: exact lookahead changes 65–80% of the shallow
+decisions but not the tree size** (no arm near the 5% screen; CIs mostly
+exclude ≥ 7% savings). Among v3's top 5, the shallow choice barely matters
+for proof effort here. Easy trees are small (~424 nodes, ≤ 15 reranked
+decisions per instance), so the decisive test is medium, where the bound at
+fixed effort is the target.
+
 **Hard tier vs SCIP (Track A, 2026-12-27, `results/v3_hard/hard.jsonl`):**
 1000×2000, 600 s, 15 instances (seeds 0/2/3 × 5), cloud CPU, 4 workers, all
 rows in one batch (one crashed job — caused by editing solver code mid-run —

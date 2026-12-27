@@ -1,0 +1,193 @@
+{
+  "args": {
+    "tier": "easy",
+    "seeds": [
+      750000,
+      750001,
+      750002,
+      750003,
+      750004,
+      750005,
+      750006,
+      750007,
+      750008,
+      750009,
+      750010,
+      750011,
+      750012,
+      750013,
+      750014,
+      750015,
+      750016,
+      750017,
+      750018,
+      750019
+    ],
+    "n_instances": 1,
+    "first_instance": 0,
+    "group": "trackb",
+    "rows_include": null,
+    "rows": "/home/user/bnb-world-model/configs/benchmark_rows.yaml",
+    "time_limit": 120.0,
+    "node_limit": 100000,
+    "checkpoint": "checkpoints/v3/joint/phase4_best.pt",
+    "device": "cpu",
+    "workers": 4,
+    "reference": null,
+    "save_solutions": false,
+    "out": "results/trackb_pilot/easy_dev.jsonl",
+    "dry_run": false
+  },
+  "provenance": {
+    "commit": "913ff0a23c6648a6dbabf7d0e43e4421d0882dac",
+    "dirty": false,
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "cpu": "x86_64",
+    "n_cpu": 4,
+    "numpy": "2.5.3",
+    "torch": "2.15.0+cu132",
+    "highspy": "installed",
+    "pyscipopt": "6.3.0"
+  },
+  "rows": {
+    "hybrid_d3": [
+      "neural",
+      {
+        "exact": true,
+        "node_selection": "bound",
+        "primal_heuristic": true,
+        "primal_heuristic_every": 50,
+        "ors_cascade": false,
+        "katz_weight": 0.0,
+        "cut_pool_max": 200,
+        "cut_budget_cap": 200,
+        "branch_mode": "hybrid",
+        "neural_max_depth": 3,
+        "cut_mode": "none",
+        "size_weight": 0.0,
+        "ctg_weight": 0.0
+      }
+    ],
+    "hybrid_d3_sb5": [
+      "neural",
+      {
+        "exact": true,
+        "node_selection": "bound",
+        "primal_heuristic": true,
+        "primal_heuristic_every": 50,
+        "ors_cascade": false,
+        "katz_weight": 0.0,
+        "cut_pool_max": 200,
+        "cut_budget_cap": 200,
+        "branch_mode": "hybrid",
+        "neural_max_depth": 3,
+        "cut_mode": "none",
+        "size_weight": 0.0,
+        "ctg_weight": 0.0,
+        "shallow_rerank": "sb",
+        "rerank_k": 5
+      }
+    ],
+    "hybrid_d3_sbmin5": [
+      "neural",
+      {
+        "exact": true,
+        "node_selection": "bound",
+        "primal_heuristic": true,
+        "primal_heuristic_every": 50,
+        "ors_cascade": false,
+        "katz_weight": 0.0,
+        "cut_pool_max": 200,
+        "cut_budget_cap": 200,
+        "branch_mode": "hybrid",
+        "neural_max_depth": 3,
+        "cut_mode": "none",
+        "size_weight": 0.0,
+        "ctg_weight": 0.0,
+        "shallow_rerank": "sbmin",
+        "rerank_k": 5
+      }
+    ],
+    "hybrid_d3_tab5": [
+      "neural",
+      {
+        "exact": true,
+        "node_selection": "bound",
+        "primal_heuristic": true,
+        "primal_heuristic_every": 50,
+        "ors_cascade": false,
+        "katz_weight": 0.0,
+        "cut_pool_max": 200,
+        "cut_budget_cap": 200,
+        "branch_mode": "hybrid",
+        "neural_max_depth": 3,
+        "cut_mode": "none",
+        "size_weight": 0.0,
+        "ctg_weight": 0.0,
+        "shallow_rerank": "tableau",
+        "rerank_k": 5
+      }
+    ],
+    "hybrid_d3_2step5": [
+      "neural",
+      {
+        "exact": true,
+        "node_selection": "bound",
+        "primal_heuristic": true,
+        "primal_heuristic_every": 50,
+        "ors_cascade": false,
+        "katz_weight": 0.0,
+        "cut_pool_max": 200,
+        "cut_budget_cap": 200,
+        "branch_mode": "hybrid",
+        "neural_max_depth": 3,
+        "cut_mode": "none",
+        "size_weight": 0.0,
+        "ctg_weight": 0.0,
+        "shallow_rerank": "twostep",
+        "rerank_k": 5
+      }
+    ],
+    "hybrid_d3_lds5": [
+      "neural",
+      {
+        "exact": true,
+        "node_selection": "bound",
+        "primal_heuristic": true,
+        "primal_heuristic_every": 50,
+        "ors_cascade": false,
+        "katz_weight": 0.0,
+        "cut_pool_max": 200,
+        "cut_budget_cap": 200,
+        "branch_mode": "hybrid",
+        "neural_max_depth": 3,
+        "cut_mode": "none",
+        "size_weight": 0.0,
+        "ctg_weight": 0.0,
+        "shallow_rerank": "twostep_lds",
+        "rerank_k": 5
+      }
+    ],
+    "hybrid_d3_rand5": [
+      "neural",
+      {
+        "exact": true,
+        "node_selection": "bound",
+        "primal_heuristic": true,
+        "primal_heuristic_every": 50,
+        "ors_cascade": false,
+        "katz_weight": 0.0,
+        "cut_pool_max": 200,
+        "cut_budget_cap": 200,
+        "branch_mode": "hybrid",
+        "neural_max_depth": 3,
+        "cut_mode": "none",
+        "size_weight": 0.0,
+        "ctg_weight": 0.0,
+        "shallow_rerank": "twostep_rand",
+        "rerank_k": 5
+      }
+    ]
+  }
+}
