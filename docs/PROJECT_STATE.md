@@ -430,6 +430,23 @@ continuation sensitivity and data size are not isolated), and the oracle is
 the best choice under one continuation heuristic, not an upper bound on all
 lookahead.
 
+**HiGHS state carry-over and transition ambiguity (2026-12-27):** while
+building the Track B pilot, speculative LP probes on the main HiGHS object
+changed the search even with unchanged branching decisions (39 vs 31 and 51
+vs 53 nodes on two 100×200 instances): HiGHS keeps internal state between
+runs, so later node LPs land on different, equally optimal vertices. Fixed
+for the pilot (probes on a separate instance, `clearSolver()` before each;
+`tests/test_shallow_rerank.py::test_probes_do_not_change_the_search`).
+**Implication (open hypothesis, not a conclusion):** all dynamics training
+transitions were collected on one HiGHS object with solve history, so
+vertex-dependent targets (x*, duals, fractional set, next embedding) may be
+partly history-dependent, while objective values are not. Possible
+contributor to the dynamics failures; motivates value-/decision-equivalent
+targets. **Queued diagnostic (after the hard run and pilot):** same parent +
+same intervention, children solved under different valid initialisations /
+histories; measure objective variation, fractional-set Jaccard, primal/dual
+differences, embedding differences, policy and SB agreement on the child.
+
 **Track B literature review (Codex, 2026-12-27, archived in
 `agent-bridge/archive/2026-12-27-trackb-world-model-review/`):** recommends
 keeping Track B on branching: a basis-conditioned sibling-response model
