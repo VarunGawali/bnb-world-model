@@ -47,6 +47,16 @@ rows:
   hybrid_d3_sbmin5: {solver: neural, branch_mode: hybrid, neural_max_depth: 3, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, shallow_rerank: sbmin, rerank_k: 5}
   hybrid_d3_lds5:   {solver: neural, branch_mode: hybrid, neural_max_depth: 3, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, shallow_rerank: twostep_lds, rerank_k: 5}
   hybrid_d3_rand5:  {solver: neural, branch_mode: hybrid, neural_max_depth: 3, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, shallow_rerank: twostep_rand, rerank_k: 5}
+  hybrid_d6_sb5:    {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, shallow_rerank: sb, rerank_k: 5}
+  hybrid_d6_2step5: {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, shallow_rerank: twostep, rerank_k: 5}
+  hybrid_d6_lds5:   {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, shallow_rerank: twostep_lds, rerank_k: 5}
+  tbm_v3:      {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, trace_every: 0.5}
+  tbm_rtop5a:  {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, trace_every: 0.5, shallow_rerank: rand_top5, rerank_seed: 1}
+  tbm_rtop5b:  {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, trace_every: 0.5, shallow_rerank: rand_top5, rerank_seed: 2}
+  tbm_sb:      {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, trace_every: 0.5, shallow_rerank: sb}
+  tbm_sbmin:   {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, trace_every: 0.5, shallow_rerank: sbmin}
+  tbm_2step:   {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, trace_every: 0.5, shallow_rerank: twostep}
+  tbm_lds:     {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, trace_every: 0.5, shallow_rerank: twostep_lds}
   hybrid_d6_lp4:   {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, root_dive: lp4}
   hybrid_d6_learn: {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, root_dive: learned, dive_refresh: 2}
   hybrid_d6_lp4_p:   {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, root_dive: lp4, dive_every: 200, dive_time_frac: 0.1}
@@ -102,5 +112,7 @@ groups:
   primal:    [hybrid_d6, hybrid_d6_lp4, hybrid_d6_learn, scip_default]
   primal_periodic: [hybrid_d6_lp4_p, hybrid_d6_learn_p]
   # Track B pilot: shallow reranking of the v3 top 5
+  trackb_medium: [tbm_v3, tbm_rtop5a, tbm_rtop5b, tbm_sb, tbm_sbmin, tbm_2step]
+  trackb_medium_lds: [tbm_lds]
   trackb: [hybrid_d3, hybrid_d3_sb5, hybrid_d3_sbmin5, hybrid_d3_tab5, hybrid_d3_2step5, hybrid_d3_lds5, hybrid_d3_rand5]
   cuts:      [paper_policy, cuts_random, cuts_violation, cuts_attention]

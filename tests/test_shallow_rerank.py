@@ -24,13 +24,13 @@ def test_rerank_arms_exact_and_counted():
     opt = ClassicalBnBSolver(SolverConfig(time_limit=120, node_limit=50000), sb_init=4, eta=4).solve(A, b, c).objective
     torch.manual_seed(0)
     m = BnBWorldModel().eval()
-    for mode in ("sb", "sbmin", "tableau", "twostep", "twostep_lds", "twostep_rand"):
+    for mode in ("sb", "sbmin", "tableau", "twostep", "twostep_lds", "twostep_rand", "rand_top5"):
         s = NeuralBnBSolver(m, torch.device("cpu"), _cfg(shallow_rerank=mode))
         r = s.solve(A, b, c)
         assert r.status == "optimal" and abs(r.objective - opt) < 1e-6, mode
         d = s._diag
         assert d["rerank_nodes"] > 0
-        if mode == "tableau":
+        if mode in ("tableau", "rand_top5"):
             assert d.get("spec_lp", 0) == 0
         else:
             assert d["spec_lp"] > 0

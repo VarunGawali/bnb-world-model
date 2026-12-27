@@ -459,6 +459,7 @@ class NeuralBnBSolver:
     def _lp_init(self):
         self._lp = LPBackend(self._highs, self._A, self._b, self._c)
         self._spec_backend = None
+        self._rerank_rng = None
 
     def _lp_solve(self, vlb, vub, warm_basis, time_limit: float = 1e30) -> _LP:
         res = self._lp.solve(vlb, vub, warm_basis, time_limit=time_limit)
@@ -740,10 +741,12 @@ class NeuralBnBSolver:
 
         rng = getattr(self, "_rerank_rng", None)
         if rng is None:
-            rng = self._rerank_rng = np.random.default_rng(12345)
+            rng = self._rerank_rng = np.random.default_rng(cfg.rerank_seed)
 
         scores = {}
-        if mode == "tableau":
+        if mode == "rand_top5":                         # control: uniform choice in the top-k
+            scores = {int(rng.choice(top)): (1.0,)}
+        elif mode == "tableau":
             g = self._tableau_gains(lp, top, node, (U - v) if np.isfinite(U) else BIG)
             if g is not None:
                 scores = {j: (max(a, 1e-6) * max(b, 1e-6),) for j, (a, b) in zip(top, g)}

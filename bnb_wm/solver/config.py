@@ -60,6 +60,7 @@ class SolverConfig:
     # pseudocosts or node bases; their count/iterations/time are recorded apart.
     shallow_rerank: str = "none"
     rerank_k: int = 5
+    rerank_seed: int = 12345           # rand_top5: RNG seed
     dive_every: int = 0
     dive_time_frac: float = 0.10
 
