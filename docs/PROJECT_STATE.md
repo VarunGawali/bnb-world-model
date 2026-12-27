@@ -430,6 +430,27 @@ continuation sensitivity and data size are not isolated), and the oracle is
 the best choice under one continuation heuristic, not an upper bound on all
 lookahead.
 
+**Step 5 — self-generated trajectory supervision, easy (2026-12-27,
+`tools/self_traj.py`, `results/self_traj/easy/`):** AggreVaTe/LOLS-style,
+paired design (shared roll-in 70/20/10 exploration, shared states and
+candidates = union of each arm's top 2, each arm continues with ITSELF),
+encoder + dynamics frozen, 3 rounds × 2,004 shared states, 2 training seeds,
+whole dives on 30 fresh easy instances after every round.
+| imag+x vs copy+x | seed A | seed B |
+|---|---|---|
+| round 1 | −0.45% (p = 0.30) | −0.72% (18/7, p = 0.03) |
+| round 2 | −0.27% (p = 0.48) | +0.01% (p = 0.83) |
+| round 3 | −0.11% (p = 0.66) | −0.29% (p = 0.34) |
+copy+imag+x vs copy+copy+x: +0.09 / −0.03, +0.51 / −0.10, +0.04 / −0.33 (all n.s.).
+Pooled over all 6 trained controllers per arm (post-hoc, decided after
+seeing 5/6 negative means; `pooled_eval.json`): **imag+x vs copy+x −0.35%,
+better 21/30, p = 0.03**; copy+imag+x vs copy+copy+x −0.09% (p = 0.54);
+imag+x vs head_cc −0.38% (p = 0.51) — not better than the deployed dive.
+Dive time: imag+x 0.31 s vs copy+x 0.23 s (round 3).
+→ First small positive signal for imagined inputs (easy only, post-hoc
+pooled, the I2A-style arm shows nothing, no gain over the existing head).
+Medium pilot running.
+
 **Step 1b — imagination-trained controllers in whole dives (2026-12-26,
 `controller_ablation.py dive`, `results/controller_ablation/dive_*.json`):**
 controllers from step 1 (seed 0) in whole LP-assisted dives, refresh 2, same
