@@ -430,6 +430,26 @@ continuation sensitivity and data size are not isolated), and the oracle is
 the best choice under one continuation heuristic, not an upper bound on all
 lookahead.
 
+**LP-free diving audit (2026-12-27, cloud CPU, 1 thread, 3 fresh instances
+per tier, medians per dive step):**
+| per step | medium | easy |
+|---|---|---|
+| warm-started LP re-solve | 6.7 ms | 2.0 ms |
+| encoder call | 251 ms | 14.8 ms |
+| dynamics step (1 candidate) | 4.7 ms | 2.3 ms |
+| head scoring | 1.5 ms | 0.5 ms |
+| greedy cost/coverage step | 0.5 ms | 0.15 ms |
+Steps per dive 39 / 27; fractional (LP) candidates 80 / 47 vs LP-free
+candidates (columns covering an uncovered row) 907 / 353.
+LP dependencies in the current dives: candidate set (fractional columns),
+LP value feature (x_j), encoder input (LP solution features), stopping
+(exact coverage check, LP-free), repair (exact, LP-free).
+→ **A dynamics step costs about as much as the LP re-solve it would
+replace**; all LP solves together are ~0.26 s of a ~6 s CPU medium dive
+(the encoder dominates). Removing LPs also removes the strongest signal
+(LP value) and grows the candidate set ~11×. LP-free diving therefore has
+almost no computational saving to offer on this problem.
+
 **Step 5c — where the medium pilot's advantage comes from (2026-12-27,
 `tools/self_traj_ablate.py`, `results/self_traj/ablate_medium_s{1,2}/`):**
 28 controllers retrained on the pilot's 200 shared states (inputs × labels,
