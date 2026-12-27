@@ -430,6 +430,27 @@ continuation sensitivity and data size are not isolated), and the oracle is
 the best choice under one continuation heuristic, not an upper bound on all
 lookahead.
 
+**Step 5b — self-trajectory medium pilot (2026-12-27,
+`results/self_traj/medium_pilot/`):** same design, 1 round × 200 shared
+states (training seeds 1300), whole dives on 30 fresh medium (740100–740129).
+| comparison | round 0 (step-1 ctrl) | round 1 seed A | round 1 seed B |
+|---|---|---|---|
+| copy+imag+x vs copy+copy+x | −0.87% (20/10, p = 0.06) | **−1.86% (23/7, p = 1e-4)** | **−2.11% (22/8, p = 3e-4)** |
+| imag+x vs copy+x | −0.00% | −0.99% (19/11, p = 0.07) | −0.75% (p = 0.19) |
+| imag+x vs head_cc | +1.04% | +0.71% (p = 0.28) | +1.21% (p = 0.10) |
+| copy+imag+x vs head_cc | +0.58% | +0.83% (p = 0.04) | +0.40% (p = 0.36) |
+Gap to best row (row sets differ by round, so compare within a round):
+round 1 head 1.53%, copy+x 3.29/3.54%, imag+x 2.21/2.72%, copy+imag+x
+2.35/1.92%, copy+copy+x 4.32/4.16%.
+→ **With identical data, capacity and training, controllers that see
+imagined states clearly beat their no-dynamics controls on medium (both
+seeds, p ≤ 3e-4).** Caveats: only 200 states; the no-dynamics controllers
+got worse after self-training (copy+copy+x 3.1 → 4.2–4.3%) while the
+imagination arms held steady or improved — the gap may be robustness of
+imagined inputs rather than a better controller; no self-trained controller
+beats the deployed head_cc yet. Next: full medium run (1,000 states × 2
+rounds) — needs tyrone (≈ 6 h on this CPU).
+
 **Step 5 — self-generated trajectory supervision, easy (2026-12-27,
 `tools/self_traj.py`, `results/self_traj/easy/`):** AggreVaTe/LOLS-style,
 paired design (shared roll-in 70/20/10 exploration, shared states and
