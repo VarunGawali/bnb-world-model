@@ -563,6 +563,34 @@ effects appear only through the solved child bounds. Citations not checked
 (arXiv unreachable from the cloud). Proposed CPU test 1 (force v3 rank 1/2/5
 at the root, 128 nodes, replay early winner to 500) under review.
 
+**CPU test 1 — persistence of one early branching intervention (2026-12-28,
+`tools/root_intervention.py`, `tools/root_intervention_analyze.py`,
+`results/root_intervention/medium{.jsonl,_analysis.txt}`):** 10 fresh medium
+dev instances (750030–750039, hash-disjoint from all recorded runs), hybrid
+d ≤ 6, 2,000 nodes, per-node logs. Arms: A v3; B/C v3 rank 2/5 at root; D exact
+SB winner at root (all fractional); E/F v3 rank 2/5 at the first depth-6 node
+(processed at node 12–32). Replay exact (D ≡ A where SB = v3; E/F ≡ A up to
+the intervention). All arms reach 20% of the initial gap.
+- **Screen failed.** Root-best (selected at 128 nodes) vs deep-best: work to
+  20% ratio 1.02 (2/4), LB@500 −0.11 pp (1/5). With selection by LB@128 for
+  both: 0.998 (6/3), LB@500 −0.15 pp (2/7). Work 10%→20% ratio 1.00–1.03.
+- **Single arms vs v3:** B 1.03, C 1.06 (LB@500 1/9), D (exact SB root) 1.03,
+  E 1.00, F 1.00; no alternative root action beats v3's.
+- **No persistence:** Spearman(LB@128, LB@500) +0.15 root / −0.29 deep; the
+  early winner is not the 2,000-node winner on 90% (root) / 70% (deep) of
+  instances. Root actions spread the bound more than deep ones (0.25 vs 0.12
+  pp of initial gap at 2,000 nodes), but the effect is small and not
+  predictable from early progress.
+- **Selection-timing bias (supplementary):** 10% was reached before the deep
+  intervention on 4/10; deep early keys tied on 9/10 (children of the forced
+  node are expanded later under best-bound order), so the original deep
+  portfolio was effectively v3 — hence the LB@128 re-selection, with the same
+  conclusion.
+→ **One isolated branching action does not produce a persistent,
+early-detectable change in computational work on medium.** Per the agreed
+decision table: move to interventions with larger effect — sequences /
+policies of decisions, or cut interventions.
+
 **Track B literature review (Codex, 2026-12-27, archived in
 `agent-bridge/archive/2026-12-27-trackb-world-model-review/`):** recommends
 keeping Track B on branching: a basis-conditioned sibling-response model
