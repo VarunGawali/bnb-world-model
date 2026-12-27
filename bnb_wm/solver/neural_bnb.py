@@ -458,6 +458,7 @@ class NeuralBnBSolver:
 
     def _lp_init(self):
         self._lp = LPBackend(self._highs, self._A, self._b, self._c)
+        self._spec_backend = None
 
     def _lp_solve(self, vlb, vub, warm_basis, time_limit: float = 1e30) -> _LP:
         res = self._lp.solve(vlb, vub, warm_basis, time_limit=time_limit)
@@ -647,80 +648,171 @@ class NeuralBnBSolver:
     # Track B pilot: shallow reranking of the policy's top-k
     # ------------------------------------------------------------------
     def _spec_lp(self, vlb, vub, basis):
-        """Speculative LP: counted apart, never touches incumbents/pseudocosts."""
-        lpb = self._lp
+        """Speculative LP: counted apart, never touches incumbents/pseudocosts,
+        and limited to the solver's remaining time. Returns (result, state)
+        with state "ok" | "infeasible" (certified) | "unresolved"."""
+        # A separate HiGHS instance: probes must not change the internal state
+        # of the main LP (HiGHS keeps state between runs, so extra solves can
+        # move later node LPs to different optimal vertices).
+        lpb = getattr(self, "_spec_backend", None)
+        if lpb is None:
+            lpb = self._spec_backend = LPBackend(self._highs, self._A, self._b, self._c)
+        remaining = self._t0 + self.cfg.time_limit - time.perf_counter()
+        d = self._diag
+        if remaining <= 0:
+            d["spec_unresolved"] = d.get("spec_unresolved", 0) + 1
+            return None, "unresolved"
         c0, i0 = lpb.lp_count, getattr(lpb, "lp_iters", 0)
         t0 = time.perf_counter()
-        r = self._lp_solve(vlb, vub, basis)
-        d = self._diag
+        try:
+            lpb._model.clearSolver()      # each probe depends only on (bounds, warm basis)
+        except Exception:
+            pass
+        res = lpb.solve(vlb, vub, basis, time_limit=remaining)
+        r = (_LP(True, obj=res.obj, x=res.x, sol=res.sol, basis=res.basis) if res.feasible
+             else _LP(False, status=res.status))
         d["spec_lp"] = d.get("spec_lp", 0) + (lpb.lp_count - c0)
         d["spec_iters"] = d.get("spec_iters", 0) + (getattr(lpb, "lp_iters", 0) - i0)
         d["spec_time"] = d.get("spec_time", 0.0) + time.perf_counter() - t0
-        return r
+        if r.feasible:
+            return r, "ok"
+        if r.status == "infeasible":
+            return r, "infeasible"
+        d["spec_unresolved"] = d.get("spec_unresolved", 0) + 1
+        return r, "unresolved"
 
     def _shallow_rerank(self, node, lp, frac_idx, global_ub, default_var):
+        """Rerank the policy's top-k at a hybrid node.
+
+        sb            product of the two child LP gains (strong branching)
+        sbmin         one-step minimum frontier: min over children of the child
+                      bound (closed child = incumbent U); tie-break SB product
+        tableau       product of one-row tableau gain estimates (no LP solves)
+        twostep       min over children of the min over the two grandchildren
+                      after branching the child on its most fractional variable
+        twostep_lds   twostep + one discrepancy: the weaker child (a <= b) may
+                      instead branch on its 2nd most fractional variable; score
+                      max(a, min(a', b)). Skips alternatives that cannot beat
+                      the current winner (b < best) or cannot help (b == a).
+        twostep_rand  as twostep_lds, alternative variable uniformly at random
+        *_full        same without the skip (verification)
+        Candidates with an unresolved probe (time limit / error) are dropped; if
+        none remain the policy's choice is kept. Planning scores only order
+        valid branches; nothing is pruned from them."""
         cfg = self.cfg
+        mode = cfg.shallow_rerank
         t0 = time.perf_counter()
         sc = self._last_policy_scores
         ft = torch.as_tensor(frac_idx, dtype=torch.long, device=self.device)
         order = frac_idx[np.argsort(-sc[ft].detach().cpu().numpy(), kind="stable")]
-        top = order[: cfg.rerank_k]
-        U = global_ub if np.isfinite(global_ub) else np.inf
+        top = [int(j) for j in order[: cfg.rerank_k]]
+        U = float(global_ub) if np.isfinite(global_ub) else np.inf
         v = float(lp.obj)
-        x = lp.x
+        BIG = 1e6
 
-        def child_bounds(j, up, lb, ub):
-            lb, ub = lb.copy(), ub.copy()
-            if up:
-                lb[j] = 1.0
-            else:
-                ub[j] = 0.0
-            return lb, ub
+        def kids_of(j, lb0, ub0):
+            out = []
+            for up in (True, False):
+                lb, ub = lb0.copy(), ub0.copy()
+                if up:
+                    lb[j] = 1.0
+                else:
+                    ub[j] = 0.0
+                out.append((lb, ub))
+            return out
 
-        def gain(r):
-            if not r.feasible:
-                return (U - v) if np.isfinite(U) else 1e6
-            return max(0.0, r.obj - v)
+        def closed(r, state):
+            return state == "infeasible" or r.obj >= U - 1e-9 or self._is_integral(r.x)
 
-        if cfg.shallow_rerank == "tableau":
-            g = self._tableau_gains(lp, top, node, U - v if np.isfinite(U) else 1e6)
-            score = None if g is None else [max(a, 1e-6) * max(b, 1e-6) for a, b in g]
+        def frontier_after(r, lb, ub, var):
+            """min of the two grandchild values after branching this child on var."""
+            vals = []
+            for lb2, ub2 in kids_of(var, lb, ub):
+                r2, st2 = self._spec_lp(lb2, ub2, r.basis)
+                if st2 == "unresolved":
+                    return None
+                vals.append(U if closed(r2, st2) else r2.obj)
+            return min(vals)
+
+        def frac_order(r, lb, ub):
+            fr = np.abs(r.x - np.round(r.x)); fr[lb == ub] = 0
+            return [int(k) for k in np.argsort(-fr, kind="stable") if fr[k] > 1e-4]
+
+        rng = getattr(self, "_rerank_rng", None)
+        if rng is None:
+            rng = self._rerank_rng = np.random.default_rng(12345)
+
+        scores = {}
+        if mode == "tableau":
+            g = self._tableau_gains(lp, top, node, (U - v) if np.isfinite(U) else BIG)
+            if g is not None:
+                scores = {j: (max(a, 1e-6) * max(b, 1e-6),) for j, (a, b) in zip(top, g)}
         else:
-            score, sbprod = [], []
+            pend = {}                                   # j -> data for discrepancy pass
             for j in top:
-                kids = []
-                for up in (True, False):
-                    lb, ub = child_bounds(int(j), up, node.var_lb, node.var_ub)
-                    kids.append((self._spec_lp(lb, ub, lp.basis), lb, ub))
-                gs = [gain(r) for r, _, _ in kids]
-                sbprod.append(max(gs[0], 1e-6) * max(gs[1], 1e-6))
-                if cfg.shallow_rerank == "twostep":
-                    front = []
-                    for r, lb, ub in kids:
-                        if not r.feasible or r.obj >= U - 1e-9 or self._is_integral(r.x):
-                            front.append(U); continue
-                        fr = np.abs(r.x - np.round(r.x)); fr[(lb == ub)] = 0
-                        k = int(np.argmax(fr))
-                        gc = []
-                        for up in (True, False):
-                            lb2, ub2 = child_bounds(k, up, lb, ub)
-                            r2 = self._spec_lp(lb2, ub2, r.basis)
-                            gc.append(U if (not r2.feasible or r2.obj >= U - 1e-9) else
-                                      (U if self._is_integral(r2.x) else r2.obj))
-                        front.append(min(gc))
-                    score.append((min(front), sbprod[-1]))
-            if cfg.shallow_rerank == "sb":
-                score = sbprod
-        if score is None:
-            best = default_var
+                ks = []
+                for lb, ub in kids_of(j, node.var_lb, node.var_ub):
+                    r, st = self._spec_lp(lb, ub, lp.basis)
+                    ks.append((r, st, lb, ub))
+                if any(st == "unresolved" for _, st, _, _ in ks):
+                    continue
+                gains = [((U - v) if np.isfinite(U) else BIG) if st == "infeasible" else max(0.0, r.obj - v)
+                         for r, st, _, _ in ks]
+                prod = max(gains[0], 1e-6) * max(gains[1], 1e-6)
+                if mode in ("sb", "probe_only"):
+                    scores[j] = (prod,); continue
+                if mode == "sbmin":
+                    scores[j] = (min(U if closed(r, st) else r.obj for r, st, _, _ in ks), prod); continue
+                fr_child, ok = [], True
+                for r, st, lb, ub in ks:
+                    if closed(r, st):
+                        fr_child.append((U, None)); continue
+                    fo = frac_order(r, lb, ub)
+                    f = frontier_after(r, lb, ub, fo[0]) if fo else U
+                    if f is None:
+                        ok = False; break
+                    fr_child.append((f, (r, lb, ub, fo)))
+                if not ok:
+                    continue
+                scores[j] = (min(f for f, _ in fr_child), prod)
+                pend[j] = fr_child
+            if mode.startswith(("twostep_lds", "twostep_rand")) and scores:
+                skip_ok = not mode.endswith("_full")
+                best = max(scores.values())
+                # visit candidates with the highest attainable score b first
+                for j in sorted(pend, key=lambda q: -max(f for f, _ in pend[q])):
+                    (fa, da), (fb, db) = sorted(pend[j], key=lambda t: t[0])
+                    a, b = fa, fb
+                    if da is None or b - a <= 1e-12:
+                        continue
+                    if skip_ok and (b, scores[j][1]) < best:
+                        self._diag["lds_skipped"] = self._diag.get("lds_skipped", 0) + 1
+                        continue
+                    r, lb, ub, fo = da
+                    if len(fo) < 2:
+                        continue
+                    alt = fo[1] if mode.startswith("twostep_lds") else int(rng.choice(fo[1:]))
+                    a2 = frontier_after(r, lb, ub, alt)
+                    self._diag["lds_evaluated"] = self._diag.get("lds_evaluated", 0) + 1
+                    if a2 is None:
+                        continue
+                    new = max(a, min(a2, b))
+                    if new > scores[j][0]:
+                        scores[j] = (new, scores[j][1])
+                        best = max(best, scores[j])
+        if mode == "probe_only":                       # diagnostic: probe, keep the policy choice
+            scores = {}
+        if not scores:
+            best_var = default_var
             self._diag["rerank_fallback"] = self._diag.get("rerank_fallback", 0) + 1
         else:
-            best = int(top[max(range(len(top)), key=lambda i: (score[i], -i))])
+            rank = {j: i for i, j in enumerate(top)}
+            best_var = max(scores, key=lambda j: (scores[j], -rank[j]))
         d = self._diag
         d["rerank_nodes"] = d.get("rerank_nodes", 0) + 1
-        d["rerank_changed"] = d.get("rerank_changed", 0) + int(best != default_var)
+        d["rerank_changed"] = d.get("rerank_changed", 0) + int(best_var != default_var)
         d["rerank_time"] = d.get("rerank_time", 0.0) + time.perf_counter() - t0
-        return best
+        return best_var
 
     def _tableau_gains(self, lp, top, node, infeas_gain):
         """One-row tableau (Driebeck-Tomlin style) lower estimate of the LP gain
