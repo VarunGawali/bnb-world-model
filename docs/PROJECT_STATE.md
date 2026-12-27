@@ -455,6 +455,31 @@ for proof effort here. Easy trees are small (~424 nodes, ≤ 15 reranked
 decisions per instance), so the decisive test is medium, where the bound at
 fixed effort is the target.
 
+**Track B medium pilot — fixed node budget (2026-12-27,
+`results/trackb_pilot/medium_dev.jsonl`, pre-registration
+`medium_preregistration.md`, analysis `medium_analysis.txt`,
+`tools/trackb_analyze.py`):** 20 fresh medium dev seeds 750000–750019,
+hybrid d ≤ 6, 2,000 nodes, no dives/cuts, identical root incumbent and root
+bound in every arm (checked); 0 unresolved probes, 0 fallbacks. Primary =
+LB after 2,000 nodes paired vs v3 (screen: ≥ 5% extra closure, CI excl. 0).
+| arm | extra closure vs v3 [95% CI] | W/L | p | LB@100 W/L | AUC W/L | decisions changed | spec LPs / inst | wall |
+|---|---|---|---|---|---|---|---|---|
+| v3 hybrid | – | – | – | – | – | – | 0 | 105 s |
+| random top-5 (2 seeds, mean) | −2.7% [−3.2, −2.2] | 0/20 | <0.001 | 1/19 | 0/20 | 84% | 0 | 106 s |
+| exact SB product | +0.06% [−0.4, +0.6] | 10/10 | 0.78 | 16/4 (p=0.001) | 14/6 (p=0.04) | 58% | 61 | 168 s |
+| B-min | −2.3% [−2.9, −1.7] | 2/18 | <0.001 | 12/8 | 2/18 | 75% | 63 | 174 s |
+| exact two-step | −1.9% [−2.5, −1.4] | 1/19 | <0.001 | 10/10 | 1/19 | 75% | 190 | 303 s |
+| two-step + 1 discrepancy | −2.0% [−2.4, −1.6] | 0/20 | <0.001 | 10/10 | 0/20 | 76% | 251 | 405 s |
+→ **No arm passes the screen. Unlike easy, medium is not flat:** v3's
+ranking matters (random top-5 loses on 20/20), v3 ≈ its teacher (exact SB)
+at 2,000 nodes (SB only leads early, fading by 1,000 nodes), and **deeper
+exact lookahead on child bounds (B-min, two-step, discrepancy) is worse than
+one-step SB/v3** from 250 nodes on. So better prediction of future child
+bounds — the current dynamics target — has no headroom here; per the agreed
+plan, the next step is to revisit the world-model target (subtree work,
+global tree dynamics, cut interventions). Wall times inflated by
+state-cleared probes (~50 ms vs ~7 ms warm).
+
 **Hard tier vs SCIP (Track A, 2026-12-27, `results/v3_hard/hard.jsonl`):**
 1000×2000, 600 s, 15 instances (seeds 0/2/3 × 5), cloud CPU, 4 workers, all
 rows in one batch (one crashed job — caused by editing solver code mid-run —
