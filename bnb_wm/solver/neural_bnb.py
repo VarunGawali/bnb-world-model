@@ -696,6 +696,10 @@ class NeuralBnBSolver:
                       max(a, min(a', b)). Skips alternatives that cannot beat
                       the current winner (b < best) or cannot help (b == a).
         twostep_rand  as twostep_lds, alternative variable uniformly at random
+        twostep_prod  product of the two children's two-step gains
+                      (frontier after branching the child on its most fractional
+                      variable, minus the parent value; closed child = U);
+                      tie-break SB product
         *_full        same without the skip (verification)
         Candidates with an unresolved probe (time limit / error) are dropped; if
         none remain the policy's choice is kept. Planning scores only order
@@ -777,6 +781,9 @@ class NeuralBnBSolver:
                     fr_child.append((f, (r, lb, ub, fo)))
                 if not ok:
                     continue
+                if mode == "twostep_prod":
+                    fv = [(f if np.isfinite(f) else v + BIG) for f, _ in fr_child]
+                    scores[j] = (max(fv[0] - v, 1e-6) * max(fv[1] - v, 1e-6), prod); continue
                 scores[j] = (min(f for f, _ in fr_child), prod)
                 pend[j] = fr_child
             if mode.startswith(("twostep_lds", "twostep_rand")) and scores:

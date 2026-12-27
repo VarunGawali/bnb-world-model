@@ -57,6 +57,7 @@ rows:
   tbm_sbmin:   {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, trace_every: 0.5, shallow_rerank: sbmin}
   tbm_2step:   {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, trace_every: 0.5, shallow_rerank: twostep}
   tbm_lds:     {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, trace_every: 0.5, shallow_rerank: twostep_lds}
+  tbm_2prod:   {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, trace_every: 0.5, shallow_rerank: twostep_prod}
   hybrid_d6_lp4:   {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, root_dive: lp4}
   hybrid_d6_learn: {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, root_dive: learned, dive_refresh: 2}
   hybrid_d6_lp4_p:   {solver: neural, branch_mode: hybrid, neural_max_depth: 6, cut_mode: none, size_weight: 0.0, ctg_weight: 0.0, root_dive: lp4, dive_every: 200, dive_time_frac: 0.1}
@@ -114,5 +115,6 @@ groups:
   # Track B pilot: shallow reranking of the v3 top 5
   trackb_medium: [tbm_v3, tbm_rtop5a, tbm_rtop5b, tbm_sb, tbm_sbmin, tbm_2step]
   trackb_medium_lds: [tbm_lds]
+  trackb_medium_2prod: [tbm_2prod]
   trackb: [hybrid_d3, hybrid_d3_sb5, hybrid_d3_sbmin5, hybrid_d3_tab5, hybrid_d3_2step5, hybrid_d3_lds5, hybrid_d3_rand5]
   cuts:      [paper_policy, cuts_random, cuts_violation, cuts_attention]
