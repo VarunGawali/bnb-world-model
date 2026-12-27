@@ -430,6 +430,25 @@ continuation sensitivity and data size are not isolated), and the oracle is
 the best choice under one continuation heuristic, not an upper bound on all
 lookahead.
 
+**Step 5c — where the medium pilot's advantage comes from (2026-12-27,
+`tools/self_traj_ablate.py`, `results/self_traj/ablate_medium_s{1,2}/`):**
+28 controllers retrained on the pilot's 200 shared states (inputs × labels,
+plus residual corrections on head_cc, zero-initialised), 2 training seeds,
+whole dives on 30 fresh medium instances.
+- **Noise control:** copy+imag vs copy+noise (Gaussian, imagined-embedding
+  statistics) is n.s. in 7 of 8 label/seed cells (−0.83%, p = 0.02 once).
+  copy+copy is the weakest controller throughout, so most of the pilot's
+  copy+imag-vs-copy+copy gap is regularisation / a weak duplicated-input
+  control, not information from the dynamics model.
+- **Crossed supervision:** no consistent pattern across seeds (imag ← imag
+  labels vs copy ← imag labels −1.26%, p = 0.003 seed 1; +0.28% seed 2).
+- **Residual controllers:** none beats head_cc (best −0.01% / −0.02%, n.s.);
+  imagined vs copied residual inputs n.s. in all 4 cells (−0.62 to +0.37%).
+- Every controller retrained on 200 states is worse than head_cc (+0.2 to +3.2%).
+→ **The medium pilot's dynamics advantage does not survive a noise control;
+dynamics does not improve the existing best controller as a residual.**
+Full medium self-trajectory run on tyrone deprioritised.
+
 **Step 5b — self-trajectory medium pilot (2026-12-27,
 `results/self_traj/medium_pilot/`):** same design, 1 round × 200 shared
 states (training seeds 1300), whole dives on 30 fresh medium (740100–740129).
