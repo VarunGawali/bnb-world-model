@@ -430,6 +430,23 @@ continuation sensitivity and data size are not isolated), and the oracle is
 the best choice under one continuation heuristic, not an upper bound on all
 lookahead.
 
+**Track B literature review (Codex, 2026-12-27, archived in
+`agent-bridge/archive/2026-12-27-trackb-world-model-review/`):** recommends
+keeping Track B on branching: a basis-conditioned sibling-response model
+(analytical one-row tableau estimate of each child's LP gain + learned
+residual, reusable for a second branching decision). PlanB&B is direct prior
+art for paired latent children + tree planning, so novelty must be the
+residual LP response beyond the tableau estimate and reuse of predicted
+children at lower cost than probing. **Verified here:** headroom script
+reproduces exactly (job 016: v3 top-5 contains an SB winner on 89.8% easy /
+95.0% medium nodes; exact top-5 reranking removes ≥ 0.101 of 0.139 SB loss
+on easy and ≥ 0.082 of 0.092 on medium within hybrid depth); acc5 is a 0/1
+per-node indicator so the lower bound is valid; the "no infeasible child in
+pure unit Set Cover" argument holds and job 016 has 0 infeasible probes.
+**Not verified:** external citations (arXiv unreachable from this
+environment) — PlanB&B 2511.09219, CostStart 2610.20892, Seq-BnB
+2610.14835, Bayramoğlu 2604.00094 and others must be checked before use.
+
 **Stage 1 planning diagnostics (2026-12-27, `tools/planning_diag.py`,
 `results/planning_diag/medium_dev/{records.jsonl,analysis.json}`):** 300
 states (10 per instance) along head_cc dives on 30 untouched medium dev
