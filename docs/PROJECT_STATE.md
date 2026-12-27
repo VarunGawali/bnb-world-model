@@ -516,6 +516,32 @@ same intervention, children solved under different valid initialisations /
 histories; measure objective variation, fractional-set Jaccard, primal/dual
 differences, embedding differences, policy and SB agreement on the child.
 
+**Transition-ambiguity diagnostic — done (2026-12-28,
+`tools/ambiguity_check.py`, `results/ambiguity/{easy,medium}.json`):**
+10 easy + 10 medium dev instances (seeds 750000–750009), 10 parents each from
+v3 dives (depth 0–6, one persistent HiGHS object), both children of v3's
+top-1 → 200 interventions per tier. Each child solved 8 ways: main persistent
+object (collection-like), fresh cold, fresh warm (parent basis), alternative
+history (root → parent's sibling → parent), after 5 other probes; plus
+primal simplex, another random seed, IPM + crossover.
+| | easy | medium |
+|---|---|---|
+| child objective / primal x identical (all 28 pairs) | 100% | 100% |
+| fractional-set Jaccard | 1.00 | 1.00 |
+| basis-status entries differing | 0.3% | 0.005% |
+| duals y, rel. L2 (history pairs) | 5.8% | 0.18% |
+| global z, rel. L2 | 1.5% | 0.04% |
+| candidate h_vars, rel. L2 | 1.2% | 0.04% |
+| policy top-1 differs (any history pair) | 4.5% of interventions | 0.5% |
+| SB winner in policy top-5 differs | 0.5% | 0% |
+→ **Hypothesis largely refuted:** the child's LP optimum is unique; history
+only picks among dual solutions (primal degeneracy), giving small embedding
+shifts (tiny on medium) and rare decision flips, mostly near-ties. Not a
+plausible explanation for the dynamics failures; irreducible target noise is
+negligible for z and h. (The earlier 39 vs 31 node divergence is consistent
+with rare near-tie flips cascading through the tree.) Caveat: parents at
+depth ≤ 6 only.
+
 **Track B literature review (Codex, 2026-12-27, archived in
 `agent-bridge/archive/2026-12-27-trackb-world-model-review/`):** recommends
 keeping Track B on branching: a basis-conditioned sibling-response model
