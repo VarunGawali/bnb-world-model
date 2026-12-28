@@ -19,13 +19,15 @@ FIT = list(range(1300, 1309)); VAL = [1309, 1310, 1311]; DEV = list(range(750051
 PHASE_A = "results/latent_prop/offline_medium.jsonl"
 
 
-def load(seed, policy):
-    d = np.load(DATA / f"medium_{seed}.npz")
+def load(seed, policy, min_depth=1, keep_h=True):
+    z = np.load(DATA / f"medium_{seed}.npz")
+    d = {k: z[k] for k in z.files}          # read every array once
+    del z
     idx = {int(n): i for i, n in enumerate(d["node"])}
     off, Fall = d["F_off"], d["F"]
     ex = []
     for i in range(len(d["node"])):
-        if not d["has_parent"][i]:
+        if not d["has_parent"][i] or d["depth"][i] < min_depth:
             continue
         p = idx[int(d["parent"][i])]
         F = Fall[off[i]:off[i + 1]]
@@ -41,7 +43,7 @@ def load(seed, policy):
                                np.full((len(F), 1), 100.0 * dobj)], axis=1).astype(np.float32)
         ex.append(dict(node=int(d["node"][i]), depth=int(d["depth"][i]), F=F, choice=int(d["choice"][i]),
                        b_copy=d["h"][p][F], b_dyn=d["dyn_rows"][off[i]:off[i + 1]],
-                       h=d["h"][i][F], u=u.numpy(), feat=feat,
+                       h=d["h"][i][F] if keep_h else None, u=u.numpy(), feat=feat,
                        z_p=d["z"][p], z_n=d["z"][i], z_dyn=d["dyn_z"][i]))
     return ex
 
@@ -71,7 +73,7 @@ def batch(exs, prior, zkey, mu, sd):
     f = (cat("feat") - mu) / sd
     z = torch.as_tensor(np.stack([e[zkey] for e in exs]))[torch.as_tensor(seg)]
     b = cat("b_copy" if prior == "copy" else "b_dyn") if prior else None
-    return dict(seg=torch.as_tensor(seg), n=len(exs), f=f, z=z, b=b, h=cat("h"), u=cat("u"),
+    return dict(seg=torch.as_tensor(seg), n=len(exs), f=f, z=z, b=b, h=cat("h") if exs[0]["h"] is not None else None, u=cat("u"),
                 hp=cat("b_copy"))
 
 
@@ -169,8 +171,8 @@ def main():
     policy = model.policy
     t0 = time.time()
     train = [e for s in FIT for e in load(s, policy)]
-    val = [e for s in VAL for e in load(s, policy)]
-    dev = {s: load(s, policy) for s in DEV}
+    val = [e for s in VAL for e in load(s, policy, keep_h=False)]
+    dev = {s: load(s, policy, min_depth=7, keep_h=False) for s in DEV}
     print(f"loaded fit {len(train)} val {len(val)} dev {sum(map(len, dev.values()))} nodes ({time.time()-t0:.0f}s)", flush=True)
     allf = np.concatenate([e["feat"] for e in train])
     mu, sd = torch.as_tensor(allf.mean(0)), torch.as_tensor(allf.std(0) + 1e-6)

@@ -671,6 +671,43 @@ information is the child's new LP solution, which the solver has for free →
 next candidate is an observation-corrected variable update (frozen v3
 encoder/policy, matched copy+observation control). Not authorised yet.
 
+**Codex review (2026-12-29, archived `agent-bridge/archive/2026-12-29-latent-correction-review/`):**
+11 primary sources (value equivalence, policy distillation, RKN, RIPPLE++,
+SPR, MuZero, Gupta et al. 2020 hybrid branching, Lookback, PlanB&B). Cached
+GNN context + current LP features + distillation (Gupta 2020) and latent B&B
+dynamics (PlanB&B) are prior art; candidate novelty is only recursive
+action-conditioned propagation corrected by exact child LP observations,
+beating equally informed cached/recurrent baselines at deployable cost.
+Verified here: perfect copy/dyn selector bound 68.5/54.2/36.3/22.4% at
+k = 1/2/4/8 (reproduced exactly).
+
+**CPU test 4 step 1 — one-step observation correction (2026-12-29,
+`tools/latent_corr_{collect,fit,analyze}.py`, `results/latent_corr/{preregistration.md,step1.json,step1_analysis.txt,manifest.jsonl}`,
+data `checkpoints/latent_corr/` 7.8 GB, gitignored):** full-v3 trajectories,
+1,000 nodes; fit 1300–1308 (8,991 nodes), val 1309–1311, dev 750051–750060
+(8,830 deep nodes; Phase A SB probes joined, 880 nodes, 0 mismatches;
+uncorrected refs reproduce Phase A exactly). Frozen encoder/dynamics/policy;
+row-wise residual G(prior, child LP inputs, change vs parent, action,
+direction, Δobj), 3 seeds. Dev SB regret (recovery of PC-0 0.485 → fresh
+0.151 gap) / top-1 agreement at depth ≥ 7:
+| arm | SB regret | recovery | top-1 |
+|---|---|---|---|
+| copy / dyn uncorrected | 0.328 / 0.320 | 47 / 49% | 0.22 / 0.18 |
+| copy + G (recon / KL) | 0.187 / 0.182 | 89 / 91% | 0.62 / 0.63 |
+| dyn + G (recon / KL) | 0.191 / 0.180 | 88 / 91% | 0.59 / 0.63 |
+| LP-features-only scorer | 0.265 | 66% | 0.35 |
+| cached parent row + z + LP direct scorer | 0.182 | 91% | 0.63 |
+Head 0.1–0.3 ms/node; seeds agree within 0.01. Predicted z instead of parent
+z changes nothing. **Screen FAILED on criterion 2 only** (dyn+G vs copy+G:
++0.002 regret, 7/10); 1, 3, 4 pass. **Reading:** the child's exact LP
+observations + cached parent embeddings recover ~90% of v3's decision
+quality at one step for < 0.3 ms; embeddings matter (LP-only 66%); the
+dynamics prior adds nothing → per pre-registration the gain is attributed
+to observation/context reuse (Gupta-style), not the world model. One step
+= parent freshly encoded (refresh-2, +126 ms/node), so not deployable as
+is; open: does a fixed anchor (e.g. depth-6 embeddings) + current LP
+features hold up at k = 4/8 and in the solver.
+
 **Track B literature review (Codex, 2026-12-27, archived in
 `agent-bridge/archive/2026-12-27-trackb-world-model-review/`):** recommends
 keeping Track B on branching: a basis-conditioned sibling-response model
