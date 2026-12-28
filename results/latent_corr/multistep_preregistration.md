@@ -59,3 +59,28 @@ corrected intermediate states fed forward, fresh embeddings only as
 supervision, identical unrolled training for B, C, D, E; same screen on dev,
 then an integrated equal-wall-time solver test on 750061–750070 against the
 hybrid and the strongest matched control.
+
+## Addendum (2026-12-29, before any Stage B result)
+**Stage A bug.** The step-1 heads were fitted on fractional candidate rows
+only, where 9 of the 21 inputs are constant (sd ≈ 1e-6). Rollouts also pass
+rows that are integral at intermediate nodes (and branched variables) through
+G; after standardisation their inputs are ±1e6 (audit: residual norm ≈ 3·10⁴
+vs real ‖h‖ ≈ 8 at step 1). Stage A's B, C, D numbers at k ≥ 2 are therefore
+contaminated (C partly masked by the dynamics' LayerNorm); A and E only use
+target candidates and are valid. Stage A's verdict is kept as recorded, with
+this caveat.
+
+**Stage B as run (`tools/latent_corr_stageB.py`).** Training samples: 1,620
+fit / 360 val paths of 8 steps (180 / 120 per instance), rows = candidates of
+every path node ∪ branched variables; standardisation over all those rows
+(sd floor 0.01). Arms A, E, B, C, D as before plus **R = frozen randomly
+initialised dynamics, same architecture, + the same G** (pretraining
+control). Every non-A arm ends each step with a learnable LayerNorm (init
+scale/shift from real embeddings). Loss per visited step: T²·KL(fresh ‖ pred)
+over that node's candidates (T = 1, primary) + λ_h·normalised MSE to fresh
+rows (auxiliary). λ_h ∈ {0.1, 1} chosen per arm on validation top-1 agreement
+at steps 4 and 8 (seed 0), then seeds 1–2. Curriculum horizons 1, 2, 4, 8
+(epochs 1, 1, 1, 2), Adam 1e-3, 8 samples per step — identical for all arms.
+Thresholds unchanged from the screen above; additionally reported: C vs R,
+state and residual norms, logit magnitude, per-step cost; k = 16 as
+extrapolation only.
