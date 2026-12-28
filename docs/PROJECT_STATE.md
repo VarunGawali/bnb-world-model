@@ -723,6 +723,10 @@ Recovery of the PC-0→fresh SB-regret gap (%), k = 1/2/4/8/16/depth-6 anchor:
 | C recursive dyn + G | 92 | **88** | −15 | −14 | −12 | 13 |
 | D recursive new transition + G | 91 | 11 | 12 | −59 | −88 | −15 |
 **Screen FAILED** (C 8-step −14%, anchor 13%; A best at every k ≥ 4).
+**Caveat (audit, same day): B/C/D at k ≥ 2 are contaminated by a scaling
+bug** — heads were fitted on fractional rows only (9 of 21 inputs constant,
+sd ≈ 1e-6); integral rows in rollouts get inputs of ±1e6 (residual ≈ 3·10⁴
+vs ‖h‖ ≈ 8). A and E are valid. Fixed in Stage B.
 B and D diverge when fed their own outputs (h MSE 10⁶–10⁹: one-step
 residuals compound); C stays bounded (dynamics' LayerNorm; h MSE 0.06→0.19)
 and is the best arm at k = 2 (88% vs A 70%, post hoc) but collapses by k = 4.
