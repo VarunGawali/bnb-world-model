@@ -766,6 +766,9 @@ embeddings + current LP features, 0.25 ms/node, no recursion, no state per
 open node) is as good as any. Offline per-decision recovery; the solver-level
 effect (bound at equal wall time) is untested. Only hint for dynamics: k = 16
 (C 77 vs B 71 vs A 61), too few nodes to rely on.
+Confound: Stage B introduced the scaling fix, LayerNorm and multi-step
+training together, so their individual contributions to the Stage A → B
+improvement are not established.
 
 **Track B literature review (Codex, 2026-12-27, archived in
 `agent-bridge/archive/2026-12-27-trackb-world-model-review/`):** recommends
