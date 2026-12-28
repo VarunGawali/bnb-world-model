@@ -770,6 +770,24 @@ Confound: Stage B introduced the scaling fix, LayerNorm and multi-step
 training together, so their individual contributions to the Stage A → B
 improvement are not established.
 
+**Horizon / staleness diagnostic (exploratory, 2026-12-29,
+`tools/latent_corr_horizon{,_analyze}.py`, `results/latent_corr/horizon_dev{.json,_analysis.txt}`):**
+Stage B heads, 3 seeds, dev trajectories. (1) 309 matched targets with an
+ancestor at distance 16 (2–90 per instance; only 33 SB-probed → teacher
+agreement used): top-1 agreement k = 8 → 16: A 0.535 → 0.477, B 0.546 →
+0.487, C 0.539 → 0.504, D 0.539 → 0.508, R 0.501 → 0.416. At k = 16: C − B
++0.001 (6/3 instances), C − A +0.036 (6/3), C − R +0.047 (8/1). The earlier
+k = 16 SB gap (C 77 vs B 71%) does not survive on matched targets: C ≈ B ≈ D.
+(2) k = 8, 7,976 targets, terciles of LP-solution change, fractional-set
+Jaccard distance and changed rounded values: C − B ≤ +0.007 in every
+stratum; no stratum where staleness favours dynamics. Consistent signal:
+pretrained dynamics beats the same architecture with random weights
+(C − R +0.028…+0.037, 8–10/10 instances in every stratum), i.e. pretraining
+carries information — but no more than copying or a newly learned transition
+extract from the LP observations. C's centred logit error grows fastest
+(0.26 → 0.53) although its top-1 holds. Hypothesis "dynamics helps when the
+anchor is stale" not supported on this data.
+
 **Track B literature review (Codex, 2026-12-27, archived in
 `agent-bridge/archive/2026-12-27-trackb-world-model-review/`):** recommends
 keeping Track B on branching: a basis-conditioned sibling-response model
