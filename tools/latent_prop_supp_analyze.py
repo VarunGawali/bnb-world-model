@@ -99,7 +99,7 @@ def main(supp_path, off_path):
     b1, b0 = np.polyfit(ks, lz, 1)
     lazy = lambda d: b0 + b1 * d
     fs = 1000 * np.nanmean([O[s]["t_full_step"] or np.nan for s in seeds])
-    print(f"\n== E. Representation cost per processed node, single process (actual full-v3 trees) ==")
+    print(f"\n== E. Representation cost per processed node (Phase A timings, 4-worker load; actual full-v3 trees) ==")
     print(f"  encoder {E:.0f} ms; lazy(d) = {b0:.1f} + {b1:.2f}·d ms; full-V step {fs:.1f} ms")
     res = defaultdict(list)
     for s in seeds:
@@ -131,7 +131,7 @@ def main(supp_path, off_path):
         print(f"  {name:22s} {e:.3f}     {c:6.1f}   {c - base:+6.1f}")
     print("  budget (rough): full v3's +1.16 pp ≈ hybrid running 30–35% longer ≈ 0.3 × hybrid wall/node;"
           " under 4-worker load hybrid = 87 ms/node → ≈ 26–30 ms; × encoder single/load ratio "
-          f"({E:.0f}/365) ≈ {0.3 * 87 * E / 365:.0f}–{0.35 * 87 * E / 365:.0f} ms/node single-process for f = 1.")
+          f"({E:.0f}/365) ≈ {0.3 * 87 * E / 365:.0f}–{0.35 * 87 * E / 365:.0f} ms/node at these timings for f = 1.")
 
 
 if __name__ == "__main__":

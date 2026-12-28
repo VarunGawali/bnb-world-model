@@ -641,6 +641,36 @@ CPU-cost compromise, not a quality optimum. Multi-switch trajectories not run
 `_VarDynamics`-predicted `h_vars` instead of re-encoding) makes P3 pay off
 in wall time.
 
+**CPU test 3 — latent propagation, Phase A offline (2026-12-29,
+`tools/latent_prop_offline.py`, `tools/latent_prop_supp.py`, analyses
+`results/latent_prop/{offline,supp}_medium_analysis.txt`, pre-registration
+`results/latent_prop/preregistration.md`):** medium 750051–750060, full-v3
+trajectory, 1,000 nodes; 8,830 nodes at depth ≥ 7, exact product SB on all
+candidates at 880. v3 joint checkpoint (its dynamics trained on true
+parent→child paths, job 013). Policy head and `_VarDynamics` are per row →
+lazy candidate-row propagation is exact (checked). References: SB regret fresh
+v3 0.152, PC-0 0.485. Share of the PC-0→fresh regret gap recovered at
+ancestral distance k = 1/2/4/8: copy 47/25/5/−12%, dyn 49/29/7/−13%, matched
+noise 41/18/2/−17%. Top-1 agreement at k = 4: copy 8.3%, dyn 7.0% (dyn < copy
+9/10). **Gate A FAILED** (1, 3, 4 fail). Phase B not run.
+Supplementary (outside the gate): (1) real h + predicted z ≈ fresh (top-1
+98%, SB regret 0.150–0.152 at every k) while predicted h + real z ≈ dyn → the
+error is entirely in the per-variable embeddings; z dynamics is fine.
+(2) Not a near-tie effect: copy/dyn SB regret 0.29–0.36 (k = 1) in every
+fresh-margin quartile, also the highest. (3) Not depth shift: k = 1 agreement
+copy/dyn 0.28/0.19 at depth 1–3 (trained region) vs 0.23/0.20 at 7–10; dyn is
+below copy at every depth. (4) Centred logit error predicts disagreement
+slightly better than h MSE / cosine (AUC 0.695 vs 0.644/0.645). (5) Cost on
+the real trees (Phase A timings, 4-worker load; extra ms/node over the
+hybrid): refresh-2 +126, -4 +59, -8 +22, -16 / anchor at depth 6 +9,
+incremental full-V step +5; budget ≈ 21–24 ms for full recovery. Only
+refresh-≥8 is affordable and recovers nothing. **Reading:** a single
+branching step changes the child's ranking a lot (copying the parent agrees
+22%), and the current dynamics does not predict that change. The missing
+information is the child's new LP solution, which the solver has for free →
+next candidate is an observation-corrected variable update (frozen v3
+encoder/policy, matched copy+observation control). Not authorised yet.
+
 **Track B literature review (Codex, 2026-12-27, archived in
 `agent-bridge/archive/2026-12-27-trackb-world-model-review/`):** recommends
 keeping Track B on branching: a basis-conditioned sibling-response model
