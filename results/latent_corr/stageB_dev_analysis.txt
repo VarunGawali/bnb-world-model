@@ -1,0 +1,70 @@
+instances 10; fresh SB regret 0.152, PC-0 0.485
+
+== horizon 1 (targets/instance 883) ==
+  arm                 SBreg  recov [seeds]            top1   rho    logitErr  hMSE    |h|    |res|  max|logit|  ms/step
+  A fixed direct      0.190  +0.88 [+0.88, +0.89, +0.88]  0.606  0.946  0.098     nan    nan    nan    7.13      0.34
+  E fixed+G           0.190  +0.88 [+0.89, +0.88, +0.88]  0.606  0.975  0.080     0.0092   8.21   6.00   14.34      0.66
+  B recur copy+G      0.185  +0.90 [+0.90, +0.91, +0.89]  0.607  0.972  0.070     0.0295   9.27   5.82   14.34      0.64
+  C pretrained dyn+G  0.196  +0.87 [+0.86, +0.87, +0.87]  0.576  0.971  0.085     0.0295   9.20   5.86   14.26      3.19
+  R random dyn+G      0.190  +0.88 [+0.89, +0.87, +0.89]  0.596  0.967  0.097     0.1000  10.14  21.44   14.21      3.13
+  D new trans+G       0.184  +0.90 [+0.90, +0.90, +0.90]  0.609  0.973  0.070     0.0195   8.75   4.10   14.35      0.96
+
+== horizon 2 (targets/instance 883) ==
+  arm                 SBreg  recov [seeds]            top1   rho    logitErr  hMSE    |h|    |res|  max|logit|  ms/step
+  A fixed direct      0.191  +0.88 [+0.88, +0.88, +0.89]  0.581  0.943  0.109     nan    nan    nan    7.17      0.29
+  E fixed+G           0.192  +0.88 [+0.87, +0.88, +0.89]  0.575  0.970  0.098     0.0105   8.20   6.03   14.86      0.60
+  B recur copy+G      0.190  +0.88 [+0.89, +0.89, +0.87]  0.570  0.969  0.093     0.0321   9.19   6.08   14.78      0.59
+  C pretrained dyn+G  0.196  +0.87 [+0.86, +0.87, +0.87]  0.562  0.969  0.105     0.0338   9.13   5.81   14.72      3.17
+  R random dyn+G      0.200  +0.86 [+0.86, +0.86, +0.85]  0.559  0.961  0.171     0.1252  10.17  20.30   14.57      3.11
+  D new trans+G       0.189  +0.89 [+0.89, +0.89, +0.89]  0.571  0.970  0.089     0.0226   8.70   4.25   14.81      0.90
+
+== horizon 4 (targets/instance 883) ==
+  arm                 SBreg  recov [seeds]            top1   rho    logitErr  hMSE    |h|    |res|  max|logit|  ms/step
+  A fixed direct      0.199  +0.86 [+0.86, +0.86, +0.86]  0.549  0.940  0.126     nan    nan    nan    7.25      0.25
+  E fixed+G           0.201  +0.85 [+0.86, +0.84, +0.86]  0.540  0.965  0.120     0.0127   8.18   6.08   16.03      0.55
+  B recur copy+G      0.201  +0.85 [+0.85, +0.85, +0.85]  0.533  0.965  0.141     0.0351   9.15   6.05   15.88      0.55
+  C pretrained dyn+G  0.201  +0.85 [+0.85, +0.87, +0.84]  0.539  0.964  0.161     0.0361   9.11   5.77   15.84      3.02
+  R random dyn+G      0.204  +0.84 [+0.86, +0.85, +0.82]  0.523  0.958  0.220     0.1348  10.18  20.38   15.62      2.98
+  D new trans+G       0.198  +0.86 [+0.86, +0.87, +0.85]  0.540  0.966  0.122     0.0254   8.67   4.23   15.94      0.86
+
+== horizon 8 (targets/instance 797) ==
+  arm                 SBreg  recov [seeds]            top1   rho    logitErr  hMSE    |h|    |res|  max|logit|  ms/step
+  A fixed direct      0.212  +0.82 [+0.82, +0.82, +0.82]  0.507  0.936  0.156     nan    nan    nan    7.32      0.24
+  E fixed+G           0.217  +0.80 [+0.81, +0.80, +0.81]  0.497  0.958  0.160     0.0182   8.15   6.16   18.60      0.55
+  B recur copy+G      0.213  +0.82 [+0.82, +0.83, +0.80]  0.503  0.959  0.212     0.0370   9.14   6.06   18.46      0.54
+  C pretrained dyn+G  0.210  +0.83 [+0.83, +0.84, +0.80]  0.508  0.959  0.324     0.0374   9.10   5.79   18.39      2.88
+  R random dyn+G      0.213  +0.82 [+0.83, +0.83, +0.80]  0.474  0.956  0.263     0.1362  10.19  20.45   18.18      2.86
+  D new trans+G       0.209  +0.83 [+0.83, +0.85, +0.80]  0.513  0.960  0.182     0.0269   8.66   4.26   18.56      0.85
+
+== horizon 16 (targets/instance 30) ==
+  arm                 SBreg  recov [seeds]            top1   rho    logitErr  hMSE    |h|    |res|  max|logit|  ms/step
+  A fixed direct      0.282  +0.61 [+0.62, +0.57, +0.63]  0.480  0.931  0.194     nan    nan    nan    7.35      0.25
+  E fixed+G           0.267  +0.65 [+0.66, +0.65, +0.66]  0.480  0.952  0.203     0.0206   8.12   6.23   20.49      0.59
+  B recur copy+G      0.249  +0.71 [+0.75, +0.66, +0.71]  0.515  0.950  0.271     0.0418   9.14   6.07   20.34      0.59
+  C pretrained dyn+G  0.227  +0.77 [+0.71, +0.75, +0.86]  0.516  0.949  0.552     0.0420   9.10   5.80   20.17      3.06
+  R random dyn+G      0.268  +0.65 [+0.51, +0.65, +0.80]  0.469  0.943  1.221     0.1326  10.24  19.93   19.62      3.04
+  D new trans+G       0.234  +0.75 [+0.71, +0.72, +0.83]  0.512  0.952  0.296     0.0286   8.66   4.28   20.47      0.91
+
+== horizon a6 (targets/instance 883) ==
+  arm                 SBreg  recov [seeds]            top1   rho    logitErr  hMSE    |h|    |res|  max|logit|  ms/step
+  A fixed direct      0.198  +0.86 [+0.86, +0.86, +0.86]  0.548  0.940  0.126     nan    nan    nan    7.25      0.27
+  E fixed+G           0.199  +0.86 [+0.86, +0.86, +0.86]  0.545  0.965  0.122     0.0127   8.18   6.08   16.14      0.57
+  B recur copy+G      0.196  +0.87 [+0.86, +0.88, +0.86]  0.540  0.964  0.143     0.0345   9.16   6.03   16.01      0.56
+  C pretrained dyn+G  0.198  +0.86 [+0.86, +0.87, +0.86]  0.537  0.964  0.183     0.0353   9.12   5.79   15.96      3.04
+  R random dyn+G      0.199  +0.86 [+0.87, +0.86, +0.85]  0.520  0.959  0.188     0.1298  10.18  20.54   15.77      3.00
+  D new trans+G       0.193  +0.88 [+0.88, +0.88, +0.86]  0.544  0.965  0.127     0.0246   8.68   4.23   16.08      0.87
+
+== Recovery by horizon (%) ==
+  arm                     1      2      4      8     16     a6
+  A fixed direct         88     88     86     82     61     86
+  E fixed+G              88     88     85     80     65     86
+  B recur copy+G         90     88     85     82     71     87
+  C pretrained dyn+G     87     87     85     83     77     86
+  R random dyn+G         88     86     84     82     65     86
+  D new trans+G          90     89     86     83     75     88
+
+== Screen (pre-registered thresholds) ==
+  8: C +0.83 (≥0.7: True) | C − B +0.9 pp (False) | best alternative D new trans+G +0.83: C better on 3/10 (False) | C vs R: better on 5/10, +0.8 pp
+  a6: C +0.86 (≥0.6: True) | C − B -0.6 pp (False) | best alternative D new trans+G +0.88: C better on 4/10 (False) | C vs R: better on 5/10, +0.3 pp
+  C incremental cost 2.88 ms/step (≤ 21: True)
+  SCREEN PASSED: False

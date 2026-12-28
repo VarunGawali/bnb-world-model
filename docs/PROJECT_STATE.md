@@ -737,6 +737,36 @@ fixed-anchor direct scorer (Gupta-style) degrades most gracefully. Next
 forward, LayerNorm on every recursive arm (so C's stability is not just
 normalisation), A and E retrained on anchor distances 1–8.
 
+**CPU test 4 step 2, Stage B — unrolled multi-step training (2026-12-29,
+`tools/latent_corr_stageB{,_analyze}.py`, `results/latent_corr/{stageB_dev.json,stageB_dev_analysis.txt}`,
+spec in the pre-registration addendum, heads `checkpoints/latent_corr/stageB_heads/`):**
+scaling bug fixed (all rollout rows in training, standardisation over them);
+1,620 fit / 360 val 8-step paths; curriculum 1-2-4-8; KL primary + 0.1·recon
+(chosen on val for every arm); LayerNorm on every non-A arm; new arm R =
+frozen random-init dynamics + G. Dev recovery (%), 3 seeds (seed spread ≤ 3 pp
+except k = 16):
+| arm | 1 | 2 | 4 | 8 | 16* | a6 | ms/step |
+|---|---|---|---|---|---|---|---|
+| A fixed anchor direct scorer | 88 | 88 | 86 | 82 | 61 | 86 | 0.25 |
+| E fixed anchor + G | 88 | 88 | 85 | 80 | 65 | 86 | 0.55 |
+| B recursive copy + G | 90 | 88 | 85 | 82 | 71 | 87 | 0.55 |
+| C pretrained dynamics + G | 87 | 87 | 85 | 83 | 77 | 86 | 2.9 |
+| R random dynamics + G | 88 | 86 | 84 | 82 | 65 | 86 | 2.9 |
+| D new transition + G | 90 | 89 | 86 | 83 | 75 | 88 | 0.85 |
+*k = 16: 30 targets/instance, extrapolation only. Top-1 agreement at k = 8
+≈ 0.47–0.51 for all arms; states bounded (‖h‖ 8–10).
+**Screen FAILED on attribution:** C meets the recovery thresholds (83% at
+k = 8 ≥ 70; 86% from the depth-6 anchor ≥ 60) and cost, but C − B = +0.9 pp
+(k = 8) / −0.6 pp (a6), and C beats the best alternative (D) on 3/10 / 4/10
+and R on 5/10. **Reading:** multi-step training fixes the degradation — all
+arms recover 80–83% at 8 steps and 86–88% from the depth-6 anchor — but
+pretrained dynamics adds nothing over copying, a new transition, random
+dynamics or a static anchor scorer. The cheapest arm (A: depth-6 cached
+embeddings + current LP features, 0.25 ms/node, no recursion, no state per
+open node) is as good as any. Offline per-decision recovery; the solver-level
+effect (bound at equal wall time) is untested. Only hint for dynamics: k = 16
+(C 77 vs B 71 vs A 61), too few nodes to rely on.
+
 **Track B literature review (Codex, 2026-12-27, archived in
 `agent-bridge/archive/2026-12-27-trackb-world-model-review/`):** recommends
 keeping Track B on branching: a basis-conditioned sibling-response model
