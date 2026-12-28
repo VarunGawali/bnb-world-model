@@ -43,6 +43,7 @@ def load(seed, policy, min_depth=1, keep_h=True):
                                np.full((len(F), 1), 100.0 * dobj)], axis=1).astype(np.float32)
         ex.append(dict(node=int(d["node"][i]), depth=int(d["depth"][i]), F=F, choice=int(d["choice"][i]),
                        b_copy=d["h"][p][F], b_dyn=d["dyn_rows"][off[i]:off[i + 1]],
+                       a_row=d["h"][p][int(d["var"][i])], dir=float(d["dir"][i]),
                        h=d["h"][i][F] if keep_h else None, u=u.numpy(), feat=feat,
                        z_p=d["z"][p], z_n=d["z"][i], z_dyn=d["dyn_z"][i]))
     return ex
