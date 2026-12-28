@@ -1,0 +1,87 @@
+complete instances 10; hash overlap with fit/val/dev: 0; distinct hashes 10
+certification: runs with LB > incumbent: none; statuses ['node_limit']
+
+== PRIMARY: LB at 120 s wall (% of initial gap; mean, Δ vs hybrid, wins/losses, Wilcoxon p) ==
+  P0 hybrid (PC-0 below 6)   26.904  Δ +0.000  (0/0)  p nan
+  P1 full v3                 21.267  Δ -5.636  (0/10)  p 0.002
+  P2 anchor direct scorer    23.421  Δ -3.483  (1/9)  p 0.004
+  P3 recursive copy+G        23.576  Δ -3.328  (0/10)  p 0.002
+  P4 pretrained dyn+G        24.600  Δ -2.303  (1/9)  p 0.006
+  P5 new transition+G        23.736  Δ -3.168  (1/9)  p 0.004
+
+== LB at 60 s (% of initial gap; mean, Δ vs hybrid, wins/losses, Wilcoxon p) ==
+  P0 hybrid (PC-0 below 6)   21.755  Δ +0.000  (0/0)  p nan
+  P1 full v3                 18.272  Δ -3.483  (1/9)  p 0.004
+  P2 anchor direct scorer    18.225  Δ -3.530  (2/8)  p 0.010
+  P3 recursive copy+G        18.370  Δ -3.385  (2/8)  p 0.010
+  P4 pretrained dyn+G        19.969  Δ -1.786  (2/8)  p 0.084
+  P5 new transition+G        18.410  Δ -3.345  (2/8)  p 0.010
+
+== LB at 180 s (% of initial gap; mean, Δ vs hybrid, wins/losses, Wilcoxon p) ==
+  P0 hybrid (PC-0 below 6)   28.500  Δ +0.000  (0/0)  p nan
+  P1 full v3                 22.977  Δ -5.523  (0/10)  p 0.002
+  P2 anchor direct scorer    26.430  Δ -2.070  (0/10)  p 0.002
+  P3 recursive copy+G        26.516  Δ -1.983  (0/10)  p 0.002
+  P4 pretrained dyn+G        26.855  Δ -1.645  (0/10)  p 0.002
+  P5 new transition+G        26.637  Δ -1.863  (0/10)  p 0.002
+
+== LB-time AUC over [0, 120 s] (% of initial gap; mean, Δ vs hybrid, wins/losses, Wilcoxon p) ==
+  P0 hybrid (PC-0 below 6)   19.837  Δ +0.000  (0/0)  p nan
+  P1 full v3                 16.917  Δ -2.920  (1/9)  p 0.004
+  P2 anchor direct scorer    16.850  Δ -2.988  (2/8)  p 0.010
+  P3 recursive copy+G        16.845  Δ -2.992  (1/9)  p 0.006
+  P4 pretrained dyn+G        18.312  Δ -1.525  (2/8)  p 0.049
+  P5 new transition+G        16.936  Δ -2.901  (1/9)  p 0.006
+
+== LB at 500 nodes (% of initial gap; mean, Δ vs hybrid, wins/losses, Wilcoxon p) ==
+  P0 hybrid (PC-0 below 6)   23.386  Δ +0.000  (0/0)  p nan
+  P1 full v3                 24.077  Δ +0.691  (10/0)  p 0.002
+  P2 anchor direct scorer    23.973  Δ +0.587  (10/0)  p 0.002
+  P3 recursive copy+G        24.014  Δ +0.628  (10/0)  p 0.002
+  P4 pretrained dyn+G        23.955  Δ +0.569  (10/0)  p 0.002
+  P5 new transition+G        24.033  Δ +0.647  (10/0)  p 0.002
+
+== LB at 1000 nodes (% of initial gap; mean, Δ vs hybrid, wins/losses, Wilcoxon p) ==
+  P0 hybrid (PC-0 below 6)   25.878  Δ +0.000  (0/0)  p nan
+  P1 full v3                 27.008  Δ +1.130  (10/0)  p 0.002
+  P2 anchor direct scorer    26.844  Δ +0.966  (10/0)  p 0.002
+  P3 recursive copy+G        26.852  Δ +0.974  (10/0)  p 0.002
+  P4 pretrained dyn+G        26.796  Δ +0.918  (10/0)  p 0.002
+  P5 new transition+G        26.909  Δ +1.031  (10/0)  p 0.002
+
+== LB at 2000 nodes (% of initial gap; mean, Δ vs hybrid, wins/losses, Wilcoxon p) ==
+  P0 hybrid (PC-0 below 6)   28.571  Δ +0.000  (0/0)  p nan
+  P1 full v3                 29.916  Δ +1.346  (10/0)  p 0.002
+  P2 anchor direct scorer    29.694  Δ +1.124  (10/0)  p 0.002
+  P3 recursive copy+G        29.692  Δ +1.122  (10/0)  p 0.002
+  P4 pretrained dyn+G        29.665  Δ +1.094  (10/0)  p 0.002
+  P5 new transition+G        29.740  Δ +1.169  (10/0)  p 0.002
+
+== LB at P0's LP iterations at 1,000 nodes (% of initial gap; mean, Δ vs hybrid, wins/losses, Wilcoxon p) ==
+  P0 hybrid (PC-0 below 6)   25.878  Δ +0.000  (0/0)  p nan
+  P1 full v3                 26.878  Δ +1.000  (10/0)  p 0.002
+  P2 anchor direct scorer    26.730  Δ +0.852  (10/0)  p 0.002
+  P3 recursive copy+G        26.739  Δ +0.861  (10/0)  p 0.002
+  P4 pretrained dyn+G        26.683  Δ +0.805  (10/0)  p 0.002
+  P5 new transition+G        26.789  Δ +0.911  (10/0)  p 0.002
+
+== Attribution at 120 s (P4 − other; wins/losses) ==
+  P4 − P3: +1.024 (8/2) -> pass
+  P4 − P5: +0.864 (8/2) -> pass
+  P4 − P2: +1.179 (9/1) -> pass
+
+== Practical rule: P2 − P0 at 120 s -3.483, 1/10, p 0.004 -> fail
+
+== Fidelity at 1,000 nodes: share of full v3's gain over hybrid ==
+  P2 anchor direct scorer   +0.86  (full v3 gain +1.130 pp)
+  P3 recursive copy+G       +0.86  (full v3 gain +1.130 pp)
+  P4 pretrained dyn+G       +0.81  (full v3 gain +1.130 pp)
+  P5 new transition+G       +0.91  (full v3 gain +1.130 pp)
+
+== Cost ==
+  P0 hybrid (PC-0 below 6)  nodes in 120 s   1412 | wall(2000 nodes)    151 s | encoder calls    122 (   50 s) | propagation   0.0 ms/deep node | peak RSS   900 MB
+  P1 full v3                nodes in 120 s    260 | wall(2000 nodes)   1019 s | encoder calls   2000 (  897 s) | propagation   0.0 ms/deep node | peak RSS   960 MB
+  P2 anchor direct scorer   nodes in 120 s    441 | wall(2000 nodes)    305 s | encoder calls    123 (   99 s) | propagation  13.1 ms/deep node | peak RSS  1034 MB
+  P3 recursive copy+G       nodes in 120 s    450 | wall(2000 nodes)    314 s | encoder calls    123 (   97 s) | propagation  16.5 ms/deep node | peak RSS  1034 MB
+  P4 pretrained dyn+G       nodes in 120 s    594 | wall(2000 nodes)    330 s | encoder calls    123 (   80 s) | propagation  56.0 ms/deep node | peak RSS  1050 MB
+  P5 new transition+G       nodes in 120 s    466 | wall(2000 nodes)    317 s | encoder calls    124 (   98 s) | propagation  21.9 ms/deep node | peak RSS  1047 MB

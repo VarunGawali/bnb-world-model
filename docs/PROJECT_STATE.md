@@ -1,6 +1,6 @@
 # Project state
 
-Last updated: 2026-12-29. Update this file at the end of every work session.
+Last updated: 2026-12-29
 
 ## 1. Where things stand
 
@@ -787,6 +787,33 @@ carries information — but no more than copying or a newly learned transition
 extract from the LP observations. C's centred logit error grows fastest
 (0.26 → 0.53) although its top-1 holds. Hypothesis "dynamics helps when the
 anchor is stale" not supported on this data.
+
+**CPU test 5 — equal-wall-time solver test (2026-12-29, pre-registered in
+`results/latent_corr/solver_preregistration.md`; `tools/latent_prop_solver{,_analyze}.py`,
+`results/latent_corr/solver_medium{.jsonl,_analysis.txt}`):** untouched medium
+750061–750070 (hashes disjoint from fit/val/dev), 6 arms × 10, 2,000-node
+limit, 4 workers, all runs certified (no LB > incumbent). LB in % of initial gap:
+- **Primary, LB @ 120 s:** hybrid P0 26.9; full v3 21.3; anchor scorer P2
+  23.4; copy+G P3 23.6; pretrained dyn+G P4 24.6; new transition+G P5 23.7.
+  Every arm loses to the hybrid (≥9/10, p ≤ 0.006). Practical rule
+  (P2 − P0 > 0) **fails**: −3.5 pp, 1/10. Same picture at 60/180 s and AUC.
+- **Matched nodes / LP work:** all cached arms beat the hybrid 10/10
+  (LB@1000 +0.92…+0.97 pp; full v3 +1.13), i.e. they keep 81–91% of full
+  v3's per-node gain. P4 is the *lowest* of the four at 500/1000/2000 nodes
+  and at matched LP iterations.
+- **Cost:** nodes in 120 s: P0 1412, P1 260, P2 441, P3 450, P4 594, P5 466.
+  Encoder calls ≈ 123 for all cached arms; propagation 13/17/56/22 ms per
+  deep node under load (P2/P3/P4/P5). Peak RSS 0.90–1.05 GB.
+- **Attribution (P4 vs P3/P5/P2 at 120 s) passes as pre-registered (8/2, 8/2,
+  9/1) but is confounded by co-scheduled load:** encoder ms/call was 570–880
+  for P4 vs 740–900 for P2/P3/P5 (same model, same ~123 calls; P0 290–620,
+  P1 360–500). P4 has the highest propagation cost and the worst per-node
+  bound, so its time advantage comes from cheaper encoder calls in its
+  job slot, not better decisions. Treat the attribution pass as not
+  established; a contention-controlled rerun would be needed to settle it.
+- **Conclusion:** on medium, cached scoring cannot pay for the depth-≤6
+  encoder calls against near-free PC-0 below the anchor; the hybrid remains
+  the best wall-clock arm. Stage B attribution failure still stands.
 
 **Track B literature review (Codex, 2026-12-27, archived in
 `agent-bridge/archive/2026-12-27-trackb-world-model-review/`):** recommends
