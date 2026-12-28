@@ -708,6 +708,31 @@ to observation/context reuse (Gupta-style), not the world model. One step
 is; open: does a fixed anchor (e.g. depth-6 embeddings) + current LP
 features hold up at k = 4/8 and in the solver.
 
+**CPU test 4 step 2, Stage A — one-step heads applied over k steps
+(2026-12-29, `tools/latent_corr_multistep{,_analyze}.py`,
+`results/latent_corr/{multistep_preregistration.md,step2_stageA.json,step2_stageA_analysis.txt}`,
+heads `checkpoints/latent_corr/heads_step2.pt`):** same dev nodes; only the
+anchor's real (h, z, tokens) used, every later state is the arm's own.
+Recovery of the PC-0→fresh SB-regret gap (%), k = 1/2/4/8/16/depth-6 anchor:
+| arm | 1 | 2 | 4 | 8 | 16 | a6 |
+|---|---|---|---|---|---|---|
+| copy / dyn uncorrected | 47/49 | 25/28 | 5/7 | −12/−9 | −15/−70 | 7/10 |
+| A fixed anchor direct scorer | 91 | 70 | 53 | 37 | 4 | 56 |
+| E fixed anchor + G | 91 | 56 | 33 | 15 | −9 | 37 |
+| B recursive copy + G | 91 | 12 | 14 | −46 | −55 | 8 |
+| C recursive dyn + G | 92 | **88** | −15 | −14 | −12 | 13 |
+| D recursive new transition + G | 91 | 11 | 12 | −59 | −88 | −15 |
+**Screen FAILED** (C 8-step −14%, anchor 13%; A best at every k ≥ 4).
+B and D diverge when fed their own outputs (h MSE 10⁶–10⁹: one-step
+residuals compound); C stays bounded (dynamics' LayerNorm; h MSE 0.06→0.19)
+and is the best arm at k = 2 (88% vs A 70%, post hoc) but collapses by k = 4.
+Cost (single thread, candidate + path rows): B 0.35, D 0.66, C 2.5 ms/step.
+Reading: one-step-trained correctors are not stable under recursion; the
+fixed-anchor direct scorer (Gupta-style) degrades most gracefully. Next
+(proposed, not run): Stage B unrolled training with corrected states fed
+forward, LayerNorm on every recursive arm (so C's stability is not just
+normalisation), A and E retrained on anchor distances 1–8.
+
 **Track B literature review (Codex, 2026-12-27, archived in
 `agent-bridge/archive/2026-12-27-trackb-world-model-review/`):** recommends
 keeping Track B on branching: a basis-conditioned sibling-response model

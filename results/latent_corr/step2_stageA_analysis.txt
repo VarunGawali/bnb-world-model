@@ -1,0 +1,83 @@
+instances 10; fresh SB regret 0.152, PC-0 0.485
+
+== horizon 1 (targets/instance 883, SB nodes 880) ==
+  arm               SBreg  recov   top1   rho    logitErr  hMSE
+  copy (uncorr.)    0.328  +0.47   0.220  0.782  0.472     0.0082
+  dyn (uncorr.)     0.320  +0.49   0.182  0.800  0.459     0.0064
+  A fixed direct    0.182  +0.91   0.632  0.971  0.127     -
+  E fixed+G         0.182  +0.91   0.631  0.978  0.063     0.0027
+  B recur copy+G    0.182  +0.91   0.631  0.978  0.063     0.0027
+  C recur dyn+G     0.180  +0.92   0.628  0.979  0.058     0.0027
+  D recur new T+G   0.182  +0.91   0.634  0.980  0.056     0.0025
+
+== horizon 2 (targets/instance 883, SB nodes 880) ==
+  arm               SBreg  recov   top1   rho    logitErr  hMSE
+  copy (uncorr.)    0.400  +0.25   0.129  0.702  0.666     0.0115
+  dyn (uncorr.)     0.390  +0.28   0.106  0.732  0.619     0.0085
+  A fixed direct    0.251  +0.70   0.397  0.872  0.352     -
+  E fixed+G         0.299  +0.56   0.322  0.886  0.338     0.0065
+  B recur copy+G    0.445  +0.12   0.388  0.809  31.865     9296802.4933
+  C recur dyn+G     0.191  +0.88   0.573  0.930  0.114     0.0626
+  D recur new T+G   0.447  +0.11   0.373  0.811  5.583     6487744.9881
+
+== horizon 4 (targets/instance 883, SB nodes 880) ==
+  arm               SBreg  recov   top1   rho    logitErr  hMSE
+  copy (uncorr.)    0.469  +0.05   0.082  0.607  0.895     0.0177
+  dyn (uncorr.)     0.462  +0.07   0.070  0.641  0.787     0.0115
+  A fixed direct    0.309  +0.53   0.288  0.807  0.532     -
+  E fixed+G         0.374  +0.33   0.210  0.813  0.565     0.0109
+  B recur copy+G    0.437  +0.14   0.338  0.654  62.501     56999235.2395
+  C recur dyn+G     0.535  -0.15   0.209  0.765  2.052     0.1133
+  D recur new T+G   0.446  +0.12   0.334  0.644  10.150     34521835.2157
+
+== horizon 8 (targets/instance 797, SB nodes 807) ==
+  arm               SBreg  recov   top1   rho    logitErr  hMSE
+  copy (uncorr.)    0.525  -0.12   0.050  0.497  1.163     0.0341
+  dyn (uncorr.)     0.515  -0.09   0.037  0.513  0.930     0.0159
+  A fixed direct    0.360  +0.37   0.200  0.739  0.754     -
+  E fixed+G         0.436  +0.15   0.138  0.739  0.822     0.0214
+  B recur copy+G    0.640  -0.46   0.140  0.481  106.155     283759230.7727
+  C recur dyn+G     0.530  -0.14   0.165  0.687  3.688     0.1882
+  D recur new T+G   0.683  -0.59   0.112  0.316  65.871     144791911.0785
+
+== horizon 16 (targets/instance 30, SB nodes 33) ==
+  arm               SBreg  recov   top1   rho    logitErr  hMSE
+  copy (uncorr.)    0.536  -0.15   0.040  0.401  1.378     0.0413
+  dyn (uncorr.)     0.719  -0.70   0.033  0.361  1.046     0.0256
+  A fixed direct    0.471  +0.04   0.136  0.689  0.967     -
+  E fixed+G         0.514  -0.09   0.094  0.684  1.026     0.0262
+  B recur copy+G    0.670  -0.55   nan  0.256  158.461     1811834341.5705
+  C recur dyn+G     0.526  -0.12   0.114  0.585  6.708     0.3620
+  D recur new T+G   0.779  -0.88   nan  0.273  162.260     747217574.6449
+
+== horizon a6 (targets/instance 883, SB nodes 880) ==
+  arm               SBreg  recov   top1   rho    logitErr  hMSE
+  copy (uncorr.)    0.463  +0.07   0.097  0.610  0.879     0.0181
+  dyn (uncorr.)     0.452  +0.10   0.076  0.640  0.759     0.0118
+  A fixed direct    0.297  +0.56   0.312  0.814  0.513     -
+  E fixed+G         0.361  +0.37   0.243  0.819  0.543     0.0110
+  B recur copy+G    0.458  +0.08   0.324  0.658  61.058     114439917.4718
+  C recur dyn+G     0.441  +0.13   0.299  0.776  2.253     0.1175
+  D recur new T+G   0.536  -0.15   0.277  0.612  24.141     60769005.5221
+
+== Recovery by horizon (summary) ==
+  arm                   1      2      4      8     16     a6
+  copy (uncorr.)       47     25      5    -12    -15      7
+  dyn (uncorr.)        49     28      7     -9    -70     10
+  A fixed direct       91     70     53     37      4     56
+  E fixed+G            91     56     33     15     -9     37
+  B recur copy+G       91     12     14    -46    -55      8
+  C recur dyn+G        92     88    -15    -14    -12     13
+  D recur new T+G      91     11     12    -59    -88    -15
+
+== Cost (single thread, k = 8 sample; includes observation slicing, propagation, correction) ==
+  B recur copy+G    0.35 ms/step on candidate+path rows -> incremental ≈ 0.35 ms/node, lazy at k=8 ≈ 2.8 ms/node
+  C recur dyn+G     2.48 ms/step on candidate+path rows -> incremental ≈ 2.48 ms/node, lazy at k=8 ≈ 19.8 ms/node
+  D recur new T+G   0.66 ms/step on candidate+path rows -> incremental ≈ 0.66 ms/node, lazy at k=8 ≈ 5.3 ms/node
+  memory: incremental keeps corrected rows per open node (candidates ≈ 140 × 128 fp32 ≈ 72 kB, or all 1,000 rows 512 kB); lazy keeps the anchor (shared) + path observations (≈ 36 kB/node).
+
+== Screen ==
+  8: C recovery -0.14 (≥0.70: False) | C − B +32.9 pp (≥5: True) | vs best alternative A fixed direct (+0.37): C better on 0/10 (False)
+  a6: C recovery +0.13 (≥0.60: False) | C − B +5.2 pp (≥5: True) | vs best alternative A fixed direct (+0.56): C better on 0/10 (False)
+  cost C incremental 2.48 ms/node (≤ 21: True)
+  SCREEN PASSED: False
