@@ -1,6 +1,6 @@
 # Project state
 
-Last updated: 2026-12-25. Update this file at the end of every work session.
+Last updated: 2026-12-29. Update this file at the end of every work session.
 
 ## 1. Where things stand
 
@@ -609,6 +609,37 @@ branching do; differences *between* selection rules are smaller still
 (≤ 0.2% of the gap). The planned 7-arm cut pilot has no measurable headroom
 with these separators on these tiers (matches the 2026-12-09/11 findings);
 easy is the only tier where cuts matter (13% root gap, −31% nodes).
+
+**CPU test 2 — macro-action headroom (2026-12-28/29, `tools/macro_action.py`,
+`results/macro_action/{medium.jsonl,medium_analysis.txt,medium_preregistration.md}`):**
+10 fresh medium (750040–750049), 1,000 nodes. Strategies P0 = PC-0, P1/P2 =
+hybrid d3/d6 (P2 = base), P3 = v3 every depth, P4 = SB over v3 top-5 every
+depth, P5a/b = random top-5 every depth. Single switches from P2 in windows
+0+64, 0+256, 128+128, 500+256 (40 segments). Behaviour verified distinct:
+below depth 6, P3/P4/P5 differ from PC-0 on ~90% of decisions (P0 = P1 = P2
+there). **Pre-registered screen FAILED** (1, 3, 4 fail; 2 passes):
+1. structured best-of-3 {P2,P0,P3} work ratio 0.967 vs perturbation {P2,P5a,P5b}
+   0.989 (17/16, p = 0.11; needs ≤ 0.95 and p < 0.05).
+2. winner's LB@1000 vs base +0.25 pp ✓.
+3. segment winners (all 7): P4 24, P5a 7, P5b 6, P2 2, P3 1 — "stronger is
+   better", not state-dependent.
+4. matched wall −1.63 pp (CPU encoder cost).
+Fixed whole-run, LB@1000 as % of initial gap (wall): P0 20.8 (44 s), P1 24.3
+(49 s), P2 25.7 (87 s), **P3 26.9** (411 s), P5a 25.7 (412 s); extra
+(outside pre-reg) P4 27.4 (838 s). **Instance-best fixed = global best (P3
+wins every instance) → zero instance headroom.** Best single switch per
+segment 26.2 < fixed P3 26.9 → adaptive switching does not beat the
+strongest fixed strategy. Ordering is monotone in policy strength
+P0 < P1 < P2 < P3 < P4 at matched nodes and at matched LP iterations (at P2's
+iterations: P3 +1.04 pp, P4 +1.50 pp); P3 − P2 = +0.97…+1.48 pp 10/10;
+P3 − random top-5 +0.75…+1.86 pp 10/10 → v3's ranking carries signal below
+depth 6 too; P4 − P3 +0.26…+0.90 10/10 (p = 0.002). At matched wall time
+P2 is best (P3 20.2, P4 17.4); encoder = 89% of P3's wall on CPU
+(~0.36 s/call). **Reading:** no switching headroom; the depth-6 cutoff is a
+CPU-cost compromise, not a quality optimum. Multi-switch trajectories not run
+(gated on this screen). Open: whether cheaper deep inference (GPU timing, or
+`_VarDynamics`-predicted `h_vars` instead of re-encoding) makes P3 pay off
+in wall time.
 
 **Track B literature review (Codex, 2026-12-27, archived in
 `agent-bridge/archive/2026-12-27-trackb-world-model-review/`):** recommends

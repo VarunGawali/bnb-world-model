@@ -103,9 +103,9 @@ def main(path):
         return min(av, key=lambda a: g["ratio"][a]) if key == "ratio" else None
 
     print("\n== Work ratio to reach base's LB at window end (geo mean over segments; <1 = less work) ==")
-    for (c, h) in WINDOWS + [None]:
-        ss = segs if c is None else [g for g in segs if g["win"] == (c, h)]
-        lab = "all" if c is None else f"{c}+{h}"
+    for wnd in WINDOWS + [None]:
+        ss = segs if wnd is None else [g for g in segs if g["win"] == wnd]
+        lab = "all" if wnd is None else f"{wnd[0]}+{wnd[1]}"
         txt = " ".join(f"{S} {gm([g['ratio'][S] for g in ss if S in g['ratio']]):.3f}" for S in SWITCH)
         cz = sum(g["cens"].get(S, False) for g in ss for S in SWITCH)
         print(f"  {lab:8s} {txt}  (censored {cz})")
