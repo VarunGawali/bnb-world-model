@@ -40,3 +40,30 @@ RSS; final incumbent and gap.
 - **Fidelity:** at 1,000 nodes, share of P1's LB gain over P0 recovered by
   P2–P5 (descriptive).
 - Correctness: every run certified (no uncertified prune; LB ≤ incumbent).
+
+## Addendum (2026-12-29, before any controlled run): controlled timing rerun (CPU test 5b)
+
+Reason: in the registered 4-worker run, wall time was confounded by load.
+Pre-launch diagnosis on dev instance 750050 (600 nodes, not a test instance):
+numerical libraries were not thread-limited (only `torch.set_num_threads(1)`),
+so 4 workers oversubscribed 4 CPUs. Under 4-way load with default threads,
+P2 took 105–109 s (propagation 13–14 ms/deep node). With OMP/MKL/OpenBLAS at
+1 thread it took 36–45 s (1.1–1.2 ms). The hybrid under the same default
+load took 62–64 s. Alone, P2 took 32 s and P0 38 s.
+
+Protocol (registered results in `solver_medium.jsonl` left untouched):
+- Arms P0, P2, P3, P4, P5 (full v3 omitted).
+- One process at a time, a fresh process per run.
+- PyTorch (intra- and inter-op), OpenMP, MKL, OpenBLAS, NumExpr and HiGHS
+  all set to 1 thread.
+- Arm order shuffled per instance with `random.Random(seed)`.
+- Identical warm-up per run: a 10-node solve of 750050 with the same arm.
+- Time limit 180 s, node cap 20,000.
+- Instances: 750061–750063 first as a timing diagnostic, then 750064–750070.
+- Endpoints, statistics and rules unchanged: primary LB @ 120 s; attribution
+  P4 vs P3/P5/P2; practical rule P2 vs P0.
+- Added profiling: shallow encoder, shallow/deep observation construction,
+  token prefix, feature tensors, path reconstruction, head inference,
+  leaf-probability head, LP, PC scoring, process CPU vs wall.
+
+Output: `results/latent_corr/solver_medium_controlled.jsonl`.

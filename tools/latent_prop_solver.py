@@ -17,7 +17,8 @@ Per processed node we log [nodes, LB, UB, open, cumulative LP iterations, t].
 
 python tools/latent_prop_solver.py --seeds 750061 ... --out results/latent_corr/solver_medium.jsonl
 """
-import argparse, json, pickle, time
+import argparse, json, os, pickle, time
+from collections import defaultdict
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -48,10 +49,13 @@ def make_solver(model, arm, node_limit, time_limit):
     class S(NeuralBnBSolver):
         def _lp_init(self):
             super()._lp_init()
+            if os.environ.get("LPS_HIGHS_THREADS"):
+                self._lp._model.setOptionValue("threads", int(os.environ["LPS_HIGHS_THREADS"]))
             self._iter_log, self._meta = [], {}
             self._last_obs = None
             self._tprop, self._nprop, self._nenc = 0.0, 0, 0
             self._tok = {}
+            self._prof = defaultdict(float)   # profiling only; no effect on decisions
 
         def _lp_solve(self, vlb, vub, warm_basis, time_limit=1e30):
             r = super()._lp_solve(vlb, vub, warm_basis, time_limit=time_limit)
@@ -85,13 +89,26 @@ def make_solver(model, arm, node_limit, time_limit):
             depth = int((np.asarray(vlb) > 0.5).sum() + (np.asarray(vub) < 0.5).sum())
             if mode in ("hybrid", "full") or depth <= ANCHOR:
                 self._nenc += 1
+                t0 = time.perf_counter()
                 self._last_obs = self._obs(sol, vlb, vub) if mode not in ("hybrid", "full") else None
-                return super()._encode(sol, vlb, vub)
+                t1 = time.perf_counter()
+                out = super()._encode(sol, vlb, vub)
+                self._prof["obs_shallow"] += t1 - t0; self._prof["enc_shallow"] += time.perf_counter() - t1
+                return out
             t0 = time.perf_counter()
             self._last_obs = self._obs(sol, vlb, vub)
-            self._tprop += time.perf_counter() - t0
+            t1 = time.perf_counter()
+            self._tprop += t1 - t0; self._prof["obs_deep"] += t1 - t0
             st = self._structure()
-            return torch.zeros(st["n"], 128), torch.zeros(1, 128)
+            out = torch.zeros(st["n"], 128), torch.zeros(1, 128)
+            self._prof["zeros_deep"] += time.perf_counter() - t1
+            return out
+
+        def _leaf_prob(self, z, depth, n_frac):
+            t0 = time.perf_counter()
+            r = super()._leaf_prob(z, depth, n_frac)
+            self._prof["leafprob"] += time.perf_counter() - t0
+            return r
 
         def _select_branch_var(self, h_vars, z, x, frac_idx, node, leaf_prob):
             if mode in ("hybrid", "full"):
@@ -108,13 +125,16 @@ def make_solver(model, arm, node_limit, time_limit):
             return v, {1.0: None, -1.0: None}
 
         def _feat(self, j, U):
+            t0 = time.perf_counter()
             m, p = self._meta[j], self._meta[self._meta[j]["par"]]
             Oc, Op = m["obs"][U], p["obs"][U]
             oc, op = m["obj"], p["obj"]
             dobj = (oc - op) / max(abs(op), 1.0) if np.isfinite(oc) and np.isfinite(op) else 0.0
             f = np.concatenate([Oc, Oc - Op, (U == m["var"]).astype(np.float32)[:, None],
                                 np.full((len(U), 1), m["dir"]), np.full((len(U), 1), 100.0 * dobj)], 1)
-            return (torch.as_tensor(f.astype(np.float32)) - mu) / sd
+            out = (torch.as_tensor(f.astype(np.float32)) - mu) / sd
+            self._prof["feat"] += time.perf_counter() - t0
+            return out
 
         def _tokens(self, A):
             if A not in self._tok:
@@ -131,6 +151,7 @@ def make_solver(model, arm, node_limit, time_limit):
             return self._tok[A]
 
         def _arm_choice(self, node, F):
+            t0 = time.perf_counter()
             path = [node.node_id]
             while self._meta[path[0]]["depth"] > ANCHOR:
                 path.insert(0, self._meta[path[0]]["par"])
@@ -140,13 +161,17 @@ def make_solver(model, arm, node_limit, time_limit):
             pos = {int(v): i for i, v in enumerate(U)}
             fi = torch.as_tensor([pos[int(v)] for v in F])
             hA = self._meta[A]["h"][torch.as_tensor(U)]; zA = self._meta[A]["z"]
+            self._prof["path"] += time.perf_counter() - t0
+            f0, k0 = self._prof["feat"], self._prof["tokens"]; tt = time.perf_counter()
             with torch.no_grad():
                 if mode == "A":
                     f = self._feat(steps[-1], U)
                     v = net.direct(torch.cat([hA[fi], zA.expand(len(fi), -1), f[fi]], -1)).squeeze(-1)
                 else:
                     h, zc = hA, zA
+                    t1 = time.perf_counter()
                     tk = self._tokens(A) if mode == "C" else None
+                    self._prof["tokens"] += time.perf_counter() - t1
                     dyn = self.model.dynamics
                     for j in steps:
                         f = self._feat(j, U)
@@ -160,6 +185,7 @@ def make_solver(model, arm, node_limit, time_limit):
                             prior = net.T(h, h[pos[self._meta[j]["var"]]][None], self._meta[j]["dir"])
                         h = net.ln(prior + net.G(prior, f))
                     v = self.model.policy(h[fi], zA.expand(len(fi), -1))
+            self._prof["infer"] += time.perf_counter() - tt - (self._prof["feat"] - f0) - (self._prof["tokens"] - k0)
             return int(F[int(torch.argmax(v))])
 
     nmd = 6 if mode == "hybrid" else 10 ** 6
@@ -176,8 +202,9 @@ def _job(job):
     tier, seed, arm, node_limit, time_limit = job
     A, b, c = instance(tier, seed, 0)
     s = make_solver(load_model(CKPT), arm, node_limit, time_limit)
-    t0 = time.perf_counter()
+    t0, c0 = time.perf_counter(), time.process_time()
     r = s.solve(A, b, c)
+    cpu = time.process_time() - c0
     d = r.diagnostics or {}
     it = s._iter_log
     log, seen = [], -1
@@ -189,7 +216,9 @@ def _job(job):
                 obj=float(r.objective) if np.isfinite(r.objective) else None,
                 wall=time.perf_counter() - t0, encode_time=float(s._timing.get("encode", 0.0)),
                 encoder_calls=s._nenc, prop_time=s._tprop, prop_calls=s._nprop,
-                peak_rss_mb=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, log=log)
+                peak_rss_mb=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, log=log,
+                cpu=cpu, lp_time=float(s._timing.get("lp", 0.0)), branch_time=float(s._timing.get("branch", 0.0)),
+                pc_time=float(s._diag.get("hybrid_pc_time", 0.0)), prof=dict(s._prof))
 
 
 def main():
