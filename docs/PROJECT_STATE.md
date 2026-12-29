@@ -2276,3 +2276,5 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
 - 2026-12-25 — Built and checked the 21-page report from a clean source
   directory. Restored the deck logo, fixed layout and PDF anchors, and
   corrected the MuZero BibTeX entry type. No experimental changes.
+
+- 2026-12-29 — [Counterfactual branching review](research/counterfactual-branching.md) and offline audit of 19,850 corrected deep nodes. Three candidates retain 76% of the top-five reduction in SB regret on 990 exhaustive nodes. Paid split verification trails continued search on average in frozen-frontier replay. Proposed exact reranking against A-3 before training. No solver changes.
