@@ -107,7 +107,8 @@ def _run(job):
         # convert the solver log [n, lb, ub, open, iters, t] — already in this format
     ti = runtime_info()
     r.update(tier=tier, seed=seed, arm=arm, load1_before=la0, load1_after=os.getloadavg()[0],
-             threads=ti, thread_violations=check(ti))
+             threads=ti, thread_violations=check(ti),
+             basis_mode=None if kind == "scip" else os.environ.get("BNB_BASIS_MODE", "parent"))
     return r
 
 

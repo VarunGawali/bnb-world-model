@@ -59,3 +59,15 @@ of this test.
 - Periodic diving and the hard tier. These follow only if A3 holds up here, as
   the user decided.
 - No training and no architecture changes. Report and slides unchanged.
+
+## Rerun under the corrected warm start (added 2026-12-29, before any rerun data)
+- Same instances (750084–750093), arms pc0, hyb6, A3, 300 s, 50,000-node cap,
+  same endpoints and the same 4 Holm-corrected primary claims.
+- Parent basis installed (`BNB_BASIS_MODE=parent`, recorded per row as
+  `basis_mode`). Output: `revalidation_medium_parent.jsonl`.
+- SCIP does not use `LPBackend`, so its 10 runs from the legacy-basis file are
+  reused. They ran in the same container with the same thread settings, on
+  the same instances (hashes are checked at merge) and with the same clock
+  convention.
+- The legacy-basis results stay in `revalidation_medium.jsonl`, labelled legacy.
+- Reported alongside: legacy → parent change per arm (LB @ 300 s, nodes, LP time).
