@@ -1121,6 +1121,35 @@ results `revalidation_medium.jsonl` + `_analysis.txt`):**
 - **The probe-fidelity problem was this bug, not a property of HiGHS.** It
   is no evidence of partially observable solver history.
 
+**Revalidation rerun under the corrected warm start (DONE 2026-12-29,
+`BNB_BASIS_MODE=parent`; `results/latent_corr/revalidation_medium_parent.jsonl`,
+merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jsonl`,
+`revalidation_medium_parent_analysis.txt`, `revalidation_legacy_vs_parent.txt`):**
+- Same instances, 300 s, pre-registration unchanged. 30/30 B&B runs; no thread
+  violations, load1 0.81–1.08; all certified, all time out.
+- SCIP rows reused: instance hashes match on all 10 seeds, same thread
+  settings and machine (SCIP doesn't use `LPBackend`).
+- **All 4 pre-registered claims PASS again** (LB @ 300 s, % gap closed,
+  Holm over 4, each 10/0, Holm p 0.0078):
+  - pc0 46.36, hyb6 52.70, A3 55.23, SCIP 32.89.
+  - A3 − pc0 +8.86; hyb6 − pc0 +6.34; A3 − SCIP +22.34; hyb6 − SCIP +19.81.
+  - Same at 60 s and 120 s (A3 − pc0 +7.91 / +8.43, 10/0).
+- **The fix didn't shrink the margins.** Every arm gained about the same
+  (common L0/U*, paired, 10/0 each): pc0 +3.40, hyb6 +3.08, A3 +3.42.
+  Nodes in 300 s roughly doubled (pc0 10.7k → 19.9k, A3 9.6k → 17.6k).
+- Proven gap @ 300 s: A3 12.56% vs pc0 14.57% (10/0) vs SCIP 15.94% (10/0).
+- SCIP still wins clearly on the primal side: primal gap @ 300 s 0.12% vs A3 2.12%, pc0 2.14%.
+- Cost: A3 encoder 15 calls / 13.3 s (legacy 8.8 s, same call count; not
+  investigated); hyb6 125 / 34.1 s.
+- **Break-even inference budget** (time t_X at which arm X first reaches
+  pc0's LB @ 300 s; budget = 300 − t_X + its current encoder time; assumes LB(t)
+  is otherwise unchanged):
+  - A3: t_X median 62 s (range 41–94); budget median 251 s, min 220 s
+    (~17 s per encoder call). Legacy: 245 / 193 s.
+  - hyb6: t_X median 111 s; budget median 222 s, min 172 s (~1.8 s per call).
+    Legacy: 225 / 158 s.
+- Legacy-basis results stay in `revalidation_medium.jsonl` / `_analysis.txt`.
+
 **009c collector-replay audit (2026-12-29, `tools/collector_basis_audit{,_analyze}.py`,
 `results/latent_corr/collector_basis_audit.jsonl` + `_analysis.txt`):**
 - **Setup:** the original collector (`collect_sb_product.search`, unchanged
