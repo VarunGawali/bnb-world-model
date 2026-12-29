@@ -1008,6 +1008,46 @@ pre-registered in `anchor_solver_preregistration.md`):**
   - Next, if the revalidation passes: A-3 + periodic LP diving on medium and
     hard.
 
+**World-model formulation review (Codex, 2026-12-29, archived in
+`agent-bridge/archive/2026-12-29-wm-formulation/`):**
+- Conclusion: no target currently justifies training. There is one narrow
+  candidate: **work-aware branching among near-tied SB candidates.** Among
+  candidates within 95% of the best product SB score, pick the pair whose two
+  child LPs need the fewest simplex iterations. This is information A-3 does
+  not have before branching.
+- Eliminated, with reasons (failures 1–12): imagination/dive routes,
+  completion quantiles, subtree scalars and distributional trees, latent
+  repair, strategy switching, cut-lift prediction, bound-only lookahead and
+  reconstructing both child vertices.
+- **Verified here:**
+  - The companion script reproduces exactly: SB on v3 top-5 − full v3
+    +0.511 at 1,000 nodes; C − A +0.003 at 2,000 nodes and −0.987 at 120 s.
+  - Sensitivity: a successor to A-3 can spend 1.6 / 3.4 / 7.2 ms extra per
+    node for a +0.25 / 0.5 / 1.0 pt gain.
+  - The Set Cover Lagrangian bound D(y) is correct.
+  - "Fixing a fractional basic column with the old duals gives zero lift"
+    follows from r_j = 0.
+  - One transcription slip: the C − B interval at 120 s is [−0.74, −0.19],
+    not [−0.94, −0.19].
+- Citations were opened by Codex; not rechecked here (arXiv unreachable).
+- Correct caveat: the SB headroom (+0.51) was measured against full v3, not
+  A-3.
+- **Review of the proposed 4-seed solver test:**
+  - Intervening only at the first 32 deep nodes cannot plausibly move LP
+    seconds by ≥ 5% or closure by ≥ 0.25 pt. CPU test 1 showed isolated
+    interventions do not persist.
+  - Proposed instead: first an **untimed static screen** at A-3's own deep
+    states, measuring:
+    - how often near-ties (≥ 95% of the best product) occur among the top-2
+      and top-5;
+    - the iteration difference between tied candidates' child solves,
+      relative to the per-node LP cost;
+    - whether the iteration ordering is stable on re-probe.
+  - Only if ties are frequent and the work differences are large: a solver
+    test intervening at every deep node, with the probe-subtracted clock as
+    the optimistic bound.
+  - Waits until the revalidation finishes.
+
 **Controlled revalidation vs PC-0 and SCIP (running, `tools/revalidate_controlled{,_analyze}.py`,
 pre-registered in `results/latent_corr/revalidation_preregistration.md`):**
 - Arms: pc0, hyb6, A3 and SCIP default.
