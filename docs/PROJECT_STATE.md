@@ -811,9 +811,64 @@ limit, 4 workers, all runs certified (no LB > incumbent). LB in % of initial gap
   bound, so its time advantage comes from cheaper encoder calls in its
   job slot, not better decisions. Treat the attribution pass as not
   established; a contention-controlled rerun would be needed to settle it.
-- **Conclusion:** on medium, cached scoring cannot pay for the depth-≤6
-  encoder calls against near-free PC-0 below the anchor; the hybrid remains
-  the best wall-clock arm. Stage B attribution failure still stands.
+- ~~Conclusion: cached scoring cannot pay for itself; hybrid best~~ —
+  **WITHDRAWN.** The wall-clock endpoints of this registered run are invalid:
+  thread oversubscription (see test 5b). Node- and LP-matched endpoints stand
+  (replayed exactly in 5b).
+
+**CPU test 5b — controlled timing rerun (2026-12-29, addendum in
+`solver_preregistration.md`; `tools/latent_prop_solver_controlled{,_analyze}.py`,
+`tools/latent_prop_breakeven.py`, `results/latent_corr/solver_medium_controlled{.jsonl,_analysis.txt,_diag3.txt}`,
+`breakeven_controlled.txt`):**
+- **Cause.** The registered run limited only PyTorch's threads. NumPy's
+  OpenBLAS ran 4 threads per worker on 4 CPUs, which hit the per-node NumPy
+  and PyTorch work of the cached arms hardest. Dev check, 600 nodes,
+  4 concurrent copies: anchor scorer 105–109 s with default threads vs
+  36–45 s at 1 thread.
+- **Protocol.** One process at a time; all libraries and HiGHS at 1 thread;
+  arm order shuffled per instance; identical warm-up; 180 s; same 10
+  instances. Load ≈ 1.0 throughout; CPU ≈ wall. Bounds by node count match
+  the registered run exactly for every run. All runs certified.
+- **Primary, LB @ 120 s (Δ vs hybrid 30.4):**
+
+  | Arm | Δ | Wins/losses | p |
+  |---|---|---|---|
+  | Anchor scorer P2 | +0.59 | 9/1 | 0.004 |
+  | Copy + G P3 | +0.43 | 10/0 | 0.002 |
+  | New transition + G P5 | +0.16 | 5/5 | n.s. |
+  | Pretrained dyn + G P4 | −0.85 | 0/10 | 0.002 |
+
+  **Practical rule (P2 − P0) PASSES.** At 180 s: P2 +0.84 (10/0), P3 +0.62
+  (10/0), P5 +0.34 (8/2), P4 −0.79 (0/10). At 60 s and by AUC everything is
+  level or behind: the gain appears after about 1–2 min.
+- **Attribution fails clearly:** P4 − P3 −1.27 (0/10), P4 − P5 −1.01 (1/9),
+  P4 − P2 −1.44 (0/10). Pretrained dynamics is not established.
+- **Profile (whole 180 s run).**
+  - LP: 25–27 ms/node, about 65–75% of wall time.
+  - Encoder: 253–278 ms/call, about 126 calls, 32–35 s (18–19%), the same
+    in all arms.
+  - Rest of solver: 2.3–2.8 ms/node.
+  - Per deep node: P2 1.4 ms; P3 3.2 ms (inference 1.9); P5 5.0 ms (3.6);
+    P4 17.6 ms (16 ms of it the lazy re-rollout from the depth-6 anchor at
+    every node, which grows with depth).
+  - Peak RSS 1.4–1.6 GB.
+- **Break-even (controlled).**
+  - Allowed extra per deep node for the cached arm to match the hybrid's
+    bound: about 9 ms at 120 s (median; range 6.5–19), 7–8 ms at 60 s.
+  - Effective extra measured as time to 2,000 nodes vs the hybrid: P2 6.1,
+    P3 7.3, P5 9.9, P4 19.3 ms.
+  - This matches the outcomes: P2 and P3 win, P5 ties, P4 loses.
+- **Reading.**
+  - Cheap observation-conditioned scoring keeps about 85–90% of full v3's
+    per-node gain and now beats the deployed hybrid at equal wall time
+    (≥ 120 s, medium).
+  - The cheapest arm (fixed anchor, no recursion) is best.
+  - The world-model transition is not what helps.
+- **Thread audit** of earlier timing results: `results/latent_corr/thread_audit.md`.
+  `run_benchmark.py`'s thread limit comes after NumPy is imported, so it is
+  ineffective. Macro-action timings (the "encoder 89%" figure) and the
+  Phase A cost model are invalid; the main tables and SCIP comparisons need
+  a check. Nothing has been rerun yet.
 
 **Track B literature review (Codex, 2026-12-27, archived in
 `agent-bridge/archive/2026-12-27-trackb-world-model-review/`):** recommends
