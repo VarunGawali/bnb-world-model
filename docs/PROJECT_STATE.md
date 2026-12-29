@@ -1149,6 +1149,33 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
   - hyb6: t_X median 111 s; budget median 222 s, min 172 s (~1.8 s per call).
     Legacy: 225 / 158 s.
 - Legacy-basis results stay in `revalidation_medium.jsonl` / `_analysis.txt`.
+- **Encoder-time increase explained (8.8 → 13.3 s, recorded profile only):**
+  - `encode_time` is not just GNN inference. It also includes building the
+    observation and the zero placeholder at every deep node.
+  - Those per-node costs are unchanged (obs 362 → 352 µs, zeros 158 →
+    137 µs per node). Node count rose 1.84×, so they rose from 5.0 to 8.6 s.
+  - GNN calls themselves: 3.40 → 3.96 s for 15 calls (227 → 264 ms per call,
+    +16%, higher on 9/10 seeds). Only per-run sums were recorded, so first-call
+    overhead can't be separated. Not yet explained; check with an isolated
+    timing run after the screen.
+  - The honest A-3 model overhead is about 33 s per 300 s run. That covers GNN,
+    deep observations, leaf probability, path replay, features and the direct
+    head. "encode 13.3 s" understates it.
+- **World-model budget vs corrected A-3** (`wm_budget_vs_A3.txt`):
+  - Method: a hypothetical WM that adds d pts to A-3's LB curve. Break-even
+    overhead T is the time A-3 needs to gain its last d points (offset model;
+    the "growing" model, d·t/300, gives about 10% less).
+  - d = 0.25: T median 13 s (min 10), 0.74 ms per node.
+  - d = 0.5: T median 26 s (min 21), 1.4 ms per node.
+  - d = 1.0: T median 50 s (min 40), 2.9 ms per node.
+  - A-3 gains 1.23 pts over its last 60 s.
+  - For scale: one GNN encode costs about 260 ms, and A-3's deep-node direct
+    head about 0.44 ms per node.
+  - So a per-node WM must cost ≤ 1–3 ms (no GNN re-encode per node), or must
+    run only at a few hundred nodes.
+- **Prepared, not launched:** A-3 + periodic LP diving
+  (`results/latent_corr/dive_preregistration.md`; arms `A3dive`, `pc0dive` in
+  `tools/revalidate_controlled.py`). Waiting for review after the screen.
 
 **009c collector-replay audit (2026-12-29, `tools/collector_basis_audit{,_analyze}.py`,
 `results/latent_corr/collector_basis_audit.jsonl` + `_analysis.txt`):**

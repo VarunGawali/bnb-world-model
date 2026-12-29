@@ -39,7 +39,8 @@ ANCHOR = 6
 HEAD_SEED = 0
 
 
-def make_solver(model, arm, node_limit, time_limit, inc=None, verify=False, anchor=ANCHOR):
+def make_solver(model, arm, node_limit, time_limit, inc=None, verify=False, anchor=ANCHOR,
+                root_dive="none", dive_every=0, dive_time_frac=0.10):
     """inc: None = candidate-only replay from the anchor (registered method);
     "fp32"/"fp16" = incremental full-variable propagation: each processed deep
     node caches its corrected (h, z, tokens) and a child advances one step.
@@ -266,7 +267,8 @@ def make_solver(model, arm, node_limit, time_limit, inc=None, verify=False, anch
 
     nmd = anchor if mode == "hybrid" else 10 ** 6
     cfg = SolverConfig(branch_mode="hybrid", neural_max_depth=nmd, cut_mode="none", size_weight=0.0,
-                       ctg_weight=0.0, trace_every=1e-9, time_limit=time_limit, node_limit=node_limit)
+                       ctg_weight=0.0, trace_every=1e-9, time_limit=time_limit, node_limit=node_limit,
+                       root_dive=root_dive, dive_every=dive_every, dive_time_frac=dive_time_frac)
     return S(model, torch.device("cpu"), cfg)
 
 
@@ -296,7 +298,8 @@ def _job(job):
                 peak_rss_mb=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, log=log,
                 cpu=cpu, lp_time=float(s._timing.get("lp", 0.0)), branch_time=float(s._timing.get("branch", 0.0)),
                 pc_time=float(s._diag.get("hybrid_pc_time", 0.0)), prof=dict(s._prof),
-                peak_state_mb=s._peak_bytes / 2 ** 20, peak_states=s._peak_states, opts=opts)
+                peak_state_mb=s._peak_bytes / 2 ** 20, peak_states=s._peak_states, opts=opts,
+                dive={k: v for k, v in s._diag.items() if "dive" in k})
 
 
 def main():

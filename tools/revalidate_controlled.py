@@ -25,6 +25,11 @@ from multiprocessing import get_context
 from pathlib import Path
 
 ARMS = {"pc0": ("hyb", -1), "hyb6": ("hyb", 6), "A3": ("A", 3), "scip": ("scip", None)}
+DEFAULT_ARMS = list(ARMS)
+# Primal-diving arms (root LP4 + one randomised LP dive every DIVE_EVERY nodes,
+# capped at DIVE_FRAC of elapsed time; every dive cover independently checked).
+DIVE = dict(root_dive="lp4", dive_every=200, dive_time_frac=0.10)
+ARMS.update({"pc0dive": ("hyb", -1, DIVE), "A3dive": ("A", 3, DIVE)})
 CODE = {"hyb": "P0", "A": "P2"}
 WARM_SEED = 750050
 
@@ -87,7 +92,8 @@ def _run(job):
     torch_threads(1)
     from tools.run_benchmark import instance, instance_hash
     tier, seed, arm, nl, tl = job
-    kind, d = ARMS[arm]
+    kind, d = ARMS[arm][:2]
+    extra = ARMS[arm][2] if len(ARMS[arm]) > 2 else {}
     Aw, bw, cw = instance(tier, WARM_SEED, 0)
     A, b, c = instance(tier, seed, 0)
     if kind == "scip":
@@ -100,7 +106,7 @@ def _run(job):
     else:
         from tools.latent_prop_solver import _job, make_solver, CKPT
         from tools.real_child_check import load_model
-        opts = {"anchor": d}
+        opts = {"anchor": d, **extra}
         make_solver(load_model(CKPT), CODE[kind], 10, 60, **opts).solve(Aw, bw, cw)   # warm-up, discarded
         la0 = os.getloadavg()[0]
         r = _job((tier, seed, CODE[kind], nl, tl, opts))
@@ -116,7 +122,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tier", default="medium")
     ap.add_argument("--seeds", type=int, nargs="+", required=True)
-    ap.add_argument("--arms", nargs="+", default=list(ARMS))
+    ap.add_argument("--arms", nargs="+", default=DEFAULT_ARMS)
     ap.add_argument("--node_limit", type=int, default=50000)
     ap.add_argument("--time_limit", type=float, default=300.0)
     ap.add_argument("--out", required=True)
