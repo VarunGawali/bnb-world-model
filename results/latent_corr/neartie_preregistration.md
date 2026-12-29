@@ -1,0 +1,78 @@
+# Pre-registration — static near-tie / LP-work screen (A-3 states)
+
+Written 2026-12-29, before any run. The user requested it after the Codex
+review `2026-12-29-wm-formulation`.
+
+## Question
+At A-3's own deep decisions, do near-tied strong-branching candidates differ in
+the simplex work of their two child LPs? Is the difference large, frequent and
+stable enough that a cost-aware choice could matter? This screen is static:
+it changes no decision. A solver experiment is only *proposed* on a pass.
+
+## Design (`tools/neartie_screen.py`, analysis `tools/neartie_screen_analyze.py`)
+- **Trajectory:** A-3, unchanged, on medium instances, 2,000 nodes.
+  - Probes run on an isolated, cleared HiGHS instance.
+  - On the first seed, the trajectory is checked against a plain A-3 run
+    (nodes, bound, LP iterations must be identical).
+- **Instances:** fresh 750100–750109, index 0. Unused so far; 760000+ stays
+  reserved.
+- **Eligible node:** depth > 3 (A-3's scorer region) and ≥ 2 fractional
+  candidates.
+- **Probes at every eligible node:** for A-3's top-5, both children warm from
+  the node's actual optimal basis (h1). From these: gains (capped, floored as
+  in the solver's product SB), simplex iterations and seconds.
+- **Every 10th eligible node, extra probes:**
+  - h1r: identical repeat;
+  - h2: parent re-solved cold in the probe instance, children warm from that
+    basis;
+  - h3: children cold.
+- **Every 20th eligible node:** product SB over all candidates, for A-3's SB
+  regret.
+- **Realisation:** the real children of A-3's choice — whether and when they
+  are processed, and their real LP iterations.
+- **Controls:** one process, all libraries at 1 thread, sequential, run only
+  after the PC-0/SCIP revalidation has finished.
+
+## Definitions
+- P_j = product of the two child gains.
+- Work W_j = iterations(up) + iterations(down); seconds likewise.
+- T_τ = A-3 top-k candidates with P_j ≥ τ · max_topk P.
+- Choices:
+  - S = argmax P;
+  - K = argmin W over T_τ (ties broken by P, then A-3 order);
+  - J = uniform over T_τ (expected value);
+  - A-3 = top-1.
+- τ = 0.95 is primary; 0.90 and 0.85 are exploratory. Top-5 is primary;
+  top-2 is reported.
+- Aggregates are sums over **all** eligible nodes, so zero-saving nodes are
+  included. Instance-level figures are also given.
+
+## Headroom gate (top-5, τ = 0.95; all must hold)
+1. K ≠ S on ≥ 10% of eligible nodes.
+2. Aggregate child-LP iteration saving of K vs S ≥ 5%, **and** of K vs J
+   ≥ 5%. The second shows that the work preference, not tie perturbation,
+   carries the saving.
+3. Saving vs S ≥ 5% on ≥ 7/10 instances.
+4. Stability:
+   - the cheapest choice is unchanged on the identical repeat (h1r) at
+     ≥ 95% of sampled tie nodes;
+   - it is unchanged under the alternative parent basis (h2) at ≥ 80%.
+   - h3 (cold) is reported, not gated, because the solver always warm-starts.
+
+Also reported, not gated:
+- LP-time savings;
+- the saving as a share of total trajectory LP work;
+- the saving weighted by whether the real children are processed by 2,000
+  nodes;
+- probe-vs-real iteration agreement;
+- A-3's SB regret, and S/K regret on full-SB nodes;
+- the quality–work trade-off (τ sweep 1.0 → 0, and a log-quality − λ·log-work
+  family);
+- within-node Spearman(P, work).
+
+## Decision
+- **Pass:** propose (not launch) an all-deep-node solver experiment with
+  A-3, exact SB, cost-aware SB (K) and random near-tie (J). Use controlled
+  timing, with a probe-subtracted optimistic clock reported separately.
+- **Fail:** the cost-aware hypothesis is dropped for this instance family.
+  No training either way.
