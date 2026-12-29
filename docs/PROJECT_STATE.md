@@ -949,6 +949,37 @@ limit, 4 workers, all runs certified (no LB > incumbent). LB in % of initial gap
   - Arms: hyb-d, A, B-inc, C-inc, D-inc, plus R-inc at d ∈ {0, 3}.
   - Fresh untouched instances.
 
+**CPU test 6 Stage 2 pilot — anchor depth in the solver (2026-12-29,
+`tools/latent_anchor_solver{,_analyze}.py`, `results/latent_corr/anchor_solver_pilot{.jsonl,_analysis.txt}`,
+pre-registered in `anchor_solver_preregistration.md`):**
+- Setup: 3 fresh medium instances (750071–750073), 17 configs each (d ∈ {0, 3, 6} ×
+  hyb/A/B/C/D, plus R at d ∈ {0, 3}). Controlled: 1 process, all threads 1, shuffled
+  order, warm-up, 180 s. Incremental fp32 cache for B/C/D/R. Checks: no thread
+  violations, load ≈ 1, every run certified. The pilot makes no claims (n = 3).
+- **LB @ 120 s (% of initial gap), Δ vs hyb-6 (28.04):**
+
+  | d | hyb | A | B | C | D | R |
+  |---|---|---|---|---|---|---|
+  | 6 | 0 | +0.58 | +0.33 | −0.08 | +0.30 | – |
+  | 3 | −1.15 | **+1.62** | +0.98 | +0.90 | +1.29 | +1.03 |
+  | 0 | −3.54 | +1.51 | +1.36 | +0.77 | +1.31 | +0.96 |
+
+  At d ≤ 3, every learned deep scorer beats hyb-6 on 3/3; plain hyb-0 and hyb-3
+  lose (PC-0 everywhere below depth d is weak).
+- **Why:** fewer encoder calls (126 at d = 6 → 15 at d = 3 → 1 at d = 0; 25–30 s
+  saved). That buys more nodes (A-3 4,341 vs hyb-6 3,826 in 120 s), while the
+  bound per node stays about the same (LB @ 2,000 nodes: A-3 +1.02, A-6 +1.15).
+- **At matched nodes / LP work** all arms cluster within 0.1–0.2 pt of each
+  other at every d (C ≈ B ≈ R). The differences at 120 s are cost differences.
+- Cost: deep path A 1.0–1.2, B 2.3–2.7, D 3.5–3.8, C 6.8–7.3, R 6.4–6.9 ms per
+  deep node. fp32 cache peak 1.0–1.5 GB, RSS 3.1–3.9 GB vs 1.5–1.8 GB without
+  a cache.
+- **Pre-registered selection:** practical = **A-3**. Attribution depth d = 3,
+  where C − B −0.08 (1/2), C − D −0.39 (0/3), C − R −0.13 (1/2) and C − A −0.72
+  (0/3). Nothing favours the pretrained dynamics.
+- Confirmation running: hyb-6, A-3, B-3, C-3, D-3, R-3 on 750074–750083
+  (`anchor_solver_confirm.jsonl`).
+
 **Track B literature review (Codex, 2026-12-27, archived in
 `agent-bridge/archive/2026-12-27-trackb-world-model-review/`):** recommends
 keeping Track B on branching: a basis-conditioned sibling-response model
