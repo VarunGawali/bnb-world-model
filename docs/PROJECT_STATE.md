@@ -977,8 +977,27 @@ pre-registered in `anchor_solver_preregistration.md`):**
 - **Pre-registered selection:** practical = **A-3**. Attribution depth d = 3,
   where C − B −0.08 (1/2), C − D −0.39 (0/3), C − R −0.13 (1/2) and C − A −0.72
   (0/3). Nothing favours the pretrained dynamics.
-- Confirmation running: hyb-6, A-3, B-3, C-3, D-3, R-3 on 750074–750083
-  (`anchor_solver_confirm.jsonl`).
+- **Confirmation (750074–750083, `anchor_solver_confirm{.jsonl,_analysis.txt}`;
+  60 runs, all certified, no thread violations, load 0.85–1.08):**
+  - LB @ 120 s: hyb-6 31.93; A-3 34.13 (+2.21), D-3 +1.79, B-3 +1.71,
+    R-3 +1.29, C-3 +1.22. Every arm wins on 10/10 (p = 0.002).
+  - **Practical claim PASSES:** A-3 − hyb-6 +2.21 pt, 10/0, p = 0.002. It holds
+    at 60 s (+3.34), 180 s (+1.83) and for the AUC (+3.76), all 10/0.
+  - A-3 cost: encoder calls 125 → 15 (28.7 s → 3.3 s), nodes in 120 s 3,489 →
+    4,205 (+20%), 1.15 ms per deep node, no cache (RSS +0.3 GB).
+  - At matched nodes, A-3 is also better (+0.72 / +1.15 / +1.35 at 500 / 1,000 /
+    2,000 nodes, 10/0). So the learned deep scorer at d = 3 beats PC-0 below
+    depth 6 per node as well, not only on throughput.
+  - **World-model claim NOT established:**
+    - C − B −0.49 (2/8, p = 0.01), C − D −0.57 (0/10), C − R −0.07 (5/5).
+    - At matched nodes C ≈ B (−0.05 / −0.03 / +0.01).
+    - Pretrained dynamics is no better than random-init dynamics, and slower
+      than copying (7.5 vs 2.5 ms per deep node).
+  - Reading: the gain is the cheap fixed-anchor scorer replacing 110 encoder
+    calls, plus better deep decisions than PC-0. The dynamics adds no
+    decision-relevant information beyond the cached embedding and the
+    observed LP features ("information redundancy" hypothesis, user
+    2026-12-29).
 
 **Track B literature review (Codex, 2026-12-27, archived in
 `agent-bridge/archive/2026-12-27-trackb-world-model-review/`):** recommends

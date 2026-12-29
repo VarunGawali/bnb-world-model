@@ -83,6 +83,30 @@ def main(path):
     print(f"  attribution depth (best C): d = {d}: " + ", ".join(
         f"C − {k} {np.mean(prim[cd] - prim[f'{k}-{d}']):+.3f} ({int((prim[cd] - prim[f'{k}-{d}'] > 0).sum())}/{int((prim[cd] - prim[f'{k}-{d}'] < 0).sum())})"
         for k in ("B", "D", "R", "A") if f"{k}-{d}" in cfgs))
+    if n < 10:
+        return
+    # confirmation claims (pre-registered; anchor_solver_preregistration.md)
+    print("\n== confirmation claims (pre-registered) ==")
+    dd = prim[sel] - prim[REF]
+    ok = dd.mean() > 0 and (dd > 0).sum() >= 7 and wilcoxon(dd).pvalue < 0.05
+    print(f"  practical: {sel} − {REF} {dd.mean():+.3f} ({int((dd > 0).sum())}/{int((dd < 0).sum())}) "
+          f"p {wilcoxon(dd).pvalue:.4f} → {'PASS' if ok else 'FAIL'} (needs mean > 0, ≥ 7/10, p < 0.05)")
+    wm = True
+    for k in ("B", "D", "R"):
+        if f"{k}-{d}" not in cfgs:
+            continue
+        x = prim[cd] - prim[f"{k}-{d}"]
+        p = wilcoxon(x).pvalue if np.any(x != 0) else 1.0
+        good = x.mean() > 0 and (x > 0).sum() >= 8
+        wm &= good
+        print(f"  world model: {cd} − {k}-{d} {x.mean():+.3f} ({int((x > 0).sum())}/{int((x < 0).sum())}) p {p:.4f} "
+              f"→ {'pass' if good else 'fail'} (needs mean > 0, ≥ 8/10)")
+    for kn in (500, 1000, 2000):
+        x = np.array([pp(s, at(R[s][cd]["log"], 0, kn)) - pp(s, at(R[s][f"B-{d}"]["log"], 0, kn)) for s in seeds])
+        wm &= x.mean() >= 0
+        print(f"  matched nodes {kn}: {cd} − B-{d} {x.mean():+.3f} ({int((x > 0).sum())}/{int((x < 0).sum())}) "
+              f"p {wilcoxon(x).pvalue if np.any(x != 0) else 1.0:.4f} → {'C ≥ B' if x.mean() >= 0 else 'C < B'}")
+    print(f"  world-model claim: {'ESTABLISHED' if wm else 'NOT established'}")
 
 
 if __name__ == "__main__":
