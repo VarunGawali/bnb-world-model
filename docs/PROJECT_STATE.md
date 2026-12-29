@@ -1193,11 +1193,22 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
   - **Cost-aware near-tie hypothesis dropped for this family.** This was the
     strongest pre-action WM target identified so far. Next step is to revisit
     the formulation, not to train another dynamics model.
-  - Side observation: exact SB over A-3's top-5 cuts SB regret from 0.210 to
-    0.041. Quality headroom exists, but its cost is the open question.
-- **Prepared, not launched:** A-3 + periodic LP diving
-  (`results/latent_corr/dive_preregistration.md`; arms `A3dive`, `pc0dive` in
-  `tools/revalidate_controlled.py`). Waiting for review after the screen.
+  - **Closed as a negative result** (user decision 2026-12-29).
+  - **Separate research lead (kept):** exact product SB over A-3's top-5 cuts
+    SB regret from 0.210 to 0.041 (990 sampled nodes; 80.5% of A-3's regret).
+    - This is offline ranking headroom only. Whether it improves bound
+      progression at matched nodes is untested.
+    - Next question before any training: does exact SB reranking of A-3's
+      shortlist improve the real search?
+    - A learned replacement must fit about 1–3 ms per node (see budget above).
+    - Open theory questions (user): counterfactual LP-response prediction;
+      learned simplex reoptimisation from basis/tableau/dual sensitivity;
+      decision-aware prediction under the per-node budget.
+    - No WM experiments or training yet.
+- **A-3 + periodic LP diving, medium: RUNNING** (approved 2026-12-29;
+  `results/latent_corr/dive_preregistration.md`; arms `A3`, `A3dive`,
+  `pc0dive` in `tools/revalidate_controlled.py`; output `dive_medium.jsonl`;
+  analysis `tools/dive_analyze.py`). Hard tier only if claim 1 or 2 passes.
 
 **009c collector-replay audit (2026-12-29, `tools/collector_basis_audit{,_analyze}.py`,
 `results/latent_corr/collector_basis_audit.jsonl` + `_analysis.txt`):**

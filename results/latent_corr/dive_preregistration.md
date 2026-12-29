@@ -56,3 +56,19 @@ file. The primal gap is measured against U*.
 
 No retraining, no learned dive (it tied LP diving inside the solver), and no
 report or slide changes.
+
+## Approved and launched (2026-12-29), additions before any data
+- Launched as above: arms A3, A3dive, pc0dive; SCIP reused. Output
+  `dive_medium.jsonl`; analysis `tools/dive_analyze.py` (written and
+  dry-run on relabelled revalidation rows before the data came in).
+- Pass rule (same as the revalidation): right direction, ≥ 7/10 instances,
+  Holm-adjusted p < 0.05.
+- Primal gap without an incumbent counts as 100%.
+- Additional reporting (not claims):
+  - dual-bound trade-off A3dive − A3 at 60/120/300 s;
+  - actual root and node dive time and dive counts;
+  - incumbent-improving dives;
+  - primal-gap progression at 5–300 s;
+  - covers rejected by the independent check.
+- Functional check before launch: 30 s on warm-up instance 750050 (not an
+  experiment instance), both dive arms ran, 0 covers rejected.
