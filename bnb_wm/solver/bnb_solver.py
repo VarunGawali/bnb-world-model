@@ -545,10 +545,14 @@ class BnBSolver:
             if n_new_rows > 0:
                 # kBasic = 1 in HiGHS basis enum
                 row_status = list(row_status) + [1] * n_new_rows
-            try:
-                h.setBasis(list(col_status), list(row_status))
-            except Exception:
-                pass   # ignore invalid basis; cold start
+            S = self._highs.HighsBasisStatus
+            B = self._highs.HighsBasis()
+            B.col_status = [S(int(v)) for v in col_status]
+            B.row_status = [S(int(v)) for v in row_status]
+            B.valid = True
+            if h.setBasis(B) != self._highs.HighsStatus.kOk:
+                h.clearSolver()   # explicit cold start; never silently ignored
+                self._basis_rejected = getattr(self, "_basis_rejected", 0) + 1
 
         h.run()
 

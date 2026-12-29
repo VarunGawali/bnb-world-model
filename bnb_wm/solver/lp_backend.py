@@ -2,9 +2,11 @@
 lp_backend.py — Shared LP layer for NeuralBnBSolver and ClassicalBnBSolver.
 
 One persistent HiGHS model per instance.  Only changed column bounds are
-pushed per node (changeColBounds diff), and the parent basis is warm-started
-so each re-solve is a dual simplex pivot from a feasible point rather than a
-cold start.
+pushed per node (changeColBounds diff), and the parent basis is installed
+with setBasis(HighsBasis) (basis_mode "parent"). Before 2026-12-29 the basis
+was passed with the wrong setBasis signature, the error was swallowed, and each
+solve started from the previously solved node's state; basis_mode "legacy"
+reproduces that, "cold" clears the solver before every solve.
 
 Both solvers import LPBackend and hold it as self.lp.  This is the fairness
 requirement: every LP timing, warm-start, and tolerance is identical across
@@ -36,7 +38,10 @@ import time
 from dataclasses import dataclass
 from typing import Optional
 
+import logging
 import os
+
+_log = logging.getLogger(__name__)
 
 import numpy as np
 
@@ -167,6 +172,7 @@ class LPBackend:
         A: np.ndarray,
         b: np.ndarray,
         c: np.ndarray,
+        basis_mode: Optional[str] = None,
     ):
         self._hs = highspy
         self._A = A
@@ -182,6 +188,15 @@ class LPBackend:
         self.lp_time: float = 0.0
         self.status_counts: dict[str, int] = {}
         self.cold_retries: int = 0
+        self.lp_iters: int = 0
+        # "parent" (install the given warm basis; default), "legacy" (ignore it and
+        # inherit the last solved state, = all results before 2026-12-29), "cold"
+        # (clearSolver before every solve). Env BNB_BASIS_MODE overrides the default.
+        self.basis_mode: str = basis_mode or os.environ.get("BNB_BASIS_MODE", "parent")
+        if self.basis_mode not in ("parent", "legacy", "cold"):
+            raise ValueError(f"basis_mode {self.basis_mode!r}")
+        self.basis_counts: dict[str, int] = dict(installed=0, rejected=0, none=0, inherited=0, cold=0)
+        self._warned_basis = False
 
         self._cur_lb: np.ndarray = np.zeros(self._n, dtype=np.float64)
         self._cur_ub: np.ndarray = np.ones(self._n, dtype=np.float64)
@@ -238,9 +253,9 @@ class LPBackend:
 
         inf = hs.kHighsInf
         for i in range(m):
+            # empty rows are kept (an empty row with b > 0 is infeasible, and
+            # skipping it would also shift row indices of bases and duals)
             idx = np.where(np.abs(self._A[i]) > 1e-12)[0]
-            if len(idx) == 0:
-                continue
             h.addRow(
                 float(self._b[i]), inf, len(idx),
                 idx.astype(np.int32),
@@ -289,17 +304,16 @@ class LPBackend:
 
         self._apply_bounds(vlb, vub)
 
-        if warm_basis is not None:
-            col_status, row_status = warm_basis
-            n_new = self._n_rows - len(row_status)
-            if n_new > 0:
-                row_status = list(row_status) + [1] * n_new
-            elif n_new < 0:
-                row_status = list(row_status)[: self._n_rows]
-            try:
-                h.setBasis(list(col_status), list(row_status))
-            except Exception:
-                pass
+        mode = self.basis_mode
+        if mode == "cold":
+            h.clearSolver()
+            self.basis_counts["cold"] += 1
+        elif mode == "legacy" or warm_basis is None:
+            # legacy: start from whatever this HiGHS object last solved (the
+            # pre-2026-12-29 behaviour, when the parent basis was never installed)
+            self.basis_counts["inherited" if mode == "legacy" else "none"] += 1
+        else:
+            self._install_basis(warm_basis)
 
         status = self._run(time_limit)
         if status == "error":
@@ -322,6 +336,40 @@ class LPBackend:
             basis=(sol["col_status"], sol["row_status"]),
         )
 
+    def _install_basis(self, warm_basis) -> bool:
+        """Install (col_status, row_status) as the starting basis.
+
+        Rows added since the basis was taken (cuts) enter as basic (slack basic
+        keeps the basis square). A basis that does not fit or that HiGHS rejects
+        is never silently ignored: it is counted, logged once, and the solve
+        falls back to an explicit cold start (clearSolver), not to inherited state.
+        """
+        hs, h = self._hs, self._model
+        S = hs.HighsBasisStatus
+        col_status, row_status = warm_basis
+        reason = None
+        if len(col_status) != self._n:
+            reason = f"column count {len(col_status)} != {self._n}"
+        elif len(row_status) > self._n_rows:
+            reason = f"row count {len(row_status)} > {self._n_rows} (rows removed)"
+        if reason is None:
+            rows = list(row_status) + [S.kBasic] * (self._n_rows - len(row_status))
+            B = hs.HighsBasis()
+            B.col_status = [S(int(s)) for s in col_status]
+            B.row_status = [S(int(s)) for s in rows]
+            B.valid = True
+            st = h.setBasis(B)
+            if st == hs.HighsStatus.kOk:
+                self.basis_counts["installed"] += 1
+                return True
+            reason = f"setBasis returned {st}"
+        self.basis_counts["rejected"] += 1
+        if not self._warned_basis:
+            self._warned_basis = True
+            _log.warning("LPBackend: warm basis rejected (%s); falling back to a cold start", reason)
+        h.clearSolver()
+        return False
+
     def _run(self, time_limit: float) -> str:
         hs = self._hs
         h = self._model
@@ -335,7 +383,7 @@ class LPBackend:
         h.run()
         self.lp_count += 1
         try:
-            self.lp_iters = getattr(self, "lp_iters", 0) + int(h.getInfo().simplex_iteration_count)
+            self.lp_iters += int(h.getInfo().simplex_iteration_count)
         except Exception:
             pass
         try:
