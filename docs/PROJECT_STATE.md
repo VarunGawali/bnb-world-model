@@ -1173,6 +1173,20 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
     head about 0.44 ms per node.
   - So a per-node WM must cost ≤ 1–3 ms (no GNN re-encode per node), or must
     run only at a few hundred nodes.
+- **Corrected near-tie screen: gate FAILS, conclusively** (2026-12-29;
+  `results/latent_corr/neartie_medium.jsonl`, `_analysis.txt`, `_fidelity.txt`;
+  result section in `neartie_preregistration.md`).
+  - Setup: 10 instances, 19,850 deep nodes.
+  - Probe fidelity is good: Spearman 0.991, h1r 100%, h2 92.1%, up/down
+    order 98.5%.
+  - Top-5 at τ = 0.95: K ≠ S on 9.6% of nodes; saving K vs S 1.16%, vs J
+    1.09%; ≥ 5% on 0/10 instances.
+  - Even at τ = 0.85 the saving is only 3.8%.
+  - **Cost-aware near-tie hypothesis dropped for this family.** This was the
+    strongest pre-action WM target identified so far. Next step is to revisit
+    the formulation, not to train another dynamics model.
+  - Side observation: exact SB over A-3's top-5 cuts SB regret from 0.210 to
+    0.041. Quality headroom exists, but its cost is the open question.
 - **Prepared, not launched:** A-3 + periodic LP diving
   (`results/latent_corr/dive_preregistration.md`; arms `A3dive`, `pc0dive` in
   `tools/revalidate_controlled.py`). Waiting for review after the screen.

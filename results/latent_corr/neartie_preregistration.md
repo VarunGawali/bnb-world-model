@@ -101,3 +101,29 @@ call raises a TypeError, and a bare `except` swallows it.
 - **Effect on this screen:** its work numbers measure cold-start work. Its
   gate result is therefore inconclusive about warm-start child work by
   construction.
+
+## Result (corrected warm start, 2026-12-29; `neartie_medium.jsonl`, `_analysis.txt`, `_fidelity.txt`)
+- 10/10 instances, 19,850 eligible deep nodes, no thread violations. Probes
+  don't change the A-3 trajectory (checked on 750100).
+- **Fidelity is good, so the result is conclusive:**
+  - probe vs real child iterations: Spearman 0.991 (0.99 on every instance),
+    median ratio 1.00;
+  - up/down order agreement 98.5%;
+  - h1r 100%, h2 92.1%.
+- **Gate (top-5, τ = 0.95): FAIL.**
+  1. K ≠ S on 9.6% of nodes (needs ≥ 10%): fail.
+  2. Saving K vs S 1.16%, K vs J 1.09% (needs ≥ 5% each): fail.
+  3. ≥ 5% on 0/10 instances (needs 7): fail.
+  4. Stability: h1r 100%, h2 92.1%: pass.
+- Exploratory thresholds also stay below 5%: τ = 0.90 gives 2.4%, τ = 0.85
+  gives 3.8%. The top-2 set is smaller still (0.56% at τ = 0.95).
+- LP-time savings are about half the iteration savings (0.57% at τ = 0.95).
+  The (S − K) saving is 1.2% of main-trajectory LP time.
+- **Decision (as pre-registered):** the cost-aware near-tie hypothesis is
+  dropped for this instance family. No solver experiment proposed.
+- Noted, not gated:
+  - exact SB over A-3's top-5 cuts SB regret from 0.210 to 0.041. That is a
+    decision-quality difference, not a work difference.
+  - iterations are only a moderate time proxy (Spearman 0.64–0.67).
+  - cold children (h3) give a near-random work order (Spearman 0.02), so the
+    work order depends on the warm basis.
