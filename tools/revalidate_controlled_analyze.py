@@ -55,7 +55,13 @@ def holm(ps):
 def main(path):
     R = {}
     for l in open(path):
-        r = json.loads(l); R.setdefault(r["seed"], {})[r["arm"]] = r
+        r = json.loads(l)
+        # termination state: the final certified bound / incumbent at the run's end, so a
+        # time limit between trace events (SCIP node events, B&B trace points) is not lost
+        if r["bound"] is not None:
+            last_it = r["log"][-1][4] if r["log"] else 0
+            r["log"].append([r["nodes"], r["bound"], r["obj"], None, last_it, min(r["wall"], TL)])
+        R.setdefault(r["seed"], {})[r["arm"]] = r
     seeds = sorted(s for s in R if all(a in R[s] for a in ARMS))
     n = len(seeds)
     print(f"instances {seeds} (n = {n})")

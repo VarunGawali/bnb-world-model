@@ -998,6 +998,26 @@ pre-registered in `anchor_solver_preregistration.md`):**
     decision-relevant information beyond the cached embedding and the
     observed LP features ("information redundancy" hypothesis, user
     2026-12-29).
+- **Decision (user, 2026-12-29):**
+  - **A-3 is frozen as the best confirmed branching configuration.**
+  - The current pretrained dynamics has failed to show incremental utility.
+  - The world model continues as a separate track. Its first step is to find
+    a *pre-action* prediction target with information A-3 lacks. Codex task
+    `2026-12-29-wm-formulation` lists failures 1–12 that proposals must not
+    repeat.
+  - Next, if the revalidation passes: A-3 + periodic LP diving on medium and
+    hard.
+
+**Controlled revalidation vs PC-0 and SCIP (running, `tools/revalidate_controlled{,_analyze}.py`,
+pre-registered in `results/latent_corr/revalidation_preregistration.md`):**
+- Arms: pc0, hyb6, A3 and SCIP default.
+- Instances: medium 750084–750093, 300 s each.
+- Checks:
+  - SCIP's bound is traced on every solved node, and each run's final
+    bound/incumbent is appended at termination in the analysis.
+  - All arms start the clock at solve start (SCIP model build 0.02 s, outside
+    its clock).
+  - The final bound equals the last logged row in all runs checked.
 
 **Track B literature review (Codex, 2026-12-27, archived in
 `agent-bridge/archive/2026-12-27-trackb-world-model-review/`):** recommends
