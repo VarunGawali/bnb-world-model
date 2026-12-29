@@ -870,6 +870,85 @@ limit, 4 workers, all runs certified (no LB > incumbent). LB in % of initial gap
   Phase A cost model are invalid; the main tables and SCIP comparisons need
   a check. Nothing has been rerun yet.
 
+**Thread fix (2026-12-29).**
+- New `bnb_wm/threads.py`:
+  - `limit()` sets OMP, OpenBLAS, MKL, NumExpr, vecLib and BLIS to
+    `BNB_THREADS` (default 1). It must run before NumPy and PyTorch are imported.
+  - `torch_threads()`, `runtime_info()` (threadpoolctl, PyTorch, HiGHS, OS
+    thread count) and `check()`.
+- HiGHS `threads` = 1 is now set in `lp_backend._build` and `gomory`.
+- Every timing entry point calls `limit()` at the top, guarded by
+  `__main__`, so importing a tool as a library changes nothing:
+  `run_benchmark`, `dive_baselines`, `imagined_dive`, `macro_action`,
+  `latent_prop_solver`/`offline`/`supp`, `cut_headroom_scip`,
+  `benchmark_solvers`, `latent_corr_collect`.
+- `run_benchmark` records thread metadata: `threads` (with `violations`) and
+  `highs_threads` on every row, `threads_parent` in `.meta.json`.
+- Verified on 2 spawn workers: 1 OS thread; OpenBLAS, OpenMP, PyTorch and
+  HiGHS all at 1; no violations.
+- `threadpoolctl` is optional (installed in the cloud only; the lab PC falls
+  back to the OS thread count).
+- Tests: 524 pass, plus the 2 known `test_dataset` failures.
+
+**Incremental propagation microbenchmark (2026-12-29,
+`tools/latent_prop_incremental_bench.py`, `results/latent_corr/incremental_bench{.jsonl,_analysis.txt}`):**
+- Setup: dev 750050/750051, 1,500 nodes, controlled. Each processed deep
+  node caches its corrected full-variable (h, z, tokens); a child advances one
+  step; the parent is freed after both children are processed.
+- **Exact:** max logit difference 0.0 and choice agreement 1.0000 on 2,768
+  nodes per arm. Identical trees. In fp16 storage: agreement 0.9989–0.9996,
+  max logit difference ≤ 0.005.
+- **Latency per deep node (replay → incremental):** pretrained dyn 16.1 → 8.1
+  ms (0.41× on the same tree); copy 3.1 → 2.6; new transition 4.1 → 3.8.
+  Dynamics stays above O(1): the causal Transformer still attends over the
+  token history.
+- **Memory:** about 740 live states at 1,500 nodes (open frontier), 500 KB
+  each in fp32 (360 MB) or 250 KB in fp16 (180 MB); peak RSS +0.2–0.5 GB.
+  This grows with the frontier, so estimate about 0.6 GB fp16 at 5,000 nodes.
+- **Projection:** pretrained dyn's effective extra cost ≈ 19.3 − 8 ≈ 11 ms per
+  deep node, against a break-even of about 9 ms. That puts it near P5, not
+  a clear win, and it also has the lowest fixed-node quality. Incremental
+  removes the cost outlier; it does not create a quality advantage.
+
+**CPU test 6 Stage 0 — anchor-depth ablation offline (2026-12-29,
+`tools/latent_anchor_offline{,_analyze}.py`, `results/latent_corr/anchor_offline_dev{.json,_analysis.txt}`):**
+- Setup: existing Stage B heads, 3 seeds, dev trajectories 750051–750060.
+  Every node deeper than d is scored from its depth-d ancestor.
+- Metrics: SB regret recovery on the 880 Phase A probes (depth ≥ 7, same set
+  for every d; fresh 0.152, PC-0 0.485), plus top-1 agreement with fresh v3.
+- **Recovery by d (A / B / C / R / D):**
+
+  | d | A | B | C | R | D |
+  |---|---|---|---|---|---|
+  | 0 (1 encoding) | 79 | 82 | 82 | 78 | 83 |
+  | 2 | 81 | 81 | 82 | 79 | 83 |
+  | 3 | 80 | 81 | 81 | 81 | 82 |
+  | 4 | 82 | 83 | 83 | 83 | 84 |
+  | 6 | 86 | 87 | 86 | 86 | 88 |
+
+- **Decay is gentle:** from 127 to 1 shallow encodings, recovery falls only by
+  about 4–7 pp. Agreement falls smoothly with distance from the anchor
+  (about 0.60 at 1–2 steps to about 0.47 at 13–16), with no collapse beyond
+  the 8-step training horizon.
+- **Dynamics vs controls:**
+  - C − B ≈ 0 at every d (regret ±0.002).
+  - C − D slightly negative everywhere.
+  - C beats R in agreement 9–10/10 at every d, and in regret at d = 0
+    (8/2, p = 0.02). Pretraining carries information, but no more than copying.
+  - D vs B: small but consistent agreement edge (+0.004…+0.012; 10/0 at
+    d = 0, 2, 3).
+- Caveat: the SB probes cover depth ≥ 7 only, so decisions at depth d+1…6
+  (cached instead of fresh when d < 6) are covered only by agreement.
+- **Reading:** a single root encoding plus cheap observation-conditioned
+  scoring keeps about 80% of the fresh policy's regret gain offline. The
+  dynamics hypothesis ("more valuable as encodings get rarer") is **not
+  supported**: C ≈ B at every d, including d = 0. Stage 1 (longer-horizon
+  refit) does not look necessary.
+- **Proposed next step (not launched):** Stage 2, the solver test at
+  d ∈ {0, 3, 6}, controlled, 3 dev-fresh instances first.
+  - Arms: hyb-d, A, B-inc, C-inc, D-inc, plus R-inc at d ∈ {0, 3}.
+  - Fresh untouched instances.
+
 **Track B literature review (Codex, 2026-12-27, archived in
 `agent-bridge/archive/2026-12-27-trackb-world-model-review/`):** recommends
 keeping Track B on branching: a basis-conditioned sibling-response model
