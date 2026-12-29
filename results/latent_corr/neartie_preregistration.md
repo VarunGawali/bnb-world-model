@@ -76,3 +76,28 @@ Also reported, not gated:
   timing, with a probe-subtracted optimistic clock reported separately.
 - **Fail:** the cost-aware hypothesis is dropped for this instance family.
   No training either way.
+
+## Supplement (added 2026-12-29, after the 1-seed smoke test, before any full-run data)
+Prompted by the smoke test's probe-vs-real Spearman of 0.11. Analysis only, on
+the recorded data, with the screen unchanged (`tools/neartie_fidelity_analyze.py`):
+- probe vs real child work by depth, by up/down, and by the delay before the
+  real solve;
+- identical-repeat (h1r), alternative-basis (h2) and cold (h3) agreement;
+- seconds vs iterations as the cost proxy;
+- up-vs-down work-order agreement.
+
+**Classification rule.** If the probes are reproducible but fail to predict
+real work (Spearman < 0.5), a failed deployment gate is **inconclusive** about
+real child-work savings, not evidence that no headroom exists.
+
+**Root cause found during the smoke test.** `lp_backend.solve` calls
+`h.setBasis(list, list)`. highspy only accepts a `HighsBasis` object, so the
+call raises a TypeError, and a bare `except` swallows it.
+
+- **Probes:** they run on a cleared instance and are therefore always cold
+  solves. This is why h1, h2 and h3 are identical.
+- **Real children:** they start from whatever basis the persistent instance
+  last held, i.e. the previously processed node, not the parent.
+- **Effect on this screen:** its work numbers measure cold-start work. Its
+  gate result is therefore inconclusive about warm-start child work by
+  construction.

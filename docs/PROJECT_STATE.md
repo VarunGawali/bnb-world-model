@@ -1736,6 +1736,26 @@ and "optimal" only when no open/unresolved node remains. Tests:
 
 ## 4. Known issues
 
+- **Warm basis never applied (found 2026-12-29; NOT fixed yet).**
+  - **Cause:** `bnb_wm/solver/lp_backend.py:300` calls
+    `h.setBasis(list(col), list(row))`. highspy only accepts a `HighsBasis`
+    object, so this raises a TypeError, which `except: pass` swallows. The same
+    pattern sits in the old `bnb_solver.py:549`.
+  - **Main LP:** every node LP starts from the persistent HiGHS state, i.e. the
+    previously solved node (best-first, often unrelated), not the parent basis.
+  - **Speculative probes:** `clearSolver()` makes them pure cold solves (the
+    smoke test shows h1 = h2 = h3 exactly).
+  - **Correctness:** unaffected. LP optima are exact, and pruning and
+    certification are unchanged.
+  - **Affected:** LP work and wall time of every arm (PC-0, hybrid, A-3, SB
+    baselines). SCIP is not affected.
+  - **Docs:** "warm-started from the parent basis" (`neural_bnb.py` docstring,
+    docs) is false.
+  - **Fix needs a deliberate decision:** build a `highspy.HighsBasis` and set
+    `col_status`/`row_status` with the `HighsBasisStatus` enums. It would change
+    every arm's trajectory and timing, so all timed results would need
+    re-running for consistency.
+
 The MTech report and deck still need the PC-0 label correction for the
 historical solver rows. Keep the raw records and node-level MF labels intact.
 
