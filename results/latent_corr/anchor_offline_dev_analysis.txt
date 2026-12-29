@@ -13,7 +13,6 @@ instances 10; probed nodes 880; SB regret fresh 0.152, PC-0 0.485
     C vs R: regret better by +0.012 (8/2, p 0.020); agreement +0.043 (10/0)
     D vs B: regret better by +0.002 (6/4, p 0.557); agreement +0.012 (10/0)
   top-1 agreement by distance from anchor (1-2, 3-4, 5-8, 9-12, 13-16, 17-99):
-  return float(np.nanmean(vals))
     A: 0.633 (n=60)  0.543 (n=240)  0.515 (n=2849)  0.481 (n=4899)  0.468 (n=1811)  0.457 (n=131)
     E: 0.628 (n=60)  0.550 (n=240)  0.508 (n=2849)  0.485 (n=4899)  0.467 (n=1811)  0.460 (n=131)
     B: 0.639 (n=60)  0.553 (n=240)  0.521 (n=2849)  0.487 (n=4899)  0.465 (n=1811)  0.536 (n=131)
@@ -100,3 +99,33 @@ instances 10; probed nodes 880; SB regret fresh 0.152, PC-0 0.485
     C: 0.570 (n=1989)  0.546 (n=2649)  0.513 (n=3548)  0.513 (n=622)  0.463 (n=22)     -   
     R: 0.580 (n=1989)  0.529 (n=2649)  0.486 (n=3548)  0.482 (n=622)  0.407 (n=22)     -   
     D: 0.591 (n=1989)  0.550 (n=2649)  0.517 (n=3548)  0.513 (n=622)  0.491 (n=22)     -   
+
+== SHALLOW decisions (nodes at depth d+1..6, exact product SB; seed-averaged; recovery = ratio of means) ==
+  d = 0: 1160 probed nodes; fresh v3 regret 0.141, PC-0 (hyb-0 fallback) 0.432
+    A: SB regret 0.192  recovery  82.7%  agree 0.539  (beats PC-0 on 10/10 instances)
+    E: SB regret 0.194  recovery  82.0%  agree 0.535  (beats PC-0 on 10/10 instances)
+    B: SB regret 0.192  recovery  82.6%  agree 0.540  (beats PC-0 on 10/10 instances)
+    C: SB regret 0.202  recovery  78.9%  agree 0.532  (beats PC-0 on 10/10 instances)
+    R: SB regret 0.196  recovery  81.3%  agree 0.528  (beats PC-0 on 10/10 instances)
+    D: SB regret 0.192  recovery  82.5%  agree 0.547  (beats PC-0 on 10/10 instances)
+  d = 2: 1100 probed nodes; fresh v3 regret 0.146, PC-0 (hyb-2 fallback) 0.389
+    A: SB regret 0.189  recovery  82.3%  agree 0.554  (beats PC-0 on 10/10 instances)
+    E: SB regret 0.186  recovery  83.4%  agree 0.550  (beats PC-0 on 10/10 instances)
+    B: SB regret 0.186  recovery  83.6%  agree 0.557  (beats PC-0 on 10/10 instances)
+    C: SB regret 0.195  recovery  80.1%  agree 0.544  (beats PC-0 on 10/10 instances)
+    R: SB regret 0.192  recovery  81.2%  agree 0.549  (beats PC-0 on 10/10 instances)
+    D: SB regret 0.186  recovery  83.7%  agree 0.562  (beats PC-0 on 10/10 instances)
+  d = 3: 1020 probed nodes; fresh v3 regret 0.143, PC-0 (hyb-3 fallback) 0.411
+    A: SB regret 0.187  recovery  83.7%  agree 0.567  (beats PC-0 on 10/10 instances)
+    E: SB regret 0.187  recovery  83.8%  agree 0.570  (beats PC-0 on 10/10 instances)
+    B: SB regret 0.182  recovery  85.5%  agree 0.582  (beats PC-0 on 10/10 instances)
+    C: SB regret 0.195  recovery  80.6%  agree 0.560  (beats PC-0 on 10/10 instances)
+    R: SB regret 0.185  recovery  84.3%  agree 0.571  (beats PC-0 on 10/10 instances)
+    D: SB regret 0.184  recovery  84.9%  agree 0.582  (beats PC-0 on 10/10 instances)
+  d = 4: 860 probed nodes; fresh v3 regret 0.149, PC-0 (hyb-4 fallback) 0.418
+    A: SB regret 0.188  recovery  85.2%  agree 0.578  (beats PC-0 on 10/10 instances)
+    E: SB regret 0.193  recovery  83.6%  agree 0.574  (beats PC-0 on 10/10 instances)
+    B: SB regret 0.191  recovery  84.2%  agree 0.586  (beats PC-0 on 10/10 instances)
+    C: SB regret 0.193  recovery  83.3%  agree 0.558  (beats PC-0 on 10/10 instances)
+    R: SB regret 0.192  recovery  83.9%  agree 0.568  (beats PC-0 on 10/10 instances)
+    D: SB regret 0.188  recovery  85.4%  agree 0.586  (beats PC-0 on 10/10 instances)
