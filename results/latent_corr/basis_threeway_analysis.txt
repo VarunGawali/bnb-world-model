@@ -1,0 +1,38 @@
+instances [750110, 750111, 750112, 750113, 750114] (n = 5); node limit 1000; thread violations none; load1 1.00–1.00
+
+== A. trajectory level (A-3, same node budget) ==
+  mode     nodes   bound        LP iters    LP time s   wall s   installed/rejected
+  cold      1000     53.1577       564387      37.79     46.4   0/0
+  legacy    1000     53.1565       316779      26.81     36.2   0/0
+  parent    1000     53.1565       103782      12.67     21.2   4995/0
+  parent / legacy lp_iters: ratio mean 0.328 (range 0.325–0.332), parent lower on 5/5, Wilcoxon p 0.0625
+  parent / legacy lp_time : ratio mean 0.473 (range 0.423–0.503), parent lower on 5/5, Wilcoxon p 0.0625
+  parent / cold lp_iters: ratio mean 0.184 (range 0.182–0.187), parent lower on 5/5, Wilcoxon p 0.0625
+  parent / cold lp_time : ratio mean 0.337 (range 0.305–0.372), parent lower on 5/5, Wilcoxon p 0.0625
+  legacy / cold lp_iters: ratio mean 0.562 (range 0.551–0.572), legacy lower on 5/5, Wilcoxon p 0.0625
+  legacy / cold lp_time : ratio mean 0.713 (range 0.653–0.759), legacy lower on 5/5, Wilcoxon p 0.0625
+  bound at budget, parent − legacy: mean +0.0000 (parent higher 0, lower 0, equal 5)
+
+== B. replay of the parent-mode node sequence (P reproduces it) ==
+  LPs 5000; status mismatches vs P: L 0, C 0, Q 0; objective mismatches (> 1e-6 rel): L 0, C 0, Q 0
+  parent (persistent)              iterations total    518911 | median/LP     98 | seconds   72.90
+  legacy (persistent)              iterations total   1583894 | median/LP    275 | seconds  137.74
+  cold                             iterations total   2822725 | median/LP    565 | seconds  196.65
+  probe (cleared + parent basis)   iterations total    518802 | median/LP     98 | seconds   72.98
+  fractional set vs P, L: identical 100.0%, mean Jaccard 1.000
+  fractional set vs P, C: identical 100.0%, mean Jaccard 1.000
+  fractional set vs P, Q: identical 100.0%, mean Jaccard 1.000
+  PROBE FIDELITY (Q vs real P): Spearman iterations 0.989, exact 70.9%, median real/probe 1.00; Spearman seconds 0.927
+  iterations vs seconds (Spearman): P 0.629, L 0.891
+
+== B. replay of the legacy-mode node sequence (L reproduces it) ==
+  LPs 5000; status mismatches vs P: L 0, C 0, Q 0; objective mismatches (> 1e-6 rel): L 0, C 0, Q 0
+  parent (persistent)              iterations total    518532 | median/LP     98 | seconds   75.52
+  legacy (persistent)              iterations total   1583894 | median/LP    275 | seconds  142.40
+  cold                             iterations total   2822725 | median/LP    565 | seconds  202.92
+  probe (cleared + parent basis)   iterations total    518676 | median/LP     98 | seconds   75.36
+  fractional set vs P, L: identical 100.0%, mean Jaccard 1.000
+  fractional set vs P, C: identical 100.0%, mean Jaccard 1.000
+  fractional set vs P, Q: identical 100.0%, mean Jaccard 1.000
+  PROBE FIDELITY (Q vs real L): Spearman iterations 0.138, exact 0.2%, median real/probe 2.84; Spearman seconds 0.398
+  iterations vs seconds (Spearman): P 0.612, L 0.894

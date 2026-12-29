@@ -1076,6 +1076,51 @@ results `revalidation_medium.jsonl` + `_analysis.txt`):**
     its clock).
   - The final bound equals the last logged row in all runs checked.
 
+**Warm-start fix + three-way diagnostic (2026-12-29, `tools/basis_threeway{,_analyze}.py`,
+`results/latent_corr/basis_threeway.jsonl` + `_analysis.txt`):**
+- **Fix:**
+  - `LPBackend` installs the parent basis with `setBasis(HighsBasis)` and
+    checks the return status.
+  - A rejected basis is counted, logged once and solved cold explicitly.
+  - Cut rows are padded as basic; empty rows are kept.
+  - `basis_mode` / `BNB_BASIS_MODE` selects `parent` (default), `legacy` (old
+    behaviour) or `cold`.
+  - Old `bnb_solver.py` fixed the same way. These were the only two
+    `setBasis` calls.
+- **Tests:** 10 regression tests in `tests/test_warm_basis.py`. Full suite:
+  534 pass, 2 known `test_dataset.py` failures.
+- **Diagnostic:** A-3 to 1,000 nodes on medium 750110–750114, each mode,
+  controlled, no thread violations.
+  - LP iterations: parent 0.33× legacy, 0.18× cold (5/5).
+  - LP time: parent 0.47× legacy, 0.34× cold.
+  - Wall per 1,000 nodes: cold 46 s, legacy 36 s, parent 21 s.
+  - **Parent and legacy trajectories are node-identical on 5/5** (same
+    nodes, bound to 1e-12, same LP sequence). Cold diverges on 1/5
+    (degenerate vertex).
+  - Replay of 5,000 node LPs: 0 status and 0 objective mismatches across
+    modes; fractional sets 100% identical.
+  - Probe (cleared + parent basis) vs real child:
+    - legacy: Spearman 0.138, exact 0.2%, real/probe median 2.84
+      (reproduces the screen's 0.11);
+    - parent: Spearman 0.989, exact 70.9%, median 1.00.
+- **Near-tie smoke under the fix** (750100, 150 nodes,
+  `neartie_smoke_parentbasis.jsonl`):
+  - fidelity Spearman 0.985; up/down order agreement 98% (was 48%);
+  - h1r 100%, h2 92.6% exact;
+  - trajectory unchanged by the probes;
+  - savings at τ = 0.95 still small (K vs S 1.1%, vs J 0.8%; one instance only).
+- **Legacy-basis records:** kept in `results/latent_corr/legacy_basis/`
+  (screen 750100 at 2,000 nodes, cold probes; legacy smoke).
+- **Interpretation:**
+  - Node-indexed results for A-3 stand, because its trajectories are
+    unchanged.
+  - Every wall-clock result predates the fix and must be treated as
+    legacy-basis. LP was about 90% of PC-0's wall time, so PC-0 gains the
+    most, and the A-3 / hybrid margins over PC-0 may shrink.
+  - SCIP is unaffected.
+- **The probe-fidelity problem was this bug, not a property of HiGHS.** It
+  is no evidence of partially observable solver history.
+
 **Track B literature review (Codex, 2026-12-27, archived in
 `agent-bridge/archive/2026-12-27-trackb-world-model-review/`):** recommends
 keeping Track B on branching: a basis-conditioned sibling-response model
@@ -1736,7 +1781,7 @@ and "optimal" only when no open/unresolved node remains. Tests:
 
 ## 4. Known issues
 
-- **Warm basis never applied (found 2026-12-29; NOT fixed yet).**
+- **Warm basis never applied (found 2026-12-29; FIXED 2026-12-29, see the three-way diagnostic entry).**
   - **Cause:** `bnb_wm/solver/lp_backend.py:300` calls
     `h.setBasis(list(col), list(row))`. highspy only accepts a `HighsBasis`
     object, so this raises a TypeError, which `except: pass` swallows. The same
