@@ -1155,9 +1155,17 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
   - Those per-node costs are unchanged (obs 362 → 352 µs, zeros 158 →
     137 µs per node). Node count rose 1.84×, so they rose from 5.0 to 8.6 s.
   - GNN calls themselves: 3.40 → 3.96 s for 15 calls (227 → 264 ms per call,
-    +16%, higher on 9/10 seeds). Only per-run sums were recorded, so first-call
-    overhead can't be separated. Not yet explained; check with an isolated
-    timing run after the screen.
+    +16%, higher on 9/10 seeds).
+  - Isolated per-call check (`tools/encoder_timing_check.py`,
+    `encoder_timing_check.jsonl`; 750084, 300 s per mode, idle machine):
+    - all 15 GNN calls fall in the first 4.4 s;
+    - no first-call outlier (first 239 / 228 ms);
+    - calls range 192–290 ms;
+    - this time parent was *faster*: 3.20 s vs legacy 3.88 s. The revalidation
+      had the same seed at 4.71 vs 3.48 s.
+    - → The GNN difference is run-to-run timing noise of about ±20–35% on
+      ~3–4 s totals, not an effect of the basis mode. Runtime claims should
+      quote the GNN share as about 3–5 s per run, not a precise figure.
   - The honest A-3 model overhead is about 33 s per 300 s run. That covers GNN,
     deep observations, leaf probability, path replay, features and the direct
     head. "encode 13.3 s" understates it.
