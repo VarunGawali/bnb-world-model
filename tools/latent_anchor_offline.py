@@ -39,6 +39,9 @@ def bucket(k):
             return i
 
 
+SHALLOW = Path("results/latent_corr/shallow_sb_dev.jsonl")
+
+
 def _job(seed):
     torch.set_num_threads(1)
     model = load_model_frozen(); policy = model.policy
@@ -65,6 +68,21 @@ def _job(seed):
         i = nid.get(node)
         if i is None or int(d["choice"][i]) != pa[node]["fresh"] or not set(map(int, sb[node])) <= set(cands(d, i).tolist()):
             sb.pop(node); pa.pop(node)
+    # shallow probes (depth 1-6), same join check, kept separate from the deep (Phase A) set
+    sbS, paS = {}, {}
+    if SHALLOW.exists():
+        for line in open(SHALLOW):
+            r = json.loads(line)
+            if r["seed"] != seed:
+                continue
+            for x in r["rows"]:
+                i = nid.get(x["node"])
+                if x.get("sb") and i is not None and int(d["choice"][i]) == x["fresh"] and \
+                        set(map(int, x["sb"])) <= set(cands(d, i).tolist()):
+                    sbS[x["node"]] = x["sb"]; paS[x["node"]] = x
+    def regretS(node, ch):
+        b = max(sbS[node].values()); x = sbS[node].get(str(ch))
+        return None if x is None or b <= 0 else 1 - x / b
     def regret(node, ch):
         b = max(sb[node].values()); x = sb[node].get(str(ch))
         return None if x is None or b <= 0 else 1 - x / b
@@ -80,7 +98,14 @@ def _job(seed):
             if len(F):
                 fresh[n] = policy(torch.as_tensor(d["h"][n][F].astype(np.float32)),
                                   torch.as_tensor(d["z"][n])[None].expand(len(F), -1)).numpy()
-    out = {"seed": seed, "probed": {}, "agg": {}}
+    out = {"seed": seed, "probed": {}, "agg": {}, "shallow": {}}
+    out["shallow_ref"] = {"n": len(paS), "by_depth": {
+        str(D0): {"n": sum(1 for x in paS.values() if x["depth"] == D0),
+                  "fresh": float(np.nanmean([regretS(k, x["fresh"]) if regretS(k, x["fresh"]) is not None else np.nan
+                                             for k, x in paS.items() if x["depth"] == D0] or [np.nan])),
+                  "pc0": float(np.nanmean([regretS(k, x["pc0"]) if regretS(k, x["pc0"]) is not None else np.nan
+                                           for k, x in paS.items() if x["depth"] == D0] or [np.nan]))}
+        for D0 in range(1, 7)}}
     out["probed"] = {"fresh": float(np.nanmean([regret(n, pa[n]["fresh"]) if regret(n, pa[n]["fresh"]) is not None else np.nan for n in pa])),
                      "pc0": float(np.nanmean([regret(n, pa[n]["pc0"]) if regret(n, pa[n]["pc0"]) is not None else np.nan for n in pa])),
                      "n": len(pa)}
@@ -93,6 +118,7 @@ def _job(seed):
         for (arm, s), net in nets.items():
             dyn = dyns.get(arm); state, left, tokc = {}, nchild.copy(), {}
             acc = {}   # bucket -> [n, agree, lerr, reg_sum, reg_n]
+            accS = {}  # shallow probed nodes by depth -> [n, agree, reg_sum, reg_n]
             with torch.no_grad():
                 for n in order:
                     if not (dep[n] > D and anc[n] >= 0 and par[n] >= 0):
@@ -141,10 +167,16 @@ def _job(seed):
                     a_[0] += 1; a_[1] += float(ch == int(d["choice"][n]))
                     a_[2] += float(np.mean(((v - v.mean()) - (u - u.mean())) ** 2))
                     node = int(d["node"][n])
+                    if node in sbS:
+                        rS = regretS(node, ch)
+                        sh = accS.setdefault(str(int(dep[n])), [0, 0.0, 0.0, 0])
+                        sh[0] += 1; sh[1] += float(ch == int(d["choice"][n]))
+                        if rS is not None: sh[2] += rS; sh[3] += 1
                     if node in sb:
                         r = regret(node, ch)
                         if r is not None: a_[3] += r; a_[4] += 1
             out["agg"][f"{D}|{arm}{s}"] = acc
+            out["shallow"][f"{D}|{arm}{s}"] = accS
         print(seed, "depth", D, "done", flush=True)
     return out
 

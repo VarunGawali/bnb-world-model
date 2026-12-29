@@ -53,3 +53,30 @@ for D in DEPTHS:
             n = sum(sum(r["agg"][f"{D}|{a}{s}"].get(str(i), [0])[0] for s in range(S)) for r in R) // S
             row.append(f"{np.nanmean(v):.3f} (n={n})" if n else "   -   ")
         print(f"    {a}: " + "  ".join(row))
+
+# ---- shallow decisions (depth 1-6, exact SB probes; only present if shallow_sb_dev.jsonl existed)
+if all(r.get("shallow") for r in R):
+    print("\n== SHALLOW decisions (nodes at depth d+1..6, exact product SB; seed-averaged; recovery = ratio of means) ==")
+    for D in DEPTHS:
+        if D >= 6:
+            continue
+        depths = [str(x) for x in range(D + 1, 7)]
+        fr = np.array([np.nanmean([r["shallow_ref"]["by_depth"][x]["fresh"] for x in depths]) for r in R])
+        pc = np.array([np.nanmean([r["shallow_ref"]["by_depth"][x]["pc0"] for x in depths]) for r in R])
+        nn = sum(r["shallow_ref"]["by_depth"][x]["n"] for r in R for x in depths)
+        print(f"  d = {D}: {nn} probed nodes; fresh v3 regret {fr.mean():.3f}, PC-0 (hyb-{D} fallback) {pc.mean():.3f}")
+        for a in ARMS:
+            regs, agrs = [], []
+            for r in R:
+                rr, aa = [], []
+                for s in range(S):
+                    acc = r["shallow"][f"{D}|{a}{s}"]
+                    t = [0, 0.0, 0.0, 0]
+                    for x in depths:
+                        if x in acc:
+                            t = [p + q for p, q in zip(t, acc[x])]
+                    rr.append(t[2] / t[3] if t[3] else np.nan); aa.append(t[1] / t[0] if t[0] else np.nan)
+                regs.append(np.nanmean(rr)); agrs.append(np.nanmean(aa))
+            regs = np.array(regs)
+            print(f"    {a}: SB regret {np.nanmean(regs):.3f}  recovery {100 * (pc.mean() - np.nanmean(regs)) / (pc.mean() - fr.mean()):5.1f}%  "
+                  f"agree {np.nanmean(agrs):.3f}  (beats PC-0 on {int((regs < pc).sum())}/{len(R)} instances)")
