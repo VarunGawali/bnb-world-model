@@ -106,6 +106,25 @@ A potentially distinctive contribution is to show that the **same action-conditi
 
 Keep the graph encoder, A-3 shortlist and exact optimisation engine. At decision time encode the parent once using its cached context, **parent** LP features, active bounds, and a compact action description. Run a shared transition on (candidate, direction) for six children together. Give it a sparse view of affected rows and a pooled global response. Compare a cheap analytical estimate plus residual with a head using the same features directly. Account for basis queries, tensor creation and data movement.
 
+### What the basis gives us for free, and what it costs to use
+
+For the pure covering relaxation write M = [A, −I], with activity variables bounded below by 1. Partition M into basic B and nonbasic N. Write nonbasic movements as S t with t ≥ 0, where diagonal S is +1 at lower bounds and −1 at upper bounds. Remove fixed columns. With the original basis,
+
+    Δx_B = −B⁻¹ N S t,       Δobjective = qᵀt,
+    q = S(c_N − NᵀB⁻ᵀc_B) ≥ 0.
+
+Fixing a fractional basic xⱼ to d leaves the parent primal infeasible and the reduced-cost signs initially available for dual simplex. The basis cannot remain the optimal primal solution. If j is basic at position r, define a = −eᵣᵀB⁻¹ N S and δ = d − xⱼ. The **one-row relaxation** minimises qᵀt with a t = δ and 0 ≤ t ≤ nonbasic widths. Use helpful signs in increasing qᵢ/|aᵢ| order. Because all other basic bounds were dropped, its optimum is a lower estimate of the true increment in exact arithmetic. If the reconstructed basic vector satisfies the dropped bounds, the estimate is exact. Otherwise degenerate pivots, substitutions and multiple other bounds may matter.
+
+[Current implementation](../../bnb_wm/solver/neural_bnb.py#L827) already computes that relaxation with a dense factorisation. The easy shallow pilot found weak standalone ranking. The open opportunity is the **error left by the relaxation**. In a small training-only sample reconstruct the relaxed displacement, solve B Δx_B = −N S t, and measure how many other basic bounds it violates, by how much and on which rows. Compare cheap candidate features alone, the row estimate, a direct scorer with violation summaries, and a learned latent transition that updates those rows and predicts residual gain. A second intervention must operate on the updated state. Do not feed the true post-pivot basis.
+
+Three diagnostics before fitting are particularly useful.
+
+1. How often is the one-row displacement already feasible, yet implementation error produces a nonzero residual? Check signs, statuses, tolerances and different optimal bases before learning.
+2. Does the residual change the winner among three, and can simple violation summaries account for it? If a deterministic correction works, retain it as a control. A nonzero violation alone does not prove a positive residual because another optimal displacement may exist.
+3. Can we extract three rows and six displacement summaries within budget? Profile queries against the solver's existing factorisation, including Python conversions and any refactorisation. A fresh dense factorisation at each node is unlikely to fit. If too slow, use the tableau only as training supervision and distil the response into a cheap state update.
+
+This is a structural diagnostic for the proposed second experiment. No altered solver state, unverified numerical ratio or failure sentinel should enter pruning.
+
 **Predicted state.** For each child produce a latent residual, dual-price changes on rows, directional gain, and candidate activity probabilities for a subsequent action. Apply bound changes deterministically. Supervise gains in log space with an explicit zero mask and within-node product ranking. Use true child LPs only for labels. If top-k log files lack basis, feature tensors or child states, recollect on training-only trajectories. The present audit data are evaluation data. Do not fit on them.
 
 **Structural loss.** In the pure Set Cover relaxation let ℓ and u be the child box bounds. For a proposed nonnegative vector y over covering rows, set r = c − Aᵀy. Then
