@@ -1205,6 +1205,31 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       learned simplex reoptimisation from basis/tableau/dual sensitivity;
       decision-aware prediction under the per-node budget.
     - No WM experiments or training yet.
+  - **User's counterfactual-branching review** (2026-12-29,
+    `docs/research/counterfactual-branching.md`, `tools/branch_response_audit.py`,
+    output `docs/research/branch-response-audit.txt`).
+    - Proposal: keep the WM central, but have dynamics predict the LP
+      response to *unexecuted* branching actions (tableau estimate + learned
+      residual), then test reuse of predicted children for a second decision.
+    - Checked here: the arithmetic follows from the audit output.
+      - top-k regret 0.2103 / 0.1135 / 0.0817 / 0.0576 / 0.0410 → reductions
+        46 / 61 / 73 / 80.5%;
+      - top-3 = 76% of the top-5 reduction;
+      - min5 ≠ SB5 58.5%; paid split verification wins on 4/10.
+      - A-3 and top-5 regret match `neartie_medium_analysis.txt` independently.
+    - Not yet checked:
+      - a rerun of the audit script (deferred so it doesn't run during the timed
+        diving runs);
+      - external citations (Yang et al. generalized SB; DLL 2402.03086; DIPOL
+        2402.02596; Qian et al. AISTATS 2024; PlanB&B 2511.09219).
+    - Proposed Stage 1 (not approved to run yet): exact top-3 / top-5 product SB
+      reranking at every deep A-3 node.
+      - Gate: ≥ +0.5 pts gap closed at 1,000 nodes, ≥ 3/4 dev instances,
+        improvement at matched ordinary LP work.
+      - Hook: `shallow_rerank="sb"` + `rerank_k`; A-3 deep nodes need to expose
+        their scores (about 10 lines in `tools/latent_prop_solver.py`).
+      - Probes cost about 87 ms/node for top-3, so this is an oracle headroom
+        test (node- and LP-work-matched), not a time-matched one.
 - **A-3 + periodic LP diving, medium: RUNNING** (approved 2026-12-29;
   `results/latent_corr/dive_preregistration.md`; arms `A3`, `A3dive`,
   `pc0dive` in `tools/revalidate_controlled.py`; output `dive_medium.jsonl`;
