@@ -1800,6 +1800,17 @@ and "optimal" only when no open/unresolved node remains. Tests:
     `col_status`/`row_status` with the `HighsBasisStatus` enums. It would change
     every arm's trajectory and timing, so all timed results would need
     re-running for consistency.
+  - **v3 training data was affected** (correction, 2026-12-29; traced by
+    Codex, verified here with `git show`). This corrects my earlier
+    in-session statement that phases 1–4 used Ecole/SCIP data.
+    - Job 009c (commit `34baca7`) collected `data/sb_product` with
+      `tools/collect_sb_product.py`. Its SB probes (`label`) and child solves
+      pass `node.basis` through the broken `LPBackend`.
+    - Jobs 012/013/014 (`scripts/retrain_v3.sh`) train v3 on that data.
+    - So every v3 phase was trained on legacy-basis data: each probe started
+      from the previous probe's state, each child from the previous child's.
+    - This does not by itself invalidate the checkpoint. See the
+      collector-replay audit (`tools/collector_basis_audit{,_analyze}.py`).
 
 The MTech report and deck still need the PC-0 label correction for the
 historical solver rows. Keep the raw records and node-level MF labels intact.
