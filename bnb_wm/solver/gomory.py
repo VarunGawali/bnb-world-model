@@ -201,6 +201,7 @@ def _solve_standard_form(highspy, E, d, cost, N, M, tol, time_limit=60.0):
     lp.a_matrix_.value_ = value
 
     h = highspy.Highs()
+    h.setOptionValue("threads", int(__import__("os").environ.get("BNB_THREADS", "1")))
     h.setOptionValue("output_flag", False)
     h.setOptionValue("time_limit", float(time_limit))
     if h.passModel(lp) != highspy.HighsStatus.kOk:

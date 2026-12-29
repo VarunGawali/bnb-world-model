@@ -29,6 +29,11 @@ separate speculative backend; fresh's top-1 must equal the solver's choice).
 
 python tools/latent_prop_offline.py --seeds 750050 ... --out results/latent_prop/offline_medium.jsonl
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from bnb_wm.threads import limit as _threads_limit  # before numpy/torch: BLAS pools size at load
+if __name__ == "__main__":  # only as an entry point; importing this module changes nothing
+    _threads_limit()
 import argparse, json, time
 from multiprocessing import Pool
 from pathlib import Path

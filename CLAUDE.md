@@ -87,6 +87,10 @@ python paper/make_report_plots.py <jsonl...> --out paper/   # per-run figures (n
   baseline unless the corrected harness shows it. Frame results constructively
   (lead with what works) but never overstate. Old "100% solved" numbers are invalid.
 - **No retraining unless the user asks** — training needs their server.
+- **Thread limits for any timing result:** call `bnb_wm.threads.limit()` before
+  `numpy`/`torch` are imported (BLAS pools size at load), run one timed process
+  per core budget, and record `bnb_wm.threads.runtime_info()` with the results.
+  Before 2026-12-29 this was not done (see `results/latent_corr/thread_audit.md`).
 - **HiGHS time limits are cumulative across `run()` calls** on one `Highs`
   object; always offset by `getRunTime()` (see `lp_backend._run`). An LP that
   stops on time limit must never be treated as infeasible.

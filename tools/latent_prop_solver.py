@@ -17,6 +17,11 @@ Per processed node we log [nodes, LB, UB, open, cumulative LP iterations, t].
 
 python tools/latent_prop_solver.py --seeds 750061 ... --out results/latent_corr/solver_medium.jsonl
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from bnb_wm.threads import limit as _threads_limit  # before numpy/torch: BLAS pools size at load
+if __name__ == "__main__":  # only as an entry point; importing this module changes nothing
+    _threads_limit()
 import argparse, json, os, pickle, time
 from collections import defaultdict
 from multiprocessing import Pool
@@ -34,7 +39,11 @@ ANCHOR = 6
 HEAD_SEED = 0
 
 
-def make_solver(model, arm, node_limit, time_limit):
+def make_solver(model, arm, node_limit, time_limit, inc=None, verify=False):
+    """inc: None = candidate-only replay from the anchor (registered method);
+    "fp32"/"fp16" = incremental full-variable propagation: each processed deep
+    node caches its corrected (h, z, tokens) and a child advances one step.
+    verify: compute both, branch on the replay choice, log agreement / logit error."""
     from bnb_wm.solver.config import SolverConfig
     from bnb_wm.solver.neural_bnb import NeuralBnBSolver
     mode = ARMS[arm]
@@ -56,6 +65,9 @@ def make_solver(model, arm, node_limit, time_limit):
             self._tprop, self._nprop, self._nenc = 0.0, 0, 0
             self._tok = {}
             self._prof = defaultdict(float)   # profiling only; no effect on decisions
+            self._state, self._kids = {}, {}   # incremental: node -> (h, zc, tok); node -> children left
+            self._live_bytes, self._peak_bytes, self._peak_states = 0, 0, 0
+            self._ver = []                      # verify: (agree, max |logit diff| on candidates)
 
         def _lp_solve(self, vlb, vub, warm_basis, time_limit=1e30):
             r = super()._lp_solve(vlb, vub, warm_basis, time_limit=time_limit)
@@ -119,10 +131,66 @@ def make_solver(model, arm, node_limit, time_limit):
                                             z=z if node.depth <= ANCHOR else None)
             if node.depth <= ANCHOR:
                 return super()._select_branch_var(h_vars, z, x, frac_idx, node, leaf_prob)
+            F = np.asarray(frac_idx, dtype=np.int64)
             t0 = time.perf_counter()
-            v = self._arm_choice(node, np.asarray(frac_idx, dtype=np.int64))
-            self._tprop += time.perf_counter() - t0; self._nprop += 1
+            if inc is None or verify:
+                v, lg = self._arm_choice(node, F, logits=True)
+            t1 = time.perf_counter()
+            if inc is not None:
+                vi, lgi = self._inc_choice(node, F)
+            t2 = time.perf_counter()
+            if verify:
+                self._ver.append((int(v == vi), float((lg - lgi).abs().max())))
+                self._prof["t_replay"] += t1 - t0; self._prof["t_inc"] += t2 - t1
+            elif inc is not None:
+                v = vi
+            self._tprop += (t2 - t0) if not verify else (t1 - t0); self._nprop += 1
             return v, {1.0: None, -1.0: None}
+
+        def _init_state(self, A):
+            m = self._meta[A]
+            tk = self._tokens(A) if mode == "C" else None
+            return (m["h"], m["z"], tk)
+
+        def _inc_choice(self, node, F):
+            j = node.node_id; p = self._meta[j]["par"]
+            par_state = self._state.get(p)
+            if par_state is None:                      # parent is the anchor (depth == ANCHOR)
+                assert self._meta[p]["depth"] == ANCHOR, "missing parent state"
+                par_state = self._init_state(p)
+            h, zc, tk = par_state
+            h = h.float()
+            n = h.shape[0]; U = np.arange(n)
+            m = self._meta[j]; a_i = int(m["var"])
+            with torch.no_grad():
+                f = self._feat(j, U)
+                t0 = time.perf_counter()
+                if mode == "B":
+                    prior = h
+                elif mode == "C":
+                    a = h[a_i][None]
+                    zc, tk = self.model.dynamics.step(zc, a, tk, float(m["dir"]))
+                    prior = self.model.dynamics.var_dynamics(h[None], zc, a)[0]
+                else:
+                    prior = net.T(h, h[a_i][None], m["dir"])
+                h = net.ln(prior + net.G(prior, f))
+                fi = torch.as_tensor(F)
+                anc = j
+                while self._meta[anc]["depth"] > ANCHOR:
+                    anc = self._meta[anc]["par"]
+                lg = self.model.policy(h[fi], self._meta[anc]["z"].expand(len(fi), -1))
+                self._prof["inc_infer"] += time.perf_counter() - t0
+            hs = h.half() if inc == "fp16" else h
+            self._state[j] = (hs, zc, tk); self._kids[j] = 2
+            self._live_bytes += hs.element_size() * hs.numel()
+            if p in self._kids:                        # free the parent once both children are done
+                self._kids[p] -= 1
+                if self._kids[p] == 0:
+                    ph = self._state.pop(p)[0]; self._kids.pop(p)
+                    self._live_bytes -= ph.element_size() * ph.numel()
+            self._peak_bytes = max(self._peak_bytes, self._live_bytes)
+            self._peak_states = max(self._peak_states, len(self._state))
+            return int(F[int(torch.argmax(lg))]), lg
 
         def _feat(self, j, U):
             t0 = time.perf_counter()
@@ -150,7 +218,7 @@ def make_solver(model, arm, node_limit, time_limit):
                 self._tok[A] = tok
             return self._tok[A]
 
-        def _arm_choice(self, node, F):
+        def _arm_choice(self, node, F, logits=False):
             t0 = time.perf_counter()
             path = [node.node_id]
             while self._meta[path[0]]["depth"] > ANCHOR:
@@ -186,7 +254,7 @@ def make_solver(model, arm, node_limit, time_limit):
                         h = net.ln(prior + net.G(prior, f))
                     v = self.model.policy(h[fi], zA.expand(len(fi), -1))
             self._prof["infer"] += time.perf_counter() - tt - (self._prof["feat"] - f0) - (self._prof["tokens"] - k0)
-            return int(F[int(torch.argmax(v))])
+            return (int(F[int(torch.argmax(v))]), v) if logits else int(F[int(torch.argmax(v))])
 
     nmd = 6 if mode == "hybrid" else 10 ** 6
     cfg = SolverConfig(branch_mode="hybrid", neural_max_depth=nmd, cut_mode="none", size_weight=0.0,

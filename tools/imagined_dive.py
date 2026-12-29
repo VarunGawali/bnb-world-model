@@ -26,6 +26,11 @@ All variants see the same real LP (candidate set and stopping rule).
 """
 
 from __future__ import annotations
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from bnb_wm.threads import limit as _threads_limit  # before numpy/torch: BLAS pools size at load
+if __name__ == "__main__":  # only as an entry point; importing this module changes nothing
+    _threads_limit()
 
 import argparse
 import json

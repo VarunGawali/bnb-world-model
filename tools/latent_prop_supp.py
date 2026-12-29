@@ -20,6 +20,11 @@ file (whose SB scores cover every candidate at sampled nodes).
 
 python tools/latent_prop_supp.py --seeds 750051 ... --out results/latent_prop/supp_medium.jsonl
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from bnb_wm.threads import limit as _threads_limit  # before numpy/torch: BLAS pools size at load
+if __name__ == "__main__":  # only as an entry point; importing this module changes nothing
+    _threads_limit()
 import argparse, json, time
 from multiprocessing import Pool
 from pathlib import Path

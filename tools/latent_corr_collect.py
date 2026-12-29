@@ -16,6 +16,11 @@ line in --manifest with the instance hash.
 
 python tools/latent_corr_collect.py --seeds 1300 ... --manifest results/latent_corr/manifest.jsonl
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from bnb_wm.threads import limit as _threads_limit  # before numpy/torch: BLAS pools size at load
+if __name__ == "__main__":  # only as an entry point; importing this module changes nothing
+    _threads_limit()
 import argparse, json, time
 from multiprocessing import Pool
 from pathlib import Path

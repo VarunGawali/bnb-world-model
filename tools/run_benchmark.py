@@ -36,10 +36,14 @@ import sys
 import time
 from pathlib import Path
 
-import numpy as np
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+# Thread limits must be in force before numpy/torch load (bnb_wm/threads.py).
+from bnb_wm.threads import check as _threads_check, limit as _threads_limit, runtime_info as _threads_info
+if __name__ == "__main__":  # only as an entry point; importing this module changes nothing
+    _threads_limit()
+
+import numpy as np
 
 TIERS = {
     "easy":   (200, 400, 0.05),
@@ -89,13 +93,13 @@ _W: dict = {}
 
 
 def _init_worker(args_dict):
-    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    _threads_limit(warn=False)
     _W["args"] = args_dict
     _W["model"] = None
     _W["inst"] = {}
     try:
-        import torch
-        torch.set_num_threads(1)
+        from bnb_wm.threads import torch_threads
+        torch_threads()
     except ImportError:
         pass
 
@@ -183,6 +187,7 @@ def _run_ours(kind, cfg_dict, A, b, c, tl, nl, ref_x):
         "trace": d.pop("trace", []),
         "resolved_config": d.pop("config", None) or {**cfg_dict, "sb_init": sb_init, "eta": eta, "branch_rule": branch_rule},
         "diagnostics": d,
+        "highs_threads": (lambda lp: lp._model.getOptionValue("threads")[1] if lp is not None and hasattr(lp, "_model") else None)(getattr(solver, "_lp", None)),
     }
     if sol is not None:
         rec["solution_ones"] = np.flatnonzero(sol > 0.5).tolist() if _W["args"]["save_solutions"] else None
@@ -281,7 +286,8 @@ def run_job(job):
             "instance_sha": instance_hash(A, b, c), "shape": list(A.shape),
             "time_limit": cfg.get("time_limit", a["time_limit"]),
             "node_limit": a["node_limit"], "started": t_start, "error": err,
-            "host": a["host"], "checkpoint_load": _W.get("load_report"), **rec}
+            "host": a["host"], "checkpoint_load": _W.get("load_report"),
+            "threads": (lambda i: {**i, "violations": _threads_check(i)})(_threads_info()), **rec}
 
 
 # --------------------------------------------------------------------------
@@ -394,7 +400,7 @@ def main():
 
     prov = _provenance(args)
     meta = out.with_suffix(".meta.json")
-    meta.write_text(json.dumps({"args": vars(args), "provenance": prov,
+    meta.write_text(json.dumps({"args": vars(args), "provenance": prov, "threads_parent": _threads_info(),
                                 "rows": {n: resolve_row(n, common, rows) for n in names}}, indent=2))
     if prov.get("dirty"):
         print("WARNING: uncommitted changes in the working tree; results may not be reproducible")

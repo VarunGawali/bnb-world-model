@@ -36,6 +36,8 @@ import time
 from dataclasses import dataclass
 from typing import Optional
 
+import os
+
 import numpy as np
 
 from bnb_wm.features import sol_from_highs
@@ -224,6 +226,8 @@ class LPBackend:
         h.setOptionValue("output_flag", False)
         h.setOptionValue("presolve", "off")
         h.setOptionValue("time_limit", 1e30)
+        # one HiGHS thread per process unless BNB_THREADS says otherwise (bnb_wm/threads.py)
+        h.setOptionValue("threads", int(os.environ.get("BNB_THREADS", "1")))
 
         n, m = self._n, self._m0
         lb = np.zeros(n, dtype=np.float64)
