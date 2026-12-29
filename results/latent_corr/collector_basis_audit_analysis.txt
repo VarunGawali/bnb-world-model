@@ -1,0 +1,55 @@
+instances: [('easy', 1200, 0, 40), ('easy', 1200, 1, 69), ('easy', 1200, 2, 45), ('easy', 1200, 3, 150), ('easy', 1200, 4, 135), ('easy', 1200, 5, 150), ('medium', 1300, 0, 100), ('medium', 1300, 1, 100), ('medium', 1300, 2, 100)]; thread violations none
+
+== easy: 589 expanded nodes (legacy trajectory); parent-basis rejections 0 ==
+  node LP objective |L − P| max 3.33e-11; child objective/status mismatches 0
+  identical fractional candidate set 100.0% (mean Jaccard 1.000)
+  primal x max|Δ|: median 5.92e-14, nodes with > 1e-6: 0.0%
+  duals y        max|Δ|: median 1.63e-01, nodes with > 1e-6: 62.0%
+  reduced costs  max|Δ|: median 1.80e-01, nodes with > 1e-6: 62.0%
+  slack          max|Δ|: median 1.30e-13, nodes with > 1e-6: 0.0%
+  basis status differs: columns 0.38%, rows 0.47% (mean share per node); nodes with any column difference 61.5%
+  model var-feature columns differing (mean share of variables per node): at_lb 0.34%, at_ub 0.04%, basis_status 0.38%, rc_norm 11.29%, x 0.00%, frac 0.00%, n_tight 0.00%
+  any var feature differs: 11.29% of variables; nodes affected 62.0%; con features: 1.96%
+  SB labels: winner same 100.0%; score Spearman (common candidates) mean 1.0000; max |Δ gain| 4.98e-09
+  frozen v3: z rel. change median 4.48e-03 (max 7.26e-02); h rel. change median 3.88e-02 (max 1.42e-01)
+  frozen v3 policy: same choice 97.3%; score Spearman mean 0.9989
+  v3 SB regret: legacy 0.2196 | parent 0.2184
+  on nodes whose basis differs (n 362): policy same 95.6%, SB winner same 100.0%, z rel median 1.03e-02
+  LP work: probes L 4107038 vs P 2335442 (P/L 0.569); children L 121849 vs P 44504 (P/L 0.365)
+  by depth (≥10 pooled): d0: n 6, basis-diff nodes 0%, pol same 100%; d1: n 11, basis-diff nodes 27%, pol same 100%; d2: n 22, basis-diff nodes 23%, pol same 100%; d3: n 40, basis-diff nodes 50%, pol same 95%; d4: n 65, basis-diff nodes 49%, pol same 98%; d5: n 90, basis-diff nodes 60%, pol same 100%; d6: n 103, basis-diff nodes 68%, pol same 96%; d7: n 92, basis-diff nodes 62%, pol same 99%; d8: n 69, basis-diff nodes 74%, pol same 94%; d9: n 48, basis-diff nodes 79%, pol same 98%; d10: n 43, basis-diff nodes 74%, pol same 93%
+
+== medium: 300 expanded nodes (legacy trajectory); parent-basis rejections 0 ==
+  node LP objective |L − P| max 2.67e-09; child objective/status mismatches 0
+  identical fractional candidate set 100.0% (mean Jaccard 1.000)
+  primal x max|Δ|: median 5.82e-13, nodes with > 1e-6: 0.0%
+  duals y        max|Δ|: median 1.49e-12, nodes with > 1e-6: 2.0%
+  reduced costs  max|Δ|: median 4.68e-12, nodes with > 1e-6: 2.0%
+  slack          max|Δ|: median 1.70e-12, nodes with > 1e-6: 0.0%
+  basis status differs: columns 0.00%, rows 0.00% (mean share per node); nodes with any column difference 2.0%
+  model var-feature columns differing (mean share of variables per node): at_lb 0.00%, at_ub 0.00%, basis_status 0.00%, rc_norm 0.37%, x 0.04%, frac 0.04%, n_tight 0.00%
+  any var feature differs: 0.40% of variables; nodes affected 8.0%; con features: 0.14%
+  SB labels: winner same 100.0%; score Spearman (common candidates) mean 1.0000; max |Δ gain| 2.68e-08
+  frozen v3: z rel. change median 0.00e+00 (max 3.44e-02); h rel. change median 0.00e+00 (max 4.35e-02)
+  frozen v3 policy: same choice 100.0%; score Spearman mean 1.0000
+  v3 SB regret: legacy 0.1469 | parent 0.1469
+  on nodes whose basis differs (n 6): policy same 100.0%, SB winner same 100.0%, z rel median 1.44e-02
+  LP work: probes L 13581757 vs P 7683474 (P/L 0.566); children L 188284 vs P 66354 (P/L 0.352)
+  by depth (≥10 pooled): d0: n 3, basis-diff nodes 0%, pol same 100%; d1: n 6, basis-diff nodes 0%, pol same 100%; d2: n 12, basis-diff nodes 0%, pol same 100%; d3: n 20, basis-diff nodes 0%, pol same 100%; d4: n 33, basis-diff nodes 3%, pol same 100%; d5: n 48, basis-diff nodes 2%, pol same 100%; d6: n 50, basis-diff nodes 0%, pol same 100%; d7: n 51, basis-diff nodes 2%, pol same 100%; d8: n 41, basis-diff nodes 5%, pol same 100%; d9: n 22, basis-diff nodes 5%, pol same 100%; d10: n 14, basis-diff nodes 0%, pol same 100%
+
+== all: 889 expanded nodes (legacy trajectory); parent-basis rejections 0 ==
+  node LP objective |L − P| max 2.67e-09; child objective/status mismatches 0
+  identical fractional candidate set 100.0% (mean Jaccard 1.000)
+  primal x max|Δ|: median 1.17e-13, nodes with > 1e-6: 0.0%
+  duals y        max|Δ|: median 6.51e-12, nodes with > 1e-6: 41.7%
+  reduced costs  max|Δ|: median 2.07e-11, nodes with > 1e-6: 41.7%
+  slack          max|Δ|: median 2.60e-13, nodes with > 1e-6: 0.0%
+  basis status differs: columns 0.25%, rows 0.31% (mean share per node); nodes with any column difference 41.4%
+  model var-feature columns differing (mean share of variables per node): at_lb 0.23%, at_ub 0.03%, basis_status 0.25%, rc_norm 7.60%, x 0.01%, frac 0.01%, n_tight 0.00%
+  any var feature differs: 7.61% of variables; nodes affected 43.8%; con features: 1.34%
+  SB labels: winner same 100.0%; score Spearman (common candidates) mean 1.0000; max |Δ gain| 2.68e-08
+  frozen v3: z rel. change median 0.00e+00 (max 7.26e-02); h rel. change median 0.00e+00 (max 1.42e-01)
+  frozen v3 policy: same choice 98.2%; score Spearman mean 0.9993
+  v3 SB regret: legacy 0.1951 | parent 0.1943
+  on nodes whose basis differs (n 368): policy same 95.7%, SB winner same 100.0%, z rel median 1.04e-02
+  LP work: probes L 17688795 vs P 10018916 (P/L 0.566); children L 310133 vs P 110858 (P/L 0.357)
+  by depth (≥10 pooled): d0: n 9, basis-diff nodes 0%, pol same 100%; d1: n 17, basis-diff nodes 18%, pol same 100%; d2: n 34, basis-diff nodes 15%, pol same 100%; d3: n 60, basis-diff nodes 33%, pol same 97%; d4: n 98, basis-diff nodes 34%, pol same 99%; d5: n 138, basis-diff nodes 40%, pol same 100%; d6: n 153, basis-diff nodes 46%, pol same 97%; d7: n 143, basis-diff nodes 41%, pol same 99%; d8: n 110, basis-diff nodes 48%, pol same 96%; d9: n 70, basis-diff nodes 56%, pol same 99%; d10: n 57, basis-diff nodes 56%, pol same 95%

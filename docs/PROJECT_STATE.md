@@ -1121,6 +1121,39 @@ results `revalidation_medium.jsonl` + `_analysis.txt`):**
 - **The probe-fidelity problem was this bug, not a property of HiGHS.** It
   is no evidence of partially observable solver history.
 
+**009c collector-replay audit (2026-12-29, `tools/collector_basis_audit{,_analyze}.py`,
+`results/latent_corr/collector_basis_audit.jsonl` + `_analysis.txt`):**
+- **Setup:** the original collector (`collect_sb_product.search`, unchanged
+  since `34baca7`) replayed in lockstep, legacy vs parent, along the legacy
+  (recorded) tree, with the original probing order.
+  - Instances: v3 training instances, easy 1200:0–5 (589 nodes) and medium
+    1300:0–2 (300 nodes).
+  - 0 basis rejections, no thread violations.
+- **Identical between modes:**
+  - SB labels: winner 100% the same, score Spearman 1.0000, max |Δ gain| 3e-8;
+  - node and child LP objectives (max 3e-9; 0 mismatches);
+  - primal x;
+  - fractional candidate sets: 100%.
+- **Differ (degenerate duals):**
+  - y / rc on 41.7% of nodes;
+  - basis status on 0.25% of columns;
+  - model input features: `rc_norm` 7.6% of variables, any column 43.8% of
+    nodes;
+  - by tier: easy 62% of nodes / 11.3% of variables, medium 8% / 0.4%.
+  - More frequent deeper in the tree (depth ≥ 9: 56% of nodes).
+- **Frozen v3:**
+  - z changes by a median 0 (max 7%); h median 0 (max 14%);
+  - policy choice the same at 98.2% of nodes (easy 97.3%, medium 100%);
+  - SB regret 0.195 legacy vs 0.194 parent.
+- **Verdict:**
+  - Labels and primal observations are unchanged, and the policy is
+    practically unaffected. **No recollection or retraining is needed for the
+    policy.**
+  - Dual-derived inputs (rc, basis status) were history-dependent in the
+    training data, mostly on easy. That is a real, measured inconsistency in
+    the dynamics targets for those features, but small on medium.
+  - It is not established as the cause of the negative dynamics results.
+
 **Track B literature review (Codex, 2026-12-27, archived in
 `agent-bridge/archive/2026-12-27-trackb-world-model-review/`):** recommends
 keeping Track B on branching: a basis-conditioned sibling-response model
