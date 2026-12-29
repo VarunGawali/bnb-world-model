@@ -1048,10 +1048,27 @@ pre-registered in `anchor_solver_preregistration.md`):**
     the optimistic bound.
   - Waits until the revalidation finishes.
 
-**Controlled revalidation vs PC-0 and SCIP (running, `tools/revalidate_controlled{,_analyze}.py`,
-pre-registered in `results/latent_corr/revalidation_preregistration.md`):**
-- Arms: pc0, hyb6, A3 and SCIP default.
-- Instances: medium 750084–750093, 300 s each.
+**Controlled revalidation vs PC-0 and SCIP (DONE 2026-12-29, `tools/revalidate_controlled{,_analyze}.py`,
+pre-registered in `results/latent_corr/revalidation_preregistration.md`;
+results `revalidation_medium.jsonl` + `_analysis.txt`):**
+- Arms: pc0, hyb6, A3 and SCIP default (1 thread).
+- Instances: medium 750084–750093, 300 s each. 40/40 runs, no thread
+  violations, all certified, all time out (none solved).
+- **All 4 pre-registered claims PASS** (LB @ 300 s, % initial gap closed,
+  Holm over 4, each 10/0, Holm p 0.0078):
+  - pc0 42.89, hyb6 49.52, A3 51.71, SCIP 32.83.
+  - A3 − pc0 +8.82; hyb6 − pc0 +6.63; A3 − SCIP +18.89; hyb6 − SCIP +16.70.
+  - Same direction at 60 s and 120 s (A3 − pc0 +7.34 / +8.12, 10/0).
+  - A3 − hyb6 +2.19 at 300 s (not a pre-registered claim here; confirmed
+    earlier at 120 s).
+- Proven gap @ 300 s: A3 13.58% vs SCIP 15.94% and pc0 16.51%
+  (A3 better than both, 10/0).
+- **SCIP wins on primal side** (honest caveat): primal gap @ 300 s
+  SCIP 0.06% vs A3 2.35%, pc0 3.51%; primal integral SCIP 0.010 vs A3 0.034.
+  Our B&B has no primal heuristics; the dual-bound advantage is what A-3
+  delivers. SCIP is default settings, single thread, so this is a
+  dual-bound comparison, not "beats SCIP".
+- Cost: A3 encoder 15 calls / 8.8 s vs hyb6 125 / 30.4 s.
 - Checks:
   - SCIP's bound is traced on every solved node, and each run's final
     bound/incumbent is appended at termination in the analysis.
