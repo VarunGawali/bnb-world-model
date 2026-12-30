@@ -89,3 +89,7 @@ Every contribution is nonnegative. Bounds on the right are the original parent b
 | [Strang et al., PlanB&B, preprint](https://arxiv.org/pdf/2511.09219) | Model-based branching with tree search compared with imitation and RL across four MILP benchmarks including Set Cover. | Prior art for sibling-state planning. No claim of first use or novelty for the proposed decomposition. |
 
 The mathematical arguments in §§1–3 are derived here. No new solver, training, timing or dataset experiments were performed.
+
+### Fit with the [Stage 3A draft](stage3a-plan.md)
+
+The draft already includes matched structural inputs, paired gains and a successor head. Its audit rules out treating the old trajectories as fresh training data. If collection is eventually approved, compute the four totals in §3 while each child primal is live, before discarding it. Store four scalars per resolved child and check the sum against the raw objective change before quantisation. This needs no additional LP solves. The five stored variable rows alone are insufficient. Use the same planned successor head for the auxiliary target if desired. For the immediate question of sibling discrimination, direction swaps on paired gains avoid the sampled full child encodes, though they leave the older checkpoint's embedding fidelity unanswered. Keep the draft unchanged until that trade-off is decided.
