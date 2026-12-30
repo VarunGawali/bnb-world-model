@@ -1,6 +1,6 @@
 # Project state
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
 ## 1. Where things stand
 
@@ -1217,9 +1217,9 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       - top-3 = 76% of the top-5 reduction;
       - min5 ≠ SB5 58.5%; paid split verification wins on 4/10.
       - A-3 and top-5 regret match `neartie_medium_analysis.txt` independently.
+    - Audit script rerun after the diving runs (2026-12-30): output identical
+      to `docs/research/branch-response-audit.txt`.
     - Not yet checked:
-      - a rerun of the audit script (deferred so it doesn't run during the timed
-        diving runs);
       - external citations (Yang et al. generalized SB; DLL 2402.03086; DIPOL
         2402.02596; Qian et al. AISTATS 2024; PlanB&B 2511.09219).
     - Proposed Stage 1 (not approved to run yet): exact top-3 / top-5 product SB
@@ -1230,10 +1230,29 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
         their scores (about 10 lines in `tools/latent_prop_solver.py`).
       - Probes cost about 87 ms/node for top-3, so this is an oracle headroom
         test (node- and LP-work-matched), not a time-matched one.
-- **A-3 + periodic LP diving, medium: RUNNING** (approved 2026-12-29;
-  `results/latent_corr/dive_preregistration.md`; arms `A3`, `A3dive`,
-  `pc0dive` in `tools/revalidate_controlled.py`; output `dive_medium.jsonl`;
-  analysis `tools/dive_analyze.py`). Hard tier only if claim 1 or 2 passes.
+- **A-3 + periodic LP diving, medium: DONE, all 3 pre-registered claims PASS**
+  (2026-12-30; `results/latent_corr/dive_preregistration.md`; arms `A3`,
+  `A3dive`, `pc0dive` in `tools/revalidate_controlled.py`;
+  `dive_medium.jsonl` + `dive_medium_analysis.txt`; SCIP rows reused, hashes
+  match; parent basis; no thread violations; 0 dive covers rejected; all runs
+  timeout, LB ≤ incumbent).
+  - Claim 1, A3dive primal gap @ 300 s < A3: 0.27 vs 2.60 % (9/0, Holm 0.0078).
+  - Claim 2, A3dive primal integral < SCIP: 0.0058 vs 0.0155 (8/2, Holm 0.027).
+  - Claim 3, A3dive LB @ 300 s > SCIP: 56.18 vs 33.48 % (10/0, Holm 0.0059).
+  - Secondary: primal gap @ 300 s vs SCIP 0.27 vs 0.59 %, 6/4, not significant.
+  - Dual cost of diving (A3dive − A3, % gap closed): −0.23 @ 60 s, −0.26 @
+    120 s, −0.29 @ 300 s (2/8, p 0.027); about 5% fewer nodes.
+  - Proven gap @ 300 s: A3dive 10.55 vs A3 12.52 vs SCIP 15.94 (better
+    incumbent outweighs the small LB loss).
+  - Dive activity: root dive 1.4 s, improves incumbent 10/10; 86 node dives
+    per run, 19.4 s (6.5% of 300 s); only 8 node dives in total improved the
+    incumbent (0.8/run).
+  - Primal gap progression (A3dive, %): 1.25 @ 5 s, 1.20 @ 10 s, 0.46 @ 60 s,
+    0.27 @ 300 s (SCIP 34.2, 2.44, 1.31, 0.59).
+  - The primal gain is LP diving, not the model: pc0dive also reaches 0.68 %
+    @ 300 s; A-3's contribution is the dual bound (+9.2 pts over pc0dive).
+  - Next: hard tier (A3dive, A3, SCIP; 750300–750309; 600 s) is allowed by the
+    pre-registration but waits for user review.
 
 **009c collector-replay audit (2026-12-29, `tools/collector_basis_audit{,_analyze}.py`,
 `results/latent_corr/collector_basis_audit.jsonl` + `_analysis.txt`):**
