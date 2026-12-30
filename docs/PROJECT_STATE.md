@@ -2483,3 +2483,5 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
 - 2026-12-30 — [Dynamics objectives and planning](research/dynamics-objectives-and-planning.md). On 985 fully probed A-3 children, perfect reranking of two inherited candidates gave 0.231 regret vs 0.114 for the real child’s pair and 0.360 for its sibling’s. Proposed pre-action supervision for directional gains, successor proposals and interaction residuals. Offline audit only.
 
 - 2026-12-30 — [Solver objective and time-to-quality audit](research/solver-objective.md). A-3 + diving first matched the per-instance SCIP final gap in median 16 s on 10/10 medium runs, both bounds together on 6/10. Exploratory event replay, no optimality speedup claim. Mean peak process RSS higher than SCIP.
+
+- 2026-12-30 — [CutWorld and action-conditioned JEPA](research/cutworld-vs-jepa.md). Compared variable updates and rollout supervision with V-JEPA 2-AC. Proposed a paired sibling-response diagnostic before training. Architecture review only.
