@@ -1282,6 +1282,29 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
   - Rough budget (not pre-registered): A-3 gains about 0.26 pts/s between
     1,000 and 2,000 nodes, so +0.73 pts ≈ 2.8 s of A-3 search, about
     2–3 ms per node for a predictor that matched SB3.
+  - User review of dynamics objectives and planning (`e01b4f6`,
+    `docs/research/dynamics-objectives-and-planning.md`,
+    `tools/dynamics_target_audit.py` on `neartie_medium.jsonl`, 750100–750109).
+    Checked 2026-12-30 (code read, numbers matched to the committed output):
+    - the headline numbers in the summary all match the output: 24.2/42.0/8.6/27.0%,
+      0.2313/0.1474/0.1137/0.2846/0.3603, 68.9%, 31.6%→84.5%, 3,926 / 0.710 / 0.100 /
+      51.6%, 6.9%, 96% (0.732/0.766);
+    - the script rerun is deferred until the hard-tier timed runs finish; the
+      citations are unchecked.
+    - My notes:
+      - Proposal dominates over stale ranking: 81% of inherited-two regret is a
+        missing candidate (`proposal share 2`), and reusing the parent's order
+        for the surviving pair costs only 0.074 regret. Successor proposal
+        (objective 3) has stronger support than interaction (objective 4).
+      - Interactions are small: mean |I| 0.10 vs mean gain 0.71, and only 6.9%
+        change more than 2×. The additive forecast is a strong baseline.
+      - Up gain > down gain for 85% of candidates; a direction-only prior is
+        the baseline for objective 1.
+      - Child proposals use A-3 on the real child LP, so 0.1137 is an upper
+        bound for an imagined child, not a world-model result.
+      - L(s_ab) = L(s_ba) holds because the LP depends only on the bounds; the
+        order loss only constrains sequential (path) models, and infeasible
+        children (L = +∞) need handling.
   - Pre-registered consequence: analytical simplex estimate + learned
     residual dynamics (Stage 2: residual analysis). n = 4 is a screen; needs
     independent confirmation before any claim.
