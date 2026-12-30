@@ -1413,7 +1413,7 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       gains for the shortlist. `latent_corr` npz are legacy-basis with no
       labels; `neartie_medium` has top-5 gains (parent basis, 19,850 nodes)
       but no inputs and is evaluation-only. Everything must be collected fresh
-      (proposed medium 1600–1649, unused; about 1.5 h cloud CPU).
+      (proposed medium 1600–1649, unused; about 2.5 h cloud CPU).
     - Inference benchmark (`tools/stage3_infer_bench.py`,
       `results/stage3/infer_bench.json`, 1 thread): direct B/C heads
       0.025–0.05 ms; latent transition D (6 batched) 0.06–0.23 ms; existing v3

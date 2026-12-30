@@ -60,6 +60,7 @@ used at inference.
   - the child's 9 observation columns for the parent's top-5 rows;
   - A-3's logits at the real child for the parent's top-5 (≈ 1.2 ms per
     child, as in Stage 2).
+- Real child encodings (full v3 encoder) for both children of A-3's top-1 at every 20th deep node (JEPA-note direction test; §6b).
 - Integrity check (pre-registered): on a C2SB3-trajectory instance, the
   product argmax over the stored top-3 gains must reproduce the solver's
   C2SB3 choice at 100% of nodes.
@@ -68,7 +69,7 @@ Cost:
 - About 155 ms per node: 10 probes ≈ 142 ms (Stage 1 SB5: 284 s per 2,000
   nodes) plus about 12 ms of child A-3 scoring.
 - So about 5.2 min per instance, and 50 instances ≈ 4.3 CPU-hours.
-- About 1.5 h wall with 3 parallel workers. Collection is not a timing
+- About 2.5 h wall with 3 parallel workers. Collection is not a timing
   result, so parallel runs are fine; RSS is about 3 GB per worker.
 - Yield about 100k parents and 500k labelled (candidate, direction) pairs.
   Storage about 0.5 GB in float16 (gitignored); a manifest gets committed.
@@ -145,9 +146,42 @@ collected dev instances):
 
 **3D**: equal wall time (300 s) vs A-3 and A3dive. Only after 3C passes.
 
+## 6b. Additions from `docs/research/cutworld-vs-jepa.md` (user's note, merged 2026-12-30)
+
+1. **Existing-model direction test first (offline, 3B-0).**
+   - Freeze the parent, branch variable and history.
+   - Predict both children with the existing v3 dynamics before seeing either.
+   - Score against the correct and swapped real child encodings on non-fixed
+     variables (i ≠ j).
+   - Report:
+     - swapped − correct loss;
+     - error vs copying;
+     - shuffled action identity;
+     - all aggregated by instance.
+   - Real child encodings cost about 0.3 s each (`t_encode`). The collector
+     therefore encodes both children of A-3's top-1 only at every 20th deep
+     node: about 100 parents per instance, about 3 extra minutes per instance.
+2. **Sparse structural action inputs, given to every learned arm (B–F)** so
+   information stays matched. For (j, d), all computable before branching:
+   - the changed bound;
+   - |rows covered by j|;
+   - for d = 0, the number of rows whose only fractional cover is j;
+   - mean LP slack of j's rows.
+
+   The sparse latent update of D/F additionally gets the equality flag i = j
+   and a shared-constraint aggregate. Both are also offered to B/C as
+   candidate-level features.
+3. **Held-out reusability query:** fractional-set turnover at the child,
+   predicted from the frozen latent by a linear probe (added to the 3B probe
+   list).
+4. **Budget:** the note's figures (0.74 ms for +0.25 pts, 1.4 ms for +0.5)
+   and the user's table (0.74 / 1.10 ms for 50%) both sit above the measured
+   head costs (≤ 0.3 ms). Feature extraction for the structural inputs is
+   timed in 3C and counted.
+
 ## 7. Decisions needed before collection
 
-1. Approve collecting on seeds 1600–1649 (about 1.5 h cloud CPU, no lab PC).
+1. Approve collecting on seeds 1600–1649 (about 2.5 h cloud CPU, no lab PC).
 2. Collection on the top-5 (labels for ranking and k-ablations) vs the top-3
    (40% cheaper).
 3. Trajectory mix: A-3 / C2SB3 50:50 (proposed).
