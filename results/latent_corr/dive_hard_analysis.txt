@@ -1,0 +1,86 @@
+instances [750300, 750301, 750302, 750303, 750304, 750305, 750306, 750307, 750308, 750309] (n = 10)
+instance hash mismatches (SCIP reuse): none
+thread violations: none; load1 before 0.80–1.08; basis modes ['parent']
+certification (LB ≤ incumbent): ok; statuses {'A3': ['timeout'], 'A3dive': ['timeout'], 'scip': ['timeout']}
+dive covers rejected by the independent check: 0
+
+== LB @ 120 s (% gap closed; L0 = root LP, U* = best of all arms) ==
+  A3        18.669 | vs scip  +11.050 (10/0) p 0.0020
+  A3dive    18.338 | vs A3   -0.332 (2/8) p 0.0195 | vs scip  +10.718 (10/0) p 0.0020
+  scip       7.620 | vs A3  -11.050 (0/10) p 0.0020
+
+== LB @ 240 s (% gap closed; L0 = root LP, U* = best of all arms) ==
+  A3        20.889 | vs scip  +11.032 (10/0) p 0.0020
+  A3dive    20.684 | vs A3   -0.205 (3/7) p 0.1602 | vs scip  +10.826 (10/0) p 0.0020
+  scip       9.857 | vs A3  -11.032 (0/10) p 0.0020
+
+== LB @ 600 s (% gap closed; L0 = root LP, U* = best of all arms) ==
+  A3        23.751 | vs scip  +10.259 (10/0) p 0.0020
+  A3dive    23.537 | vs A3   -0.214 (1/9) p 0.0273 | vs scip  +10.045 (10/0) p 0.0020
+  scip      13.492 | vs A3  -10.259 (0/10) p 0.0020
+
+== primal gap @ 10 s (% vs U*, lower is better; none = 100) ==
+  A3         6.550 | vs scip  -41.826 (0/10) p 0.0020
+  A3dive     1.621 | vs A3   -4.929 (0/9) p 0.0039 | vs scip  -46.755 (0/10) p 0.0020
+  scip      48.376 | vs A3  +41.826 (10/0) p 0.0020
+
+== primal gap @ 30 s (% vs U*, lower is better; none = 100) ==
+  A3         4.770 | vs scip  -13.270 (2/8) p 0.0098
+  A3dive     0.953 | vs A3   -3.818 (0/10) p 0.0020 | vs scip  -17.088 (0/10) p 0.0020
+  scip      18.040 | vs A3  +13.270 (8/2) p 0.0098
+
+== primal gap @ 60 s (% vs U*, lower is better; none = 100) ==
+  A3         4.362 | vs scip   -1.411 (1/9) p 0.0840
+  A3dive     0.944 | vs A3   -3.418 (0/10) p 0.0020 | vs scip   -4.828 (0/10) p 0.0020
+  scip       5.772 | vs A3   +1.411 (9/1) p 0.0840
+
+== primal gap @ 120 s (% vs U*, lower is better; none = 100) ==
+  A3         4.005 | vs scip   -1.767 (1/9) p 0.0840
+  A3dive     0.936 | vs A3   -3.069 (0/10) p 0.0020 | vs scip   -4.836 (0/10) p 0.0020
+  scip       5.772 | vs A3   +1.767 (9/1) p 0.0840
+
+== primal gap @ 300 s (% vs U*, lower is better; none = 100) ==
+  A3         3.152 | vs scip   +0.205 (3/7) p 0.8457
+  A3dive     0.579 | vs A3   -2.573 (0/10) p 0.0020 | vs scip   -2.368 (3/7) p 0.0645
+  scip       2.947 | vs A3   -0.205 (7/3) p 0.8457
+
+== primal gap @ 600 s (% vs U*, lower is better; none = 100) ==
+  A3         2.323 | vs scip   -0.199 (3/7) p 0.6250
+  A3dive     0.497 | vs A3   -1.826 (0/9) p 0.0039 | vs scip   -2.024 (3/7) p 0.0645
+  scip       2.522 | vs A3   +0.199 (7/3) p 0.6250
+
+== primal integral [0, 600 s] (lower is better) ==
+  A3        0.0325 | vs scip   -0.015 (3/7) p 0.1602
+  A3dive    0.0077 | vs A3   -0.025 (0/10) p 0.0020 | vs scip   -0.040 (1/9) p 0.0039
+  scip      0.0479 | vs A3   +0.015 (7/3) p 0.1602
+
+== proven gap @ 600 s (%, lower is better) ==
+  A3        29.094 | vs scip   -3.730 (1/9) p 0.0059
+  A3dive    27.896 | vs A3   -1.198 (1/9) p 0.0039 | vs scip   -4.928 (0/10) p 0.0020
+  scip      32.824 | vs A3   +3.730 (9/1) p 0.0059
+
+== nodes ==
+  A3          7097
+  A3dive      6577 | vs A3 -520.300 (1/9) p 0.0273
+  scip        1825 | vs A3 -5272.400 (0/10) p 0.0020
+
+== dual-bound trade-off of diving (A3dive − A3, % gap closed) ==
+  @ 120 s: -0.332 (median -0.392, 2/8)
+  @ 240 s: -0.205 (median -0.216, 3/7)
+  @ 600 s: -0.214 (median -0.157, 1/9)
+
+== diving activity ==
+  A3dive  root dive   7.1 s, improved incumbent on 10/10 | node dives   32.4 / run,  43.3 s ( 7.2% of 600 s) | incumbent-improving node dives  0.6 / run (total 6)
+
+== primal-gap progression (mean %, lower is better) ==
+  t (s)        5     10     30     60    120    180    240    300    450    600
+  A3        6.55   6.55   4.77   4.36   4.01   3.80   3.36   3.15   2.71   2.32
+  A3dive    6.55   1.62   0.95   0.94   0.94   0.70   0.58   0.58   0.50   0.50
+  scip     48.38  48.38  18.04   5.77   5.77   3.67   3.11   2.95   2.87   2.52
+
+== pre-registered primary claims (Holm over all; pass = right direction, ≥ 7/10, Holm p < 0.05) ==
+  A3dive primal gap @ 600 s < A3: improvement +1.8258 (9/0) p 0.0039 Holm 0.0078 → PASS
+  A3dive primal integral < SCIP: improvement +0.0402 (9/1) p 0.0039 Holm 0.0078 → PASS
+  A3dive LB @ 600 s > SCIP: improvement +10.0446 (10/0) p 0.0020 Holm 0.0078 → PASS
+  A3 LB @ 600 s > SCIP: improvement +10.2586 (10/0) p 0.0020 Holm 0.0078 → PASS
+  (secondary) A3dive primal gap @ 600 s vs SCIP: improvement +2.024 (7/3)

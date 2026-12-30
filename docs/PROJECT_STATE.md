@@ -1251,8 +1251,23 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
     0.27 @ 300 s (SCIP 34.2, 2.44, 1.31, 0.59).
   - The primal gain is LP diving, not the model: pc0dive also reaches 0.68 %
     @ 300 s; A-3's contribution is the dual bound (+9.2 pts over pc0dive).
-  - Hard tier (A3dive, A3, SCIP; 750300–750309; 600 s): RUNNING since
-    2026-12-30, output `dive_hard.jsonl` (resumable).
+  - **Hard tier (A3dive, A3, SCIP; 750300–750309; 600 s): all 4
+    pre-registered claims PASS** (Holm over 4, all Holm p 0.0078):
+    - A3dive primal gap @ 600 s < A3: 0.50 vs 2.32 %, 9/0 (one tie).
+    - A3dive primal integral < SCIP: 0.0077 vs 0.0479, 9/1.
+    - A3dive LB @ 600 s > SCIP: 23.5 vs 13.5 % gap closed, 10/0.
+    - A3 LB @ 600 s > SCIP: 23.8 vs 13.5, 10/0.
+    - Secondary: primal gap @ 600 s vs SCIP 0.50 vs 2.52, 7/3, p 0.065 (n.s.).
+      A3 alone vs SCIP on primal gap is a tie (2.32 vs 2.52, 3/7).
+    - Proven gap @ 600 s: A3dive 27.9, A3 29.1, SCIP 32.8 % (A3dive 10/0 vs SCIP).
+      No arm proves optimality; all 30 runs time out.
+    - Diving costs −0.21 pts of LB @ 600 s (1/9). Root dive 7.1 s, improved
+      the incumbent on 10/10; 32 node dives per run (7.2 % of time), only 6
+      improving dives in total. 0 covers rejected, no thread violations,
+      certification ok.
+    - Files: `dive_hard.jsonl`, `dive_hard_analysis.txt`;
+      `tools/dive_analyze.py` now takes `--arms`/`--tl` and SCIP rows from the
+      same file (medium output re-checked: identical apart from the Holm label).
   - Proposed secondary ablation (user, not yet run): A-3 without diving vs
     root-only diving vs periodic diving. Only 8 of about 860 periodic dives
     improved the incumbent; the size of those 8 improvements is unchecked.
