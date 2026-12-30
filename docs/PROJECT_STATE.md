@@ -1251,16 +1251,40 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
     0.27 @ 300 s (SCIP 34.2, 2.44, 1.31, 0.59).
   - The primal gain is LP diving, not the model: pc0dive also reaches 0.68 %
     @ 300 s; A-3's contribution is the dual bound (+9.2 pts over pc0dive).
-  - Next: hard tier (A3dive, A3, SCIP; 750300–750309; 600 s), approved
-    2026-12-30, runs after Stage 1.
+  - Hard tier (A3dive, A3, SCIP; 750300–750309; 600 s): RUNNING since
+    2026-12-30, output `dive_hard.jsonl` (resumable).
   - Proposed secondary ablation (user, not yet run): A-3 without diving vs
     root-only diving vs periodic diving. Only 8 of about 860 periodic dives
     improved the incumbent; the size of those 8 improvements is unchecked.
-- **Stage 1, exact SB reranking of A-3's top-k: RUNNING** (approved
-  2026-12-30; `results/latent_corr/stage1_preregistration.md`).
-  - Medium 750460–750463 (fresh); arms A3, A3r3, A3r5, A3sb3, A3sb5.
-  - 2,000 nodes; reference A3dive runs for U*.
-  - Output `stage1_medium{,_ref}.jsonl`; analysis `tools/stage1_analyze.py`.
+- **Stage 1, exact SB reranking of A-3's top-k: GATE PASSED for both top-3
+  and top-5** (2026-12-30; `results/latent_corr/stage1_preregistration.md`;
+  `stage1_medium{,_ref}.jsonl`, `stage1_medium_analysis.txt`).
+  - Medium 750460–750463 (fresh); 2,000 nodes; U* from 300 s A3dive runs.
+  - Controls clean: hashes match, no thread violations, parent basis, root LP
+    identical across arms.
+  - Δ LB vs A-3 (% gap closed), all 4/4 positive:
+
+    | Nodes | SB3 | SB5 | R3 | R5 |
+    |---|---|---|---|---|
+    | 250 | +0.78 | +1.04 | −0.18 | −0.52 |
+    | 500 | +0.88 | +0.97 | −0.31 | −0.61 |
+    | 1,000 | +0.73 | +0.77 | −0.52 | −0.80 |
+    | 2,000 | +0.97 | +1.03 | −0.37 | −0.68 |
+
+  - Matched ordinary LP work: SB3 +0.62, SB5 +0.68 (4/4); vs random control
+    at 1,000 nodes: SB3 +1.25, SB5 +1.56 (4/4).
+  - The gain does not fade with depth of the search; top-3 captures almost
+    all of top-5's gain. Random choice within the top-k hurts, so A-3's
+    ranking is informative but its top-1 is often not the best.
+  - Cost: about 12 ms per probe LP; 73 ms (top-3) / 122 ms (top-5) per node.
+    Wall at 2,000 nodes: A3 32 s, SB3 184 s, SB5 284 s. Not time-competitive;
+    this is headroom only.
+  - Rough budget (not pre-registered): A-3 gains about 0.26 pts/s between
+    1,000 and 2,000 nodes, so +0.73 pts ≈ 2.8 s of A-3 search, about
+    2–3 ms per node for a predictor that matched SB3.
+  - Pre-registered consequence: analytical simplex estimate + learned
+    residual dynamics (Stage 2: residual analysis). n = 4 is a screen; needs
+    independent confirmation before any claim.
   - Code: A-3's deep scorer exposes its logits to the existing
     `shallow_rerank` hook; the hook acts only at depth > 3
     (`tools/latent_prop_solver.py`).
