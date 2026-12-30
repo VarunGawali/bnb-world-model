@@ -102,3 +102,56 @@ python tools/stage2_screen.py --seeds 750470 750471 750472 750473 \
     --out results/latent_corr/stage2_medium.jsonl --check_first
 python tools/stage2_analyze.py results/latent_corr/stage2_medium.jsonl
 ```
+
+## Addendum before any data (2026-12-30, user review of `39df1a5`)
+
+Analysis only (`tools/stage2_analyze.py`). The screen, the data and the
+pre-registered oracle, planners and gates are unchanged.
+
+1. **Unresolved probes.** A parent is excluded from the paired two-step
+   evaluation if any of its six children has an unresolved LP, or any
+   unresolved grandchild probe. The excluded share is reported. Only
+   certified closures (infeasible, bound ≥ U, integral) receive the cap, and
+   their share is reported separately.
+2. **Information levels of the additive control:**
+
+   | Control | Information | Planner |
+   |---|---|---|
+   | Analytical additive | parent LP + tableau estimates (deployable) | `additive_tab`: W_c = t_a + min t_k, k = best tableau product among the other two shortlisted |
+   | Exact additive | exact first-step gains (one-step oracle control) | `additive` (pre-registered) |
+   | Refreshed planning | exact child and second-step LP responses | `refresh3` (pre-registered) |
+
+3. **Crossed comparison**, on the common supported subset (follow-up
+   candidates fractional at both P and the child). Coverage is the share of
+   refreshed top-3 candidates with parent gains. A parent is excluded if any
+   open child lacks support in either pool.
+
+   | | Additive second gains (parent exact) | Exact second gains (child SB) |
+   |---|---|---|
+   | Inherited proposals | A | B |
+   | Refreshed proposals | C | D |
+
+   - Successor effect = ((A − C) + (B − D))/2.
+   - Interaction effect = ((A − B) + (C − D))/2.
+   - Both are measured in two-step regret against the pre-registered oracle.
+4. **Supplementary oracle:** the follow-up k maximises the two-step objective
+   directly (the weaker grandchild's gain) instead of the SB product. All
+   planners are also scored against it, and the share of children where the
+   two winners differ is reported. The pre-registered oracle and Q1 stay as
+   defined; the supplementary results are secondary.
+
+### Decision table (replaces the interpretation above where they differ)
+
+| Finding | Research direction |
+|---|---|
+| One-step headroom confirmed, Q1 fails | directional LP-response dynamics |
+| Refreshed proposals give the gain (successor effect) | successor-ranking prediction |
+| Exact second gains give the gain (interaction effect) | action-conditioned residual dynamics |
+| Both | shared multi-step latent transition |
+| Tableau captures ≥ 50% of A-3's one-step regret at ≤ 1 ms | analytical transition + learned correction |
+
+- "Gives the gain" means the effect is at least 25% of SB3's two-step regret
+  on the crossed subset.
+- Stage 2B measures improvement under the chosen planning objective only.
+  Whether that improvement becomes faster proof progress in the solver is
+  for Stage 2C (solver-integrated, needs separate approval).
