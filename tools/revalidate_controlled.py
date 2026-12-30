@@ -36,6 +36,10 @@ ARMS.update({"pc0dive": ("hyb", -1, DIVE), "A3dive": ("A", 3, DIVE)})
 # separate HiGHS instance and are counted apart from ordinary tree LPs.
 ARMS.update({f"A3{m}{k}": ("A", 3, dict(shallow_rerank=mode, rerank_k=k))
              for m, mode in (("sb", "sb"), ("r", "rand_top5")) for k in (3, 5)})
+# Stage 2C (results/latent_corr/stage2c_preregistration.md): scoring rules over
+# A-3's top-3 with Stage 2 gain definitions (tools/latent_prop_solver._stage2c_rerank).
+ARMS.update({f"C2{n}": ("A", 3, dict(shallow_rerank=f"c2_{m}", rerank_k=3))
+             for n, m in (("SB3", "sb"), ("SUM3", "sum"), ("OFF3", "off"), ("ADD3", "add"), ("EX2", "ex2"))})
 CODE = {"hyb": "P0", "A": "P2"}
 WARM_SEED = 750050
 

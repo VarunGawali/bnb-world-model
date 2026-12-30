@@ -39,6 +39,124 @@ ANCHOR = 6
 HEAD_SEED = 0
 
 
+def _stage2c_rerank(self, node, lp, frac_idx, global_ub, default_var):
+    """Stage 2C (results/latent_corr/stage2c_preregistration.md): scoring rules
+    over A-3's top-k (k = cfg.rerank_k) with gains defined as in Stage 2
+    (tools/stage2_screen.py): g = min(max(child LP - v, 0), cap), infeasible child
+    = cap, cap = U - v (1e6 without an incumbent).
+
+    c2_sb   g0 * g1                     (product SB, capped gains)
+    c2_sum  g0 + g1
+    c2_off  (g0 + m)(g1 + m), m = weaker gain of the c2_sb winner (common to all)
+    c2_add  prod over sides of min(cap, g_a[side] + min g_b), b = product-SB best
+            other shortlist candidate (parent information only)
+    c2_ex2  prod over sides of min(cap, gc + min g(b | child)), b = the inherited
+            shortlist candidate (fractional at the child) with the best exact child
+            product; closed child (infeasible / no fractional / >= U) = cap;
+            no inherited candidate: the child's most fractional variable.
+    Ties: c2_ex2 and c2_add break ties by the product score, then all rules by
+    A-3's rank. Candidates with an unresolved probe are dropped; if none remain
+    A-3's choice is kept. Probes never touch incumbents or the main LP."""
+    cfg, mode = self.cfg, self.cfg.shallow_rerank
+    t0 = time.perf_counter()
+    sc = self._last_policy_scores
+    ft = torch.as_tensor(frac_idx, dtype=torch.long)
+    order = frac_idx[np.argsort(-sc[ft].detach().cpu().numpy(), kind="stable")]
+    top = [int(j) for j in order[: cfg.rerank_k]]
+    rank = {j: i for i, j in enumerate(top)}
+    v = float(lp.obj)
+    U = float(global_ub) if np.isfinite(global_ub) else None
+    cap = max(U - v, 1e-6) if U is not None else 1e6
+    EPS = 1e-6
+    d = self._diag
+
+    def bounds(j, up, lb0, ub0):
+        lb, ub = lb0.copy(), ub0.copy()
+        if up:
+            lb[j] = 1.0
+        else:
+            ub[j] = 0.0
+        return lb, ub
+
+    def gain(r, st):
+        if st == "infeasible":
+            return cap
+        if st != "ok":
+            return None
+        return min(max(float(r.obj) - v, 0.0), cap)
+
+    g, kids = {}, {}
+    for j in top:
+        gj, kj = [], []
+        for up in (True, False):
+            lb, ub = bounds(j, up, node.var_lb, node.var_ub)
+            r, st = self._spec_lp(lb, ub, lp.basis)
+            gj.append(gain(r, st)); kj.append((r, st, lb, ub))
+        if None not in gj:
+            g[j], kids[j] = gj, kj
+    P = {j: max(a, EPS) * max(b, EPS) for j, (a, b) in g.items()}
+    scores = {}
+    if g:
+        sb = max(g, key=lambda j: (P[j], -rank[j]))
+        if mode == "c2_sb":
+            scores = {j: (P[j],) for j in g}
+        elif mode == "c2_sum":
+            scores = {j: (g[j][0] + g[j][1],) for j in g}
+        elif mode == "c2_off":
+            m = min(g[sb])
+            scores = {j: ((g[j][0] + m) * (g[j][1] + m),) for j in g}
+        elif mode == "c2_add":
+            for a in g:
+                oth = [b for b in g if b != a]
+                kb = max(oth, key=lambda b: (P[b], -rank[b])) if oth else None
+                W = [min(cap, g[a][s] + (min(g[kb]) if kb is not None else 0.0)) for s in (0, 1)]
+                scores[a] = (max(W[0], EPS) * max(W[1], EPS), P[a])
+        elif mode == "c2_ex2":
+            for a in g:
+                W, ok = [], True
+                for r, st, lb, ub in kids[a]:
+                    if st == "infeasible":
+                        W.append(cap); continue
+                    fr = np.abs(r.x - np.round(r.x)); fr[lb == ub] = 0
+                    Fc = np.flatnonzero(fr > 1e-6)
+                    if len(Fc) == 0 or (U is not None and r.obj >= U - 1e-9):
+                        W.append(cap); continue
+                    gc = float(r.obj) - v
+                    pool = [b for b in top if b != a and fr[b] > 1e-6]
+                    if not pool:
+                        pool = [int(Fc[np.argmax(fr[Fc])])]
+                        d["c2_ex2_fallback"] = d.get("c2_ex2_fallback", 0) + 1
+                    best = None
+                    for b in pool:
+                        x = []
+                        for up in (True, False):
+                            lb2, ub2 = bounds(b, up, lb, ub)
+                            r2, st2 = self._spec_lp(lb2, ub2, r.basis)
+                            x.append(gain(r2, st2))
+                        if None in x:
+                            ok = False; break
+                        cg = [max(y - gc, 0.0) if y < cap - 1e-9 else cap - gc for y in x]
+                        key = (max(cg[0], EPS) * max(cg[1], EPS), -rank.get(b, 1e9))
+                        if best is None or key > best[0]:
+                            best = (key, min(cap, gc + min(cg)))
+                    if not ok:
+                        break
+                    W.append(best[1])
+                if ok:
+                    scores[a] = (max(W[0], EPS) * max(W[1], EPS), P[a])
+        else:
+            raise ValueError(mode)
+    if not scores:
+        best_var = default_var
+        d["rerank_fallback"] = d.get("rerank_fallback", 0) + 1
+    else:
+        best_var = max(scores, key=lambda j: (scores[j], -rank[j]))
+    d["rerank_nodes"] = d.get("rerank_nodes", 0) + 1
+    d["rerank_changed"] = d.get("rerank_changed", 0) + int(best_var != default_var)
+    d["rerank_time"] = d.get("rerank_time", 0.0) + time.perf_counter() - t0
+    return best_var
+
+
 def make_solver(model, arm, node_limit, time_limit, inc=None, verify=False, anchor=ANCHOR,
                 root_dive="none", dive_every=0, dive_time_frac=0.10, shallow_rerank="none", rerank_k=5):
     """inc: None = candidate-only replay from the anchor (registered method);
@@ -163,6 +281,8 @@ def make_solver(model, arm, node_limit, time_limit, inc=None, verify=False, anch
             # and only where there is a choice to make.
             if node.depth <= anchor or len(frac_idx) < 2:
                 return default_var
+            if shallow_rerank.startswith("c2_"):
+                return _stage2c_rerank(self, node, lp, frac_idx, global_ub, default_var)
             return super()._shallow_rerank(node, lp, frac_idx, global_ub, default_var)
 
         def _dyn(self):
@@ -314,7 +434,7 @@ def _job(job):
                 peak_state_mb=s._peak_bytes / 2 ** 20, peak_states=s._peak_states, opts=opts,
                 dive={k: v for k, v in s._diag.items() if "dive" in k},
                 rerank={k: v for k, v in s._diag.items()
-                        if k.startswith(("spec_", "rerank_", "lp_count", "lp_iters"))})
+                        if k.startswith(("spec_", "rerank_", "lp_count", "lp_iters", "c2_"))})
 
 
 def main():
