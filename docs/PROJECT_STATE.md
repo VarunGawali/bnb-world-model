@@ -1251,8 +1251,21 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
     0.27 @ 300 s (SCIP 34.2, 2.44, 1.31, 0.59).
   - The primal gain is LP diving, not the model: pc0dive also reaches 0.68 %
     @ 300 s; A-3's contribution is the dual bound (+9.2 pts over pc0dive).
-  - Next: hard tier (A3dive, A3, SCIP; 750300–750309; 600 s) is allowed by the
-    pre-registration but waits for user review.
+  - Next: hard tier (A3dive, A3, SCIP; 750300–750309; 600 s), approved
+    2026-12-30, runs after Stage 1.
+  - Proposed secondary ablation (user, not yet run): A-3 without diving vs
+    root-only diving vs periodic diving. Only 8 of about 860 periodic dives
+    improved the incumbent; the size of those 8 improvements is unchecked.
+- **Stage 1, exact SB reranking of A-3's top-k: RUNNING** (approved
+  2026-12-30; `results/latent_corr/stage1_preregistration.md`).
+  - Medium 750460–750463 (fresh); arms A3, A3r3, A3r5, A3sb3, A3sb5.
+  - 2,000 nodes; reference A3dive runs for U*.
+  - Output `stage1_medium{,_ref}.jsonl`; analysis `tools/stage1_analyze.py`.
+  - Code: A-3's deep scorer exposes its logits to the existing
+    `shallow_rerank` hook; the hook acts only at depth > 3
+    (`tools/latent_prop_solver.py`).
+  - Priority after Stage 1 and the hard tier: the world model, i.e. learning
+    the consequences of hypothetical decisions vs direct decision learning.
 
 **009c collector-replay audit (2026-12-29, `tools/collector_basis_audit{,_analyze}.py`,
 `results/latent_corr/collector_basis_audit.jsonl` + `_analysis.txt`):**
