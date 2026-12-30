@@ -1,0 +1,158 @@
+# Stage 3A — counterfactual directional LP-response predictors: audit, design, cost (DRAFT for approval)
+
+Written 2026-12-30. No data collected, nothing trained. The inference benchmark
+is the only experiment run (`tools/stage3_infer_bench.py`,
+`results/stage3/infer_bench.json`).
+
+Teacher and controller, fixed by Stage 1 + Stage 2C:
+- one-step product SB over A-3's top-3;
+- SB3 vs A-3 is +0.73 / +0.68 pts at 1,000 nodes, 8/8 instances;
+- the two-step regret objective is retired from model selection.
+
+## 1. Data audit — nothing existing is usable as training data
+
+| Dataset | Inputs A-3 sees | Both directional gains | Successors | Basis mode | Seeds | Verdict |
+|---|---|---|---|---|---|---|
+| `checkpoints/latent_corr/medium_*.npz` (9.0 GB) | full v3 h, z, var/con features per node | no | parent links, chosen action only | legacy (collected 2026-12-28, before the fix) | 1300–1311 (train), 750051–060 (dev) | no labels; rc/basis-status inputs history-dependent |
+| `results/latent_prop/offline_medium.jsonl` | no | product score only (880 nodes) | no | legacy | 750051–060 | no |
+| `results/latent_corr/shallow_sb_dev.jsonl` | no | product score only | no | legacy | 750051–060 | no |
+| `results/latent_corr/neartie_medium.jsonl` | ids only | **yes, A-3 top-5, 19,850 nodes** | kid ids | parent | 750100–109 | evaluation-only: ideal held-out label set, no inputs |
+| `stage1/2/2C_*.jsonl` | ids only | Stage 2: all candidates + children (128 nodes) | yes (Stage 2) | parent | 7504xx | held out (as requested) |
+| lab `data/sb_product` (job 009c) | v3 encoder inputs | product score only | partial | legacy | 1200–1239, 1300–1311 | not here; no directional gains |
+
+- No dataset has A-3's pre-branching inputs **and** both directional gains for
+  the same shortlisted candidates.
+- Everything for Stage 3 must be collected fresh, under the corrected parent
+  basis. Old dual-derived inputs (rc, basis status) were history-dependent:
+  `collector_basis_audit` found 43.8% of nodes affected.
+- Collection runs in the cloud on CPU. It needs the v3 checkpoint and the
+  Stage B heads, which are both here. No lab PC is needed.
+
+## 2. Information contract and features
+
+Per shortlisted candidate j, exactly A-3's deep-scorer input, already built at
+the node (277 dims):
+- the anchor's h row for j (128);
+- the anchor z (128);
+- 21 current-LP features (`_feat`: 9 observation columns, their change vs the
+  parent, action flag, direction, Δobj).
+
+Optional node globals (cheap, all available pre-branching): depth, nF,
+(U − v)/|v|, and A-3's logit and rank for j. Nothing from any child LP is
+used at inference.
+
+## 3. Collector (to write after approval)
+
+- Medium training instances, seeds **1600–1639** (train) and **1640–1649**
+  (validation, model selection). A repository search found no earlier use of
+  1600–1699.
+- 2,000 nodes each, parent basis.
+- Trajectory policy:
+  - half the instances on A-3's trajectory;
+  - half on C2SB3's trajectory (the deployed controller lies between).
+- At every deep node (depth > 3, ≥ 2 fractional):
+  - the stored 277-d inputs, A-3 logit and rank for **A-3's top-5**;
+  - both directional gains (Stage 2 definition, capped, infeasible = cap);
+  - probe status;
+  - node globals.
+- Per child of the top-5 (successor and auxiliary targets):
+  - status, LP value, nF, integral/closed flags;
+  - the child's 9 observation columns for the parent's top-5 rows;
+  - A-3's logits at the real child for the parent's top-5 (≈ 1.2 ms per
+    child, as in Stage 2).
+- Integrity check (pre-registered): on a C2SB3-trajectory instance, the
+  product argmax over the stored top-3 gains must reproduce the solver's
+  C2SB3 choice at 100% of nodes.
+
+Cost:
+- About 155 ms per node: 10 probes ≈ 142 ms (Stage 1 SB5: 284 s per 2,000
+  nodes) plus about 12 ms of child A-3 scoring.
+- So about 5.2 min per instance, and 50 instances ≈ 4.3 CPU-hours.
+- About 1.5 h wall with 3 parallel workers. Collection is not a timing
+  result, so parallel runs are fine; RSS is about 3 GB per worker.
+- Yield about 100k parents and 500k labelled (candidate, direction) pairs.
+  Storage about 0.5 GB in float16 (gitignored); a manifest gets committed.
+
+## 4. Matched arms (A-3 frozen; same inputs, data, budget)
+
+| Arm | Model | Supervision | Purpose |
+|---|---|---|---|
+| A | A-3 | — | practical baseline |
+| B | direct MLP 277 → H → H → 1 | regret-weighted within-parent ranking on log product | conventional imitation |
+| C | direct MLP 277 → H → H → 2: (m, a) | robust regression on m, a + ranking on m | value of directional supervision |
+| D | s = enc(x); s′_d = LN(s + T([s, e_d])) for d ∈ {0, 1}; g_d = softplus(dec(s′_d)) | regression on log g_d + ranking on the product of decoded gains | proposed action-conditioned transition |
+| E | D with the direction embedding shuffled within parent during training | same | is the action used? |
+| F | D + successor head on s′_d → child observation rows of the shortlist, child nF, closed, child A-3 logits | D + auxiliary successor loss | structural learning |
+| Oracle | exact C2SB3 | — | headroom |
+
+- Capacity: B and C use width H_B so that their parameter count is within ±10%
+  of D's (D at H = 128 has 102k parameters, so B/C at H ≈ 256 with 137k is
+  the nearest). Both latency and parameters get reported.
+- Targets:
+  - m = (log(g0+ε) + log(g1+ε))/2 and a = (log(g1+ε) − log(g0+ε))/2, with ε = 10⁻³;
+  - held-out gains are all ≥ 0.01, median 0.54, so the logs are well
+    behaved.
+- The product decision depends only on m. That is why direction accuracy is
+  evaluated on its own, against the "always up" baseline, which is right on
+  83.7% of Stage 2 pairs.
+- 3 training seeds per arm. Early stopping and hyper-parameters are chosen on
+  the validation instances only.
+
+## 5. Inference cost (measured; CPU, 1 thread, untrained weights, median of 5,000 calls)
+
+| Arm | H | Params | torch eager | torch.jit | numpy |
+|---|---|---|---|---|---|
+| B | 128 / 256 | 52k / 137k | 0.042 / 0.047 ms | 0.033 / 0.036 | 0.025 / 0.036 |
+| C | 128 / 256 | 52k / 137k | 0.043 / 0.049 | 0.033 / 0.037 | 0.025 / 0.036 |
+| D (6 batched transitions) | 64 / 128 / 256 | 35k / 102k / 335k | 0.104 / 0.117 / 0.232 | 0.059 / 0.080 / 0.131 | 0.094 / 0.077 / 0.272 |
+| D + sibling context | 128 | 119k | 0.142 | 0.074 | 0.096 |
+| Existing v3 Transformer dynamics, 6 steps | — | — | **5.04 ms** | — | — |
+
+- Every lightweight arm is at or below 0.32 ms, inside the ≤ 0.5 ms target,
+  so selective inference is not needed for cost reasons.
+- The existing Transformer is 10× over budget. It stays only as an offline
+  reference, not as a deployable arm.
+- Measured cost is the head alone. The inputs are A-3's own and already
+  built. Load was 0.2 before the run, no other process ran, and the thread
+  check was clean.
+
+## 6. Draft pre-registration (to finalise after approval)
+
+**3B, offline** (validation 1640–1649 for selection; reported on held-out
+`neartie_medium` labels where the inputs can be rebuilt, else on fresh
+collected dev instances):
+- top-3 product-SB regret and top-1 agreement with SB3;
+- m and a error;
+- direction-order accuracy vs "always up";
+- D vs E (action dependence: E must be worse on asymmetry error, or the
+  action conditioning is not used);
+- a linear-probe reusability test: frozen D/F latents vs B/C hidden layers,
+  predicting child nF, closed flag and the child's A-3 top-1 among inherited
+  candidates.
+
+**3C, solver** (fresh medium seeds, n = 8; same protocol as Stage 1/2C;
+2,000 nodes; matched ordinary LP work):
+- Arms A, B, C, D, E, F and C2SB3.
+- Gate for a learned arm:
+  - Δ LB vs A-3 at 1,000 nodes ≥ **+0.35 pts** (half of SB3's replicated
+    +0.71);
+  - Δ > 0 on ≥ 6/8 instances;
+  - positive at matched work;
+  - measured extra inference ≤ 0.5 ms per deep node.
+- World-model claim: D or F beats the better of B and C by ≥ +0.10 pts on
+  ≥ 6/8 instances. Otherwise the result is reported as learned strong
+  branching.
+
+**3D**: equal wall time (300 s) vs A-3 and A3dive. Only after 3C passes.
+
+## 7. Decisions needed before collection
+
+1. Approve collecting on seeds 1600–1649 (about 1.5 h cloud CPU, no lab PC).
+2. Collection on the top-5 (labels for ranking and k-ablations) vs the top-3
+   (40% cheaper).
+3. Trajectory mix: A-3 / C2SB3 50:50 (proposed).
+4. Training (later approval) would also run in the cloud on CPU: small MLPs
+   on about 100k parents, minutes per seed.
+
+Not re-derived here: the user's retrospective budget table (0.41–2.13 ms).
+The plan uses its ≤ 0.5 ms target.

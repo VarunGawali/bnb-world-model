@@ -1405,6 +1405,21 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **Stage 3A (2026-12-30, preparation only; `docs/research/stage3a-plan.md`):**
+    - User direction: one-step product SB as the teacher and controller.
+      Learn action-conditioned directional LP-response dynamics. Deeper
+      planning is suspended; the two-step regret objective is retired.
+    - Data audit: no existing dataset has A-3's inputs *and* both directional
+      gains for the shortlist. `latent_corr` npz are legacy-basis with no
+      labels; `neartie_medium` has top-5 gains (parent basis, 19,850 nodes)
+      but no inputs and is evaluation-only. Everything must be collected fresh
+      (proposed medium 1600–1649, unused; about 1.5 h cloud CPU).
+    - Inference benchmark (`tools/stage3_infer_bench.py`,
+      `results/stage3/infer_bench.json`, 1 thread): direct B/C heads
+      0.025–0.05 ms; latent transition D (6 batched) 0.06–0.23 ms; existing v3
+      Transformer dynamics 5.0 ms (10× over the ≤ 0.5 ms target).
+    - Draft arms A–F + oracle and 3B/3C gates in the plan. Awaiting approval;
+      no collection or training started.
   - Code: A-3's deep scorer exposes its logits to the existing
     `shallow_rerank` hook; the hook acts only at depth > 3
     (`tools/latent_prop_solver.py`).
