@@ -1306,7 +1306,41 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
         order loss only constrains sequential (path) models, and infeasible
         children (L = +∞) need handling.
   - Pre-registered consequence: analytical simplex estimate + learned
-    residual dynamics (Stage 2: residual analysis). n = 4 is a screen; needs
+    residual dynamics (Stage 2: residual analysis).
+  - **Ultimate objective (user, 2026-12-30, `docs/research/solver-objective.md`):**
+    minimise the time-integrated primal-dual gap (1/T)∫(U − L)/U dt on
+    medium/hard; time to optimality on easy.
+    - Pre-action information contract: the world model sees only the parent
+      state; child or grandchild observations are supervision only.
+    - The controller decides when planning is worth its cost (value of
+      computation).
+    - Target extra overhead: about 1 ms per node.
+    - A target counts only if it names a mechanism that lowers this objective.
+    - Success criteria include beating A-3 + diving and matched direct
+      predictors, and planning on vs off with identical weights.
+  - User time-to-quality analysis (`tools/time_to_quality.py`, `49d1517`),
+    checked 2026-12-30 (script read; numbers in the summary match
+    `docs/research/time-to-quality.txt`):
+    - time-mean gap: A3dive 12.27 vs SCIP 18.69, 10/10;
+    - 15% gap reached by A3dive on 10/10 in mean 37.9 s, SCIP 2/10;
+    - delay penalty 0.086 pp per ms per node.
+    - Caveat: A3dive reaches SCIP's final 300 s *gap ratio* in a median of
+      16 s, but reaching both SCIP's LB and SCIP's incumbent happens on only
+      6/10, median 160 s. The early gap lead is partly the diving incumbent.
+    - Caveat: peak RSS (3.47 vs 1.17 GiB) is the whole worker process,
+      including torch and the loaded model. pc0dive, which makes no deep
+      neural calls, still uses 3.1 GiB. Search memory has not been measured
+      separately.
+    - The script rerun is deferred until the hard-tier timed runs finish.
+  - **Stage 2A/2B: pre-registered, approved 2026-12-30, queued after the
+    hard tier** (`results/latent_corr/stage2_preregistration.md`,
+    `tools/stage2_screen.py`, `tools/stage2_analyze.py`; medium
+    750470–750473; 32 sampled deep nodes each).
+    - Measures: tableau vs exact, interactions, follow-up proposal quality,
+      and two-step planning vs one-step SB3.
+    - Gates fixed in advance: Q1 headroom beyond one-step, Q2 value of
+      successor prediction, and the ≥ 50% tableau capture rule.
+    - Not yet smoke-tested (nothing else may run during the timed runs). n = 4 is a screen; needs
     independent confirmation before any claim.
   - Code: A-3's deep scorer exposes its logits to the existing
     `shallow_rerank` hook; the hook acts only at depth > 3
