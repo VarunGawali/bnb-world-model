@@ -40,7 +40,7 @@ HEAD_SEED = 0
 
 
 def make_solver(model, arm, node_limit, time_limit, inc=None, verify=False, anchor=ANCHOR,
-                root_dive="none", dive_every=0, dive_time_frac=0.10):
+                root_dive="none", dive_every=0, dive_time_frac=0.10, shallow_rerank="none", rerank_k=5):
     """inc: None = candidate-only replay from the anchor (registered method);
     "fp32"/"fp16" = incremental full-variable propagation: each processed deep
     node caches its corrected (h, z, tokens) and a child advances one step.
@@ -60,6 +60,7 @@ def make_solver(model, arm, node_limit, time_limit, inc=None, verify=False, anch
         from tools.latent_corr_stageB import random_dynamics
         rdyn = random_dynamics(model.dynamics)
     DYNMODES = ("C", "R")
+    rerank_on = shallow_rerank != "none"
 
     class S(NeuralBnBSolver):
         def _lp_init(self):
@@ -151,7 +152,18 @@ def make_solver(model, arm, node_limit, time_limit, inc=None, verify=False, anch
             elif inc is not None:
                 v = vi
             self._tprop += (t2 - t0) if not verify else (t1 - t0); self._nprop += 1
+            if rerank_on:               # Stage 1: expose the deep scorer's logits to the top-k reranker
+                sc = torch.full((self._structure()["n"],), -float("inf"))
+                sc[torch.as_tensor(F)] = (lgi if inc is not None and not verify else lg).detach().float().reshape(-1)
+                self._last_policy_scores = sc
             return v, {1.0: None, -1.0: None}
+
+        def _shallow_rerank(self, node, lp, frac_idx, global_ub, default_var):
+            # Stage 1 intervenes only below the anchor (A-3's direct-scorer nodes)
+            # and only where there is a choice to make.
+            if node.depth <= anchor or len(frac_idx) < 2:
+                return default_var
+            return super()._shallow_rerank(node, lp, frac_idx, global_ub, default_var)
 
         def _dyn(self):
             return rdyn if mode == "R" else self.model.dynamics
@@ -268,7 +280,8 @@ def make_solver(model, arm, node_limit, time_limit, inc=None, verify=False, anch
     nmd = anchor if mode == "hybrid" else 10 ** 6
     cfg = SolverConfig(branch_mode="hybrid", neural_max_depth=nmd, cut_mode="none", size_weight=0.0,
                        ctg_weight=0.0, trace_every=1e-9, time_limit=time_limit, node_limit=node_limit,
-                       root_dive=root_dive, dive_every=dive_every, dive_time_frac=dive_time_frac)
+                       root_dive=root_dive, dive_every=dive_every, dive_time_frac=dive_time_frac,
+                       shallow_rerank=shallow_rerank, rerank_k=rerank_k)
     return S(model, torch.device("cpu"), cfg)
 
 
@@ -299,7 +312,9 @@ def _job(job):
                 cpu=cpu, lp_time=float(s._timing.get("lp", 0.0)), branch_time=float(s._timing.get("branch", 0.0)),
                 pc_time=float(s._diag.get("hybrid_pc_time", 0.0)), prof=dict(s._prof),
                 peak_state_mb=s._peak_bytes / 2 ** 20, peak_states=s._peak_states, opts=opts,
-                dive={k: v for k, v in s._diag.items() if "dive" in k})
+                dive={k: v for k, v in s._diag.items() if "dive" in k},
+                rerank={k: v for k, v in s._diag.items()
+                        if k.startswith(("spec_", "rerank_", "lp_count", "lp_iters"))})
 
 
 def main():

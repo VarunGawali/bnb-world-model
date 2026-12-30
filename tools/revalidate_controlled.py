@@ -30,6 +30,12 @@ DEFAULT_ARMS = list(ARMS)
 # capped at DIVE_FRAC of elapsed time; every dive cover independently checked).
 DIVE = dict(root_dive="lp4", dive_every=200, dive_time_frac=0.10)
 ARMS.update({"pc0dive": ("hyb", -1, DIVE), "A3dive": ("A", 3, DIVE)})
+# Stage 1 (results/latent_corr/stage1_preregistration.md): at every deep A-3
+# node (depth > 3, >= 2 fractional), rerank A-3's top-k by exact product SB, or
+# pick uniformly within the top-k (perturbation control). Probe LPs run on a
+# separate HiGHS instance and are counted apart from ordinary tree LPs.
+ARMS.update({f"A3{m}{k}": ("A", 3, dict(shallow_rerank=mode, rerank_k=k))
+             for m, mode in (("sb", "sb"), ("r", "rand_top5")) for k in (3, 5)})
 CODE = {"hyb": "P0", "A": "P2"}
 WARM_SEED = 750050
 
