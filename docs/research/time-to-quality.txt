@@ -1,0 +1,51 @@
+Exploratory. Only events at t <= 300 s. Gap = 100*(U-L)/U.
+scip      final mean gap 15.938%, time-mean gap 18.685%, area wins vs SCIP 0/10, mean process peak RSS 1201 MiB
+  20% reached 10/10, mean capped seconds  68.29
+  18% reached  9/10, mean capped seconds 158.94
+  16% reached  4/10, mean capped seconds 248.14
+  15% reached  2/10, mean capped seconds 258.10
+  14% reached  2/10, mean capped seconds 268.06
+  12% reached  1/10, mean capped seconds 277.88
+  10% reached  1/10, mean capped seconds 295.11
+pc0dive   final mean gap 12.973%, time-mean gap 14.467%, area wins vs SCIP 10/10, mean process peak RSS 3155 MiB
+  20% reached 10/10, mean capped seconds   5.95
+  18% reached 10/10, mean capped seconds  25.87
+  16% reached  9/10, mean capped seconds 106.43
+  15% reached  7/10, mean capped seconds 147.12
+  14% reached  7/10, mean capped seconds 196.42
+  12% reached  2/10, mean capped seconds 246.32
+  10% reached  1/10, mean capped seconds 271.22
+A3        final mean gap 12.519%, time-mean gap 14.681%, area wins vs SCIP 10/10, mean process peak RSS 3733 MiB
+  20% reached 10/10, mean capped seconds  18.60
+  18% reached 10/10, mean capped seconds  37.54
+  16% reached 10/10, mean capped seconds  75.55
+  15% reached  9/10, mean capped seconds 121.90
+  14% reached  7/10, mean capped seconds 178.56
+  12% reached  2/10, mean capped seconds 252.91
+  10% reached  1/10, mean capped seconds 276.95
+A3dive    final mean gap 10.545%, time-mean gap 12.270%, area wins vs SCIP 10/10, mean process peak RSS 3549 MiB
+  20% reached 10/10, mean capped seconds   5.71
+  18% reached 10/10, mean capped seconds  10.71
+  16% reached 10/10, mean capped seconds  25.75
+  15% reached 10/10, mean capped seconds  37.93
+  14% reached 10/10, mean capped seconds  70.87
+  12% reached  7/10, mean capped seconds 180.31
+  10% reached  2/10, mean capped seconds 246.60
+A3dive seconds to each instance's own SCIP final returned targets.
+Seed      gap     LB     UB   both   SCIP gap   A3dive gap
+750084  15.78  14.99  17.31  17.31    17.902    11.286
+750085  19.67  14.51    inf    inf    16.305    12.456
+750086  16.22  15.18 281.22 281.22    18.017    13.107
+750087  22.34  15.41  38.71  38.71    17.164    11.575
+750088  33.82  12.30    inf    inf    17.450    12.667
+750089   7.88  10.43   1.88  10.43    17.577    11.576
+750090   9.46   9.46   1.44   9.46    13.469     7.728
+750091   9.38   9.61   1.64   9.61    15.939    10.512
+750092  22.07   9.88    inf    inf    15.854    11.264
+750093   7.80   7.80    inf    inf     9.707     3.277
+SCIP returned gap visible within strict horizon in 10 SCIP logs
+paired medians to that gap in visible cases (A3dive, SCIP) 16.0 297.82
+gap hits 10 median capped s 16.0
+LB hits 10 median capped s 11.36
+UB hits 6 median capped s 159.96
+both hits 6 median capped s 159.96
