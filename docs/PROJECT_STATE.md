@@ -2359,3 +2359,5 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
   corrected the MuZero BibTeX entry type. No experimental changes.
 
 - 2026-12-29 — [Counterfactual branching review](research/counterfactual-branching.md) and offline audit of 19,850 corrected deep nodes. Three candidates retain 76% of the top-five reduction in SB regret on 990 exhaustive nodes. Paid split verification trails continued search on average in frozen-frontier replay. Proposed exact reranking against A-3 before training. No solver changes.
+
+- 2026-12-30 — [Dynamics objectives and planning](research/dynamics-objectives-and-planning.md). On 985 fully probed A-3 children, perfect reranking of two inherited candidates gave 0.231 regret vs 0.114 for the real child’s pair and 0.360 for its sibling’s. Proposed pre-action supervision for directional gains, successor proposals and interaction residuals. Offline audit only.
