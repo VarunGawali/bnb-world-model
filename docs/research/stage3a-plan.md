@@ -190,3 +190,54 @@ collected dev instances):
 
 Not re-derived here: the user's retrospective budget table (0.41–2.13 ms).
 The plan uses its ≤ 0.5 ms target.
+
+## 8. Approved refinements and collection (2026-12-30, user review)
+
+- Approved with these changes (implemented in `tools/stage3_collect.py`):
+  - top-3 collection;
+  - 50:50 A-3 / SB3 trajectories by seed parity: train 1600–1639 is 20/20,
+    validation 1640–1649 is 5/5;
+  - no sampled full-child encodes (the old Transformer's embedding-level
+    direction test is dropped).
+- **Four-term LP-response decomposition per resolved child**
+  (`branch-response-theory.md` §3; parent dual y, r = c − Aᵀy, parent
+  bounds): [y·s′ on rows of j, y·s′ on other rows, r⁺·(x′ − l), r⁻·(u − x′)].
+  - The sum is checked against the raw gain in float64 before any
+    quantisation.
+  - Smoke test (750460/461, 200 nodes, 2,220 children):
+    - |sum − gain| ≤ 1.9e-8;
+    - parent strong-duality residual ≤ 1.9e-8;
+    - no term below −1e-7.
+  - Mean shares: own rows 52%, other rows 27%, r⁺ 22%, r⁻ ≈ 0. Set Cover
+    variables seldom sit at their upper bound with negative reduced cost.
+- **Structural features** (24, shared by every learned arm; `STRUCT_NAMES`):
+  - local: own rows, duals, slack;
+  - candidate-specific two-hop context: neighbour columns, their mass and
+    reduced costs, second-hop rows' duals and tightness;
+  - direction-specific: first-order priced extra cover (up); priced deficit,
+    critical rows and cheapest reduced-cost repair (down).
+  - The full parent LP state (x, y, rc, bounds) is stored per node, so an
+    action-dependent global query (e.g. candidate attention over rows) can be
+    built at training time without recollection.
+  - Two-hop neighbourhoods are nearly global on this generator (about 78% of
+    columns, 94% of rows in the smoke data). That limits how much locality
+    alone can separate candidates.
+- **Feature cost (end-to-end, recorded per node):**
+  - vectorised sparse implementation, identical to the reference loop
+    version at every smoke node;
+  - standalone 0.37 ms median (p90 0.43 ms);
+  - **inside the solver 0.7–0.8 ms median** (likely cache effects between LP
+    solves).
+  - With the head (0.03–0.13 ms), the full pipeline is currently above the
+    0.5 ms target. To resolve at architecture review: trim or cache the
+    two-hop terms, or accept the 1 ms conditional budget.
+- Raw directional gains are kept alongside the capped ones. Fractional-set
+  turnover is stored as a held-out successor query (never a training target).
+- **Integrity checks** (smoke, then the two check instances run alone at full
+  size):
+  - the collector's trajectory is identical (nodes, bound, ordinary LP
+    iterations) to the plain A-3 and C2SB3 solvers, so the stored gains are
+    the solver's own probes;
+  - the stored 277-d inputs reproduce A-3's logits (max error 2.6e-6).
+- Data: `checkpoints/stage3/medium_<seed>.npz` (gitignored, about 13 MB per
+  instance); manifest `results/stage3/collect_manifest.jsonl`.
