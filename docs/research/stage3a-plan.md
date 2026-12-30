@@ -68,7 +68,7 @@ used at inference.
 Cost:
 - About 155 ms per node: 10 probes ≈ 142 ms (Stage 1 SB5: 284 s per 2,000
   nodes) plus about 12 ms of child A-3 scoring.
-- So about 5.2 min per instance, and 50 instances ≈ 4.3 CPU-hours.
+- So about 5.2 min per instance (plus about 3 min for the sampled child encodings), and 50 instances ≈ 7 CPU-hours.
 - About 2.5 h wall with 3 parallel workers. Collection is not a timing
   result, so parallel runs are fine; RSS is about 3 GB per worker.
 - Yield about 100k parents and 500k labelled (candidate, direction) pairs.
