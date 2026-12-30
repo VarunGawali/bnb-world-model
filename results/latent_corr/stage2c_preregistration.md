@@ -143,3 +143,28 @@ python tools/stage2c_analyze.py results/latent_corr/stage2c_medium.jsonl \
 ```
 
 No training, no architecture changes, no report or slide changes.
+
+## Result (2026-12-30; `stage2c_medium{,_ref}.jsonl`, `stage2c_medium_analysis.txt`)
+
+- Controls clean: hashes match, no thread violations, parent basis, root LP
+  identical, certification ok, 0 unresolved probes, 2 C2EX2 fallbacks (one
+  instance).
+- Outcome: **SB3 remains strongest**. No planner and no aggregation control passes.
+
+  | Δ LB vs C2SB3 @ 1,000 nodes | mean | instances > 0 | matched LP work |
+  |---|---|---|---|
+  | C2OFF3 | −0.47 | 0/4 | −0.51 (0/4) |
+  | C2SUM3 | −0.80 | 0/4 | −0.84 (0/4) |
+  | C2EX2 | −0.99 | 0/4 | −0.98 (0/4) |
+  | C2ADD3 | −1.00 | 0/4 | −1.04 (0/4) |
+
+- Same ordering at 250, 500 and 2,000 nodes (all 0/4 vs SB3, except OFF3 1/4
+  at 500).
+- SB3 vs A-3: +0.71 / +0.64 / +0.68 / +0.77 at 250 / 500 / 1,000 / 2,000
+  nodes (4/4 each); +0.63 at matched ordinary LP work (4/4). This replicates
+  Stage 1 (+0.73 at 1,000 nodes) on fresh instances.
+- SUM3, ADD3 and EX2 are below A-3 itself at 1,000 nodes. OFF3 is between
+  A-3 and SB3.
+- Reading: the Stage 2 two-step regret objective does not predict solver
+  progress here. The rules it favoured (SUM, ADD, EX2) are the worst in the
+  solver, and the product rule it penalised is the best.

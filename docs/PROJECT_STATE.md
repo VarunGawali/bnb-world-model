@@ -1389,6 +1389,22 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       parent, which is the expensive part (27 s per sampled node here).
       Stage 2C (solver-integrated, needs approval) must show any gain turns
       into faster proof progress.
+  - **Stage 2C (2026-12-30; `stage2c_preregistration.md`, fresh medium
+    750480–750483, 2,000 nodes): SB3 REMAINS STRONGEST.**
+    - Codex's post-hoc Stage 2 finding (SUM3 0.0639 vs ADD3 0.0782 vs SB3 0.1517
+      two-step regret) reproduced exactly (`tools/stage2_scoring_controls.py`).
+    - In the solver every alternative loses to SB3 on 4/4 instances at 1,000
+      nodes: OFF3 −0.47, SUM3 −0.80, EX2 −0.99, ADD3 −1.00 pts. It is the same
+      at matched LP work and at 250/500/2,000 nodes.
+    - SB3 vs A-3: +0.68 at 1,000 nodes, 4/4 (Stage 1 +0.73); a replication on
+      fresh seeds.
+    - The offline two-step regret objective is anti-aligned with bound
+      progress. Do not choose dynamics targets or controllers from it.
+    - Per the decision table: efficient one-step counterfactual prediction
+      (product of the predicted directional gains) and alternative planning
+      objectives.
+    - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
+      unchanged); analysis `tools/stage2c_analyze.py`.
   - Code: A-3's deep scorer exposes its logits to the existing
     `shallow_rerank` hook; the hook acts only at depth > 3
     (`tools/latent_prop_solver.py`).
