@@ -9,11 +9,12 @@ ARMS = ("scip", "pc0dive", "A3", "A3dive")
 T = 300
 
 
-def trace(r):
+def trace(r, ms_per_node=0.):
     # Same normalization for both solvers. Costs are positive and 0 is a valid LB.
     lo, hi, prev = 0., math.inf, 0.
     yield prev, lo, hi, 100.
-    for _, lb, ub, _, _, t in r["log"]:
+    for n, lb, ub, _, _, t in r["log"]:
+        t += n * ms_per_node / 1000
         assert t >= prev
         if t > T:
             break
@@ -69,6 +70,12 @@ def main():
             times = [hit(x, lambda l,u,gap: gap <= threshold) for x in tr]
             print(f"  {threshold}% reached {sum(map(math.isfinite,times)):2}/10, "
                   f"mean capped seconds {mean(min(T,t) for t in times):6.2f}")
+    print("A3dive frozen decisions, no improvement, delay per processed node.")
+    for ms in (0.25, 0.5, 1, 2, 3, 5):
+        later = [list(trace(g["A3dive"], ms)) for g in panel.values()]
+        change = [integral(x) - integral(g["A3dive"]) for x, g in zip(later, runs)]
+        print(f"{ms:4.2f} ms/node: time-mean gap penalty {mean(change):.4f} pp, "
+              f"range [{min(change):.4f}, {max(change):.4f}]")
     print("A3dive seconds to each instance's own SCIP final returned targets.")
     print("Seed      gap     LB     UB   both   SCIP gap   A3dive gap")
     rows = []

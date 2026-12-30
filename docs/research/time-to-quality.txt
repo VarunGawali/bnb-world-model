@@ -31,6 +31,13 @@ A3dive    final mean gap 10.545%, time-mean gap 12.270%, area wins vs SCIP 10/10
   14% reached 10/10, mean capped seconds  70.87
   12% reached  7/10, mean capped seconds 180.31
   10% reached  2/10, mean capped seconds 246.60
+A3dive frozen decisions, no improvement, delay per processed node.
+0.25 ms/node: time-mean gap penalty 0.0218 pp, range [0.0156, 0.0322]
+0.50 ms/node: time-mean gap penalty 0.0433 pp, range [0.0311, 0.0642]
+1.00 ms/node: time-mean gap penalty 0.0856 pp, range [0.0616, 0.1275]
+2.00 ms/node: time-mean gap penalty 0.1653 pp, range [0.1208, 0.2504]
+3.00 ms/node: time-mean gap penalty 0.2404 pp, range [0.1773, 0.3687]
+5.00 ms/node: time-mean gap penalty 0.3812 pp, range [0.2831, 0.5936]
 A3dive seconds to each instance's own SCIP final returned targets.
 Seed      gap     LB     UB   both   SCIP gap   A3dive gap
 750084  15.78  14.99  17.31  17.31    17.902    11.286
