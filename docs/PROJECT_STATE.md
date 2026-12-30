@@ -1355,8 +1355,40 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       and two-step planning vs one-step SB3.
     - Gates fixed in advance: Q1 headroom beyond one-step, Q2 value of
       successor prediction, and the ≥ 50% tableau capture rule.
-    - Not yet smoke-tested (nothing else may run during the timed runs). n = 4 is a screen; needs
-    independent confirmation before any claim.
+    - n = 4 is a screen; needs independent confirmation before any claim.
+    - Audit reruns (2026-12-30, machine idle): `dynamics_target_audit.py` and
+      `time_to_quality.py` reproduce their committed outputs byte for byte.
+  - **Stage 2A/2B RESULT (2026-12-30; `stage2_medium.jsonl`,
+    `stage2_medium_analysis.txt`; 4 × 32 = 128 nodes; trajectory check
+    identical to plain A-3; 0 thread violations; 0 % excluded for unresolved
+    probes; 0 certified-closed children).**
+    - 2A tableau: FAILS. It captures −4.9 % of A-3's one-step top-3 regret
+      (0.157 → 0.165) at 15 ms for the top-3 (bar: ≥ 50 % at ≤ 1 ms). It is
+      always a valid lower bound but about e^4.8 ≈ 120× too small; it ranks
+      like SB only 42 % of the time.
+    - 2B Q1 headroom beyond one-step: PASS. SB3 two-step regret 0.152 (≥ 0.07)
+      and differs from the two-step oracle on 58.6 % (≥ 20 %).
+    - Two-step regret: A3 0.173, SB3 0.152, random 0.195; additive (parent SB
+      only) 0.078; inherit 0.060; refresh3 0.053; refresh1 0.102.
+    - Crossed 2×2 (supported subset = all 128): A inh+add 0.078, B inh+exact
+      0.060, C ref+add 0.080, D ref+exact 0.053.
+      - Successor effect +0.002 = 1.6 % of SB3's 0.152 (bar 25 %): NO.
+      - Interaction effect +0.023 = 14.8 %: NO.
+      - Pre-registered "refresh3 beats additive by ≥ 25 %": 16.4 %, NO.
+    - Decision table: no row fires.
+      - Most of the two-step gain (48 % of SB3's regret) already comes from
+        the planning objective applied to parent-level exact SB gains with
+        additivity (cell A).
+      - Refreshed proposals and exact child gains add little on top.
+    - Supplementary oracle (maximises the two-step objective directly): SB3
+      regret 0.077, B inh+exact 0.030; same ordering.
+    - Child level: A-3 rescoring a real child costs 1.2 ms; its refreshed
+      top-3 holds the child SB winner 58 % of the time vs 32 % for the
+      inherited pool.
+    - Caveat: everything is relative to exact SB of all candidates at the
+      parent, which is the expensive part (27 s per sampled node here).
+      Stage 2C (solver-integrated, needs approval) must show any gain turns
+      into faster proof progress.
   - Code: A-3's deep scorer exposes its logits to the existing
     `shallow_rerank` hook; the hook acts only at depth > 3
     (`tools/latent_prop_solver.py`).
