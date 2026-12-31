@@ -214,3 +214,72 @@ only (1645–1649 untouched). Script: `tools/stage4a1_checks.py`.
 - Copying coordinates from an optimal child dual is a diagnostic. It is
   **not** an upper bound on locally optimised corrections.
 - If coverage is too low, this is reported before any solves are proposed.
+
+## 10. Results of the approved checks (2026-12-31; exploratory)
+
+Scripts: `tools/stage4a1_checks.py` → `results/stage4/stage4a1_raw.json`
+(85 MB, not committed; regenerable in about 3 min) and
+`tools/stage4a1_report.py` → `results/stage4/stage4a1_report.txt`.
+
+**Check 1 — slope decomposition** (11,925 parents; identity error ≤ 2.3e-7):
+- **The degeneracy hypothesis (§4.2) is refuted.**
+  - Zero-reduced-cost free columns at a bound: median 0 per parent (mean
+    0.15 at the lower bound; any on 13.9% of parents; upper bound ≈ 0).
+  - Their penalty averages about 0.01 and restores a positive slope in
+    ≤ 0.6% of cases.
+- The slack penalty is about 0: the priced rows are tight.
+- **The whole obstacle is the fractional-column penalty.**
+
+  | Direction | Side | Direct | Fractional penalty | s₀ ≤ 0 | Removing the fractional penalty restores s₀ > 0 |
+  |---|---|---|---|---|---|
+  | exact | up | 0.644 | 0.897 | 86.6% | 100% |
+  | exact | down | 0.356 | 0.989 | 99.9% | 99.3% |
+  | local | up | 0.644 | 0.644 (exactly equal) | 85.2% | 100% |
+  | local | down | 0.356 | 4.398 | 100% | 99.8% |
+
+  - The local up direction's penalty equals its direct benefit exactly, so
+    its slope is structurally zero.
+  - The same pattern holds for both trajectories.
+- About 141 fractional columns face about 141 priced rows. The optimal face
+  is essentially a square, nondegenerate fractional system: any price move
+  that helps j's reduced cost is charged in full through the fractional
+  siblings.
+- The asymmetric weighting (§4.1) is the operative geometry, not
+  degeneracy.
+
+**Check 2 — recovered child duals:**
+- Matched 88,609 of 178,650 sought children (49.6%; about one child per
+  chosen branch; up and down equal). Objective check: 0 mismatches.
+- Sanity: D_c(y_child) recovers the gain (median 0.999998).
+- Selection bias: chosen-branch, processed children only.
+- Price redistribution (all pairs; up/down and A-3/SB3 differ little):
+
+  | Property | Value |
+  |---|---|
+  | Rows whose price changes | 32% (median 160 of 500; parent has about 141 priced) |
+  | Active-set changes per pair | 22 priced → 0, 19 zero → priced |
+  | Share of ‖Δy‖₁ in top 5 / 10 / 20 rows | 0.13 / 0.21 / 0.35 |
+  | Incident rows (about 29) | 13.8% of mass (2.4× their row share); the rest sits in 2-hop rows (= all other rows on this generator) |
+
+- **Partial corrections recover nothing:**
+  - copying y_child on the top 5, 10, 20 or 50 rows by |Δy|, or on the
+    incident rows, gives R = 0.000 in every group;
+  - no pair gets more than 1%; random subsets also give 0;
+  - only the full set (incident + 2-hop = all rows here) gives 1.0.
+  - Mixing coordinates of two optimal duals breaks reduced-cost balance on
+    the fractional columns. This matches Check 1. Not an upper bound on
+    optimised local corrections, as specified.
+
+**Answer to the compressibility question (on this evidence):**
+- The optimal child dual response is **not compressible coordinate-wise**.
+  About 160 coordinated price changes and about 40 active-set changes per
+  child, and no subset of up to 50 rows recovers any of the gain.
+- Direct dual prediction would therefore have to reproduce most of about
+  160 coupled coordinates precisely enough to keep the fractional face
+  balanced. Under the budget it is **substantially less attractive**.
+- Not tested:
+  - k between 50 and about 160;
+  - optimised rather than copied local corrections;
+  - low-rank (non-coordinate) structure in Δy.
+
+  These are the remaining questions before ruling it out.

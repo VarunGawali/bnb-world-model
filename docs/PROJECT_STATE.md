@@ -1405,6 +1405,13 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **Stage 4A.1 checks (2026-12-31, saved data):** (1) degeneracy hypothesis
+    refuted — at-bound zero-reduced-cost columns ≈ 0; the entire slope deficit
+    is the fractional-sibling penalty (removing it restores slope ~100%).
+    (2) 88,609 child duals recovered by matching (49.6%); Δy changes ~160 rows
+    with ~40 active-set changes; copying the top-50 rows (or incident rows)
+    recovers 0% of the gain → dual response not compressible coordinate-wise;
+    direct dual prediction much less attractive. stage4a1-reformulation.md §10.
   - **Stage 4A closed / 4A.1 theory (2026-12-31):** 4A closed as a failed
     screen (caveats: 'beats local' unestablished; historical rays not capped at
     α=1 — verdict unchanged). 4B on hold. Theory (stage4a1-reformulation.md):
