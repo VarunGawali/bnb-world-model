@@ -201,3 +201,28 @@ Scripts: `tools/stage4a_analyze.py` → `results/stage4/stage4a_raw.json`, and
   an indicator, not a magnitude estimate.
 - The blocking mix (price zero vs reduced cost) is what a learned repair
   would have to model. One fixed direction cannot get past the first event.
+
+## 5. Closure (2026-12-31, user decision)
+
+**Stage 4A is closed as a failed pre-registered screen. Stage 4B is on
+hold.** Two analysis caveats; neither changes the verdict:
+1. **The "beats local" gate.**
+   - The local direction's residual correlation is undefined (constant
+     feature). The first report scored the exact direction's 4th gate as
+     passed.
+   - Under §3.3 it is **unestablished**. `tools/stage4a_report.py` is
+     corrected and the report regenerated from the same raw output; the
+     verdict is unchanged.
+2. **Historical segments are not capped at α = 1.**
+   - `child_eval` limits α only by dual nonnegativity, so it can evaluate
+     the feasible ray beyond the historical point.
+   - The maximum over the larger domain is an upper bound on the segment
+     result, so the near-zero historical lift (positive on 4 of 59,520) is
+     still conclusive, up to tolerances.
+
+Also: the +0.194 residual correlation uses log max(L, 1e-6) with about 93.5%
+zero lifts. It mainly measures whether a direction can move at all, so it is
+not a basis for training.
+
+Next: theoretical reformulation, `docs/research/stage4a1-reformulation.md`.
+No experiments, training or solver runs.

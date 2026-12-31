@@ -59,8 +59,8 @@ direction similarity: cos(exact, CG-2) median 0.574; cos(exact, local) median 0.
 
 == Gates (selection 1640-1644): nonzero >= 20%, distinguishing >= 20%, residual corr >= 0.10 on >= 4/5, beats local by >= 0.05 ==
   local : nonzero 0.0000 [fail]  distinguishing 0.0000 [fail]  corr mean +nan wins 0/5 [fail]  vs local —  -> FAIL
-  exact : nonzero 0.0646 [fail]  distinguishing 0.3384 [ok]  corr mean +0.194 wins 5/5 [ok]  vs local ok  -> FAIL
-  cg2   : nonzero 0.0000 [fail]  distinguishing 0.0000 [fail]  corr mean +nan wins 0/5 [fail]  vs local fail  -> FAIL
-  hist  : nonzero 0.0001 [fail]  distinguishing 0.0004 [fail]  corr mean +0.006 wins 0/5 [fail]  vs local fail  -> FAIL
+  exact : nonzero 0.0646 [fail]  distinguishing 0.3384 [ok]  corr mean +0.194 wins 5/5 [ok]  vs local unestablished  -> FAIL
+  cg2   : nonzero 0.0000 [fail]  distinguishing 0.0000 [fail]  corr mean +nan wins 0/5 [fail]  vs local unestablished  -> FAIL
+  hist  : nonzero 0.0001 [fail]  distinguishing 0.0004 [fail]  corr mean +0.006 wins 0/5 [fail]  vs local unestablished  -> FAIL
 
 exact / CG-2: fail / fail -> insufficient evidence for this direction generator

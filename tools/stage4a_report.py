@@ -132,12 +132,19 @@ def main():
         g1, g2 = S["nz"] >= GATE_NZ, S["dist"] >= GATE_DIST
         g3 = sum(np.isfinite(c) and c >= GATE_CORR for c in cs) >= GATE_WINS
         mc = np.nanmean(cs) if np.isfinite(cs).any() else np.nan
-        g4 = (dname == "local") or (np.isfinite(mc) and np.isfinite(loc) and mc - loc >= GATE_BEAT) or (np.isfinite(mc) and not np.isfinite(loc) and mc >= GATE_BEAT)
+        # an undefined correlation is insufficient evidence (§3.3): with the local one undefined,
+        # "beats local" is UNESTABLISHED, not passed (corrected after user review, 2026-12-31)
+        if dname == "local":
+            g4, g4s = True, "—"
+        elif not (np.isfinite(mc) and np.isfinite(loc)):
+            g4, g4s = False, "unestablished"
+        else:
+            g4 = mc - loc >= GATE_BEAT; g4s = "ok" if g4 else "fail"
         ok = bool(g1 and g2 and g3 and g4)
         res[dname] = ok
         P(f"  {dname:6s}: nonzero {S['nz']:.4f} [{'ok' if g1 else 'fail'}]  distinguishing {S['dist']:.4f} [{'ok' if g2 else 'fail'}]  "
           f"corr mean {mc:+.3f} wins {sum(np.isfinite(c) and c >= GATE_CORR for c in cs)}/5 [{'ok' if g3 else 'fail'}]  "
-          f"vs local {'—' if dname == 'local' else ('ok' if g4 else 'fail')}  -> {'PASS' if ok else 'FAIL'}")
+          f"vs local {g4s}  -> {'PASS' if ok else 'FAIL'}")
     table = {(True, True): "informative and potentially affordable", (True, False): "mechanism promising; approximation insufficient",
              (False, False): "insufficient evidence for this direction generator", (False, True): "approximation effect requires explanation"}
     P(f"\nexact / CG-2: {'pass' if res['exact'] else 'fail'} / {'pass' if res['cg2'] else 'fail'} -> {table[(res['exact'], res['cg2'])]}")
