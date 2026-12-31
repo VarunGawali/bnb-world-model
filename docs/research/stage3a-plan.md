@@ -951,3 +951,36 @@ Approved by the user. Choices are fixed before any access to 750490–750497.
 - G vs C reported separately. A solver win does not overturn the failed
   Stage 3E offline attribution (§19). The 6/8 count is a development
   screen; equal-wall-time confirmation is separate.
+
+## 21. Stage 3E Step 2 — solver result (2026-12-31): both learned arms FAIL the gate
+
+Data: `results/stage3/stage3e_step2.jsonl` (32/32 runs) and
+`stage3e_step2_analysis.txt`.
+- Integrity: no hash mismatches, no thread violations, certification ok, and
+  the root LP agrees across arms.
+
+**Gap closed at 1,000 nodes vs A-3 (32.50%):**
+
+| Arm | Δ @ 1,000 | Wins | At matched work | Overhead per deep node |
+|---|---|---|---|---|
+| S3E_C (C-rel + τ) | −0.008 | 5/8 | −0.005 (5/8) | 0.49 ms |
+| S3E_G (G-rel + τ) | +0.052 | 5/8 | +0.054 (6/8) | 0.58 ms (over 0.5) |
+| C2SB3 (exact SB3) | +0.497 | 8/8 | +0.436 (8/8) | — (probes, 5.6× wall) |
+
+- **Gates:** S3E_C FAIL; S3E_G FAIL (Δ far below +0.35, 5/8, overhead over
+  budget).
+- At 2,000 nodes: C +0.066 (7/8), G +0.080 (5/8). Both stay small.
+- G − C: +0.060 at 1,000 (5/3), +0.059 at matched work. Not a reliable
+  difference at n = 8. This does not overturn the failed offline
+  attribution (§19).
+- Headroom share at 1,000 nodes: G 11%, C −2%. The proportional estimate was
+  ≈ 18%.
+- Overrides: C 33.8%, G 30.2% of deep nodes (offline coverage about 0.3,
+  consistent).
+- Wall time at 2,000 nodes: A-3 39.7 s, C 41.5 s, G 41.1 s.
+
+**Interpretation:** the 18% offline regret recovery mostly did not reach
+solver progress. Exact SB3's headroom (+0.50, 8/8) is confirmed again. The
+learned one-step predictors, with or without the latent transition, do not
+capture enough of it to matter. Stage 3E ends here. Per instruction, the next
+work is theoretical: candidate-conditioned global LP-response representation.

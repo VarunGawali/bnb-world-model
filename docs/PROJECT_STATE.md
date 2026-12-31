@@ -1405,6 +1405,11 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **Stage 3E Step 2 (2026-12-31, fresh seeds 750490–497): FAIL.** At 1,000
+    nodes vs A-3: G-rel + τ +0.052 (5/8, overhead 0.58 ms), C-rel + τ −0.008
+    (5/8, 0.49 ms); exact SB3 +0.497 (8/8). G − C +0.06 (5/3). Learned arms
+    capture ≤ 11% of SB3 headroom. Offline 18% recovery did not transfer.
+    Next: theory on candidate-conditioned global LP response. stage3a-plan.md §21.
   - **Stage 3E Step 1 (2026-12-31):** relative (centred log-product)
     objective: G-rel recovers 17.9% of A-3's regret with τ (18.2%
     unrestricted), C-rel 17.4%, vs 13–14% for frozen C/G + τ; both beat their
