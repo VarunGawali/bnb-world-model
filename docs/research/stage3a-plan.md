@@ -720,3 +720,56 @@ and C; 3 seeds; per-instance aggregation):
 intervention + relative supervision; A−/B+ dynamics representation; A−/B−
 reconsider representation and information. A negative B rejects only this
 approximation.
+
+## 16. Analyses A and B — results (2026-12-31; exploratory)
+
+Script `tools/stage3_analysis_ab.py` → `results/stage3/analysis_ab.txt` /
+`.json`. Criteria as in §15; selection instances only; 1645–1649 untouched.
+
+**A — selective intervention: POSITIVE (G and C alike).**
+- G at a pooled coverage threshold:
+
+  | Coverage | Net | Gain | Damage | Random thinning (net) | Beats random |
+  |---|---|---|---|---|---|
+  | 5% | 0.0108 | 0.0150 | 0.0043 | 0.0008 | 5/5 |
+  | 10% | 0.0170 | 0.0268 | 0.0098 | 0.0017 | 5/5 |
+  | 20% | 0.0224 | 0.0465 | 0.0242 | 0.0034 | 5/5 |
+  | 30% | **0.0249** | 0.0646 | 0.0397 | 0.0050 | 5/5 |
+  | 50% | 0.0163 | 0.0940 | 0.0777 | 0.0084 | 5/5 |
+  | unrestricted (57.5%) | 0.0096 | 0.1035 | 0.0940 | — | — |
+
+  - Best: 30% coverage, net 0.0249 = 2.6× unrestricted, about 13.6% of
+    A-3's selection regret (0.1827).
+  - Confidence removes damage faster than gain: at 10%, damage/gain is 0.37
+    vs 0.91 unrestricted.
+  - Per-instance: 1640's unrestricted net is negative (−0.010) but turns
+    positive at ≤ 30% coverage.
+- C is nearly identical (best 0.0238 at 30%). **Selectivity is not
+  world-model-specific.**
+- Calibration: predicted advantages are overconfident by about 3–6×.
+  Realised Δ is positive only in the top 3 deciles (+0.025 / +0.054 /
+  +0.170), while predictions are positive from the 5th decile.
+- Oracle E[max(0, Δ_G)] = 0.1408 (77% of A-3's regret).
+- Caveat: the coverage was chosen on these same selection instances.
+  Confirmation needs the reporting or fresh instances.
+
+**B — cached-price feature: NEGATIVE (fails sharply, not marginally).**
+- Nonzero on 0.0% of candidates for current, 8, 32 and 64 vectors, and
+  0.1% with all history.
+- 0 validity violations. Current-dual sanity: max |δ_t| = 3.8e-6.
+- Primary correlation ≈ 0 wherever defined.
+- Cause (checked on 1640 and 1643):
+  - the best of the previous 64 price vectors still has a dual shortfall
+    δ_t ≈ 3.0 at the current node (p10 1.3);
+  - true gains are ≈ 0.55 (median);
+  - so max(±r_j) − δ is never positive. This is the failure condition
+    predicted in `comparative-branch-response.md`.
+- Earlier nodes' prices are far from optimal for the current box. This
+  rejects only this approximation (finite historical prices as exact lower
+  bounds). Global response prediction is not shown impossible.
+- Cost had it worked: about 25k mult-adds per new price vector; about 64k
+  per node for H = 64; 250 kB memory.
+
+**Decision table: A positive, B negative → selective intervention and
+relative supervision.** Selective gains are equal for C and G, so on current
+evidence they come from the objective and controller, not the dynamics.

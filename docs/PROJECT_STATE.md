@@ -1405,6 +1405,14 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **Analyses A/B (exploratory, 2026-12-31):** A POSITIVE — overriding A-3
+    only on the top 30% of predicted advantage raises net gain 2.6×
+    (0.0096 → 0.0249 log units, ~14% of A-3 regret; beats random thinning
+    5/5), but C does the same as G (not dynamics-specific) and predicted
+    advantages are 3–6× overconfident. B NEGATIVE — cached earlier duals give a
+    zero bound on ~100% of candidates (shortfall ≈ 3.0 vs gains ≈ 0.55).
+    Decision table → selective intervention + relative supervision.
+    stage3a-plan.md §16.
   - **Stage 3B ranking diagnostic (exploratory, 2026-12-31):** centred
     within-node error (0.18–0.20) exceeds the true spread (0.13), so shared
     calibration is not the issue. Pairwise accuracy 0.62 vs A-3 0.60. Arms
