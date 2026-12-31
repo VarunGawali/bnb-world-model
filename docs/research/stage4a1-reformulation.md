@@ -156,3 +156,61 @@ the child's dual state directly, evaluated exactly**.
    - This shows how local a sufficient dual correction is, and whether a
      locally predicted ŷ_c could recover a meaningful share of g.
    - It is the go/no-go before any model is trained.
+
+## 8. Correction (user review, 2026-12-31)
+
+"Stops at the first blocking event" is too strong.
+- A **dual price reaching zero** stops the ray, because continuing would
+  break y ≥ 0.
+- A **reduced cost reaching zero** only lowers the slope. Movement
+  continues while the slope stays positive.
+- Proposition 3's cap applies to the initial slope. The Stage 4A kink walk
+  already followed rays through reduced-cost breakpoints up to the first
+  non-positive slope or the price boundary.
+
+## 9. Approved checks (saved data only; spec committed before execution)
+
+No LP re-solves, training, collection or solver runs. Instances 1600–1644
+only (1645–1649 untouched). Script: `tools/stage4a1_checks.py`.
+
+**Check 1 — slope decomposition**
+- Parents: the Stage 4A set (2,000-parent training sample and all
+  selection parents), exact and local directions, same numerics as 4A.
+- s₀ = direct − slack − frac − deg_lo − deg_hi:
+  - direct = (d − x_j)h_j;
+  - slack = sᵀp;
+  - frac = Σ w_i over Z ∩ free with 1e-6 < x_i < 1 − 1e-6;
+  - deg_lo = Σ h_i⁻ over Z ∩ free with x_i ≤ 1e-6;
+  - deg_hi = Σ h_i⁺ over Z ∩ free with x_i ≥ 1 − 1e-6.
+  - Fixed variables are excluded; they have no movement.
+- Identity check against `child_eval`'s s₀.
+- Reported:
+  - counts of |Z ∩ frac|, |Z ∩ deg_lo| and |Z ∩ deg_hi| per parent;
+  - the mean of each term;
+  - the share of cases where s₀ ≤ 0 but s₀ + term > 0, removing each
+    penalty group alone;
+  - by side and trajectory.
+
+**Check 2 — recovered child duals**
+- Match within each instance: a later recorded node with depth + 1 and
+  bounds equal to the parent's plus {x_choice = d}.
+- Objective check: |v_child − v_parent − kid_graw[choice, d]| ≤ 1e-5.
+- Reported: coverage (matched / 2 × parents) and its selection bias.
+  Only the chosen branch's children that were processed and recorded
+  (depth > 3, ≥ 2 fractional) can match.
+- Per matched pair, Δy = y_c − y_p (both float64; ≤ 1e-9 snapped to 0):
+  - **sparsity:** the fraction of rows with |Δy| > 1e-6;
+  - **concentration:** the share of ‖Δy‖₁ in the top 5, 10 and 20 rows;
+  - **locality:** the share of ‖Δy‖₁ and of changed rows on rows incident
+    to j, on rows sharing a column with them (2-hop), and on the rest;
+  - **active-set transitions:** priced → 0 and 0 → priced;
+  - **gain recovery** (y′ = y_p with the rows in S copied from y_c;
+    always ≥ 0):
+    - R(S) = max(0, D_c(y′) − v_p) / g;
+    - S = top-k by |Δy| (k = 5, 10, 20, 50), incident rows, 2-hop rows;
+    - each against matched random subsets of the same size (5 draws);
+    - sanity: R(all) ≈ 1.
+  - Split by side and trajectory.
+- Copying coordinates from an optimal child dual is a diagnostic. It is
+  **not** an upper bound on locally optimised corrections.
+- If coverage is too low, this is reported before any solves are proposed.
