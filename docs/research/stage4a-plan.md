@@ -143,3 +143,61 @@ Saved-data analysis only: no tuning, training, collection or solver runs.
    the previous 64 recorded duals.
 7. **Wording:** zero is in the **subdifferential** of the value function at
    the parent optimum; its ordinary derivative need not exist there.
+
+## 4. Result (2026-12-31; exploratory, gates pre-committed)
+
+Scripts: `tools/stage4a_analyze.py` → `results/stage4/stage4a_raw.json`, and
+`tools/stage4a_report.py` → `results/stage4/stage4a_report.txt` /
+`stage4a_summary.json`.
+
+**Data and checks:**
+- 11,925 parents: a 2,000-parent training sample plus all 9,925 selection
+  parents.
+- Reconstruction ε: median 9e-8, max 5.5e-7. So the 1e-4 lift threshold
+  dominates and there are no borderline lifts.
+- 2 borderline prices and 3,677 borderline reduced costs (out of about 12M).
+- **0 validity violations**: every lift is ≤ the true gain.
+- Kink walk validated against a brute-force grid (≤ 2e-6) and the slope
+  against finite differences (≤ 1e-5).
+
+**Gates** (selection 1640–1644; local direction's correlation undefined):
+
+| Direction | Nonzero lift (≥ 20%) | Distinguishes nodes (≥ 20%) | Residual corr ≥ 0.10 on ≥ 4/5 | Beats local | Result |
+|---|---|---|---|---|---|
+| local | 0.000 | 0.000 | undefined (0/5) | — | FAIL |
+| **exact** | **0.065 ✗** | **0.338 ✓** | **+0.194, 5/5 ✓** (0.16–0.21) | ✓ | **FAIL (coverage only)** |
+| CG-2 | 0.000 | 0.000 | undefined | ✗ | FAIL |
+| historical segments | 0.0001 | 0.0004 | +0.006, 0/5 | ✗ | FAIL |
+
+- Decision table: exact fail / CG-2 fail → **insufficient evidence for this
+  direction generator** under the pre-committed gate.
+- The exact direction fails **only** on coverage, so the failure is
+  partial.
+
+**Where the response breaks down** (selection set; training sample the same):
+- Local: 93% have no positive slope; the rest are blocked immediately
+  (median lift at block about 1e-16), always by a price reaching zero.
+- Exact:
+  - 93.2% no slope; 0.3% immediate block; 6.5% saturation; 0% substantial;
+  - first block: a dual price reaching zero 57%, another reduced cost
+    reaching zero 43%;
+  - median lift at the first block 3.6e-3;
+  - nonzero lifts: median 0.004 (max 0.18), recovering a median **0.3%**
+    of the true gain;
+  - both siblings positive on only 0.01% of candidates. A lift is almost
+    always one-sided (the up child).
+- CG-2: no positive slope anywhere. Its cosine with the exact direction is
+  only 0.57: two iterations do not approximate it.
+- Historical segments: positive slope on 4 of 59,520. Interior points do
+  not rescue the §16 negative result on this data.
+
+**Reading:**
+- Candidate-conditioned price rays almost never recover a meaningful part
+  of the child gain. They are blocked at once by price or reduced-cost
+  boundaries, roughly equally often.
+- Whether the exact ray moves at all is still a weak indicator that the true
+  log product exceeds G-rel's prediction (centred correlation 0.19 on 5/5
+  instances). Raw L vs the directional residual is −0.16, so the signal is
+  an indicator, not a magnitude estimate.
+- The blocking mix (price zero vs reduced cost) is what a learned repair
+  would have to model. One fixed direction cannot get past the first event.

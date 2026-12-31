@@ -1405,6 +1405,13 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **Stage 4A (2026-12-31, saved data, exploratory): FAIL.** Price-ray child
+    dual bounds: the exact candidate-conditioned direction gives a nonzero
+    lift on only 6.5% of candidate-sides (gate 20%), recovering a median 0.3%
+    of the true gain. It is blocked at once by a price (57%) or reduced cost
+    (43%) hitting zero. It still distinguishes 34% of nodes and correlates
+    +0.19 (5/5) with G-rel's centred residual. CG-2, local and historical
+    segments give ~nothing (CG-2 cos 0.57 to exact). stage4a-plan.md §4.
   - **Stage 3E Step 2 (2026-12-31, fresh seeds 750490–497): FAIL.** At 1,000
     nodes vs A-3: G-rel + τ +0.052 (5/8, overhead 0.58 ms), C-rel + τ −0.008
     (5/8, 0.49 ms); exact SB3 +0.497 (8/8). G − C +0.06 (5/3). Learned arms

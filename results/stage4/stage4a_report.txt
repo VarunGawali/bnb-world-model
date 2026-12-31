@@ -1,0 +1,66 @@
+Stage 4A — saved-data analysis of price-ray child dual bounds (exploratory; gates pre-committed)
+parents 11925 (training sample 2000, selection 9925); reconstruction ε median 8.9e-08, max 5.5e-07; nonzero threshold median 1.0e-04, max 1.0e-04; borderline prices 2, borderline reduced costs 3677
+
+######## selection 1640-1644 ########
+
+-- direction: local --
+  candidate-sides 59550: class 1 no slope 0.931 | 2 immediate block 0.069 | 3 saturation 0.000 | 4 substantial (L/g >= 0.5) 0.0000
+  first blocking event (positive-slope cases, 4116): price_zero 1.000; lift at first block median 5.99e-17
+  nonzero-lift rate 0.0000; both siblings positive 0.0000; distinguishing nodes 0.0000; validity violations 0; borderline lifts 0
+  centred log-product residual correlation per instance: 1640:+nan 1641:+nan 1642:+nan 1643:+nan 1644:+nan
+  raw directional corr (mean over instances): L vs g +nan, L vs (g − ĝ_G-rel) +nan
+
+-- direction: exact --
+  candidate-sides 59550: class 1 no slope 0.932 | 2 immediate block 0.003 | 3 saturation 0.065 | 4 substantial (L/g >= 0.5) 0.0000
+  first blocking event (positive-slope cases, 4035): price_zero 0.575, reduced_cost 0.425; lift at first block median 3.57e-03
+  nonzero-lift rate 0.0646; both siblings positive 0.0001; distinguishing nodes 0.3384; validity violations 0; borderline lifts 0
+  nonzero lifts: median 0.0042, max 0.1832; recovered L/g median 0.003
+  centred log-product residual correlation per instance: 1640:+0.203 1641:+0.178 1642:+0.162 1643:+0.214 1644:+0.212
+  raw directional corr (mean over instances): L vs g +0.303, L vs (g − ĝ_G-rel) -0.164
+
+-- direction: cg2 --
+  candidate-sides 59550: class 1 no slope 1.000 | 2 immediate block 0.000 | 3 saturation 0.000 | 4 substantial (L/g >= 0.5) 0.0000
+  nonzero-lift rate 0.0000; both siblings positive 0.0000; distinguishing nodes 0.0000; validity violations 0; borderline lifts 0
+  centred log-product residual correlation per instance: 1640:+nan 1641:+nan 1642:+nan 1643:+nan 1644:+nan
+  raw directional corr (mean over instances): L vs g +nan, L vs (g − ĝ_G-rel) +nan
+
+-- direction: hist --
+  candidate-sides 59520: class 1 no slope 1.000 | 2 immediate block 0.000 | 3 saturation 0.000 | 4 substantial (L/g >= 0.5) 0.0000
+  first blocking event (positive-slope cases, 4): reduced_cost 1.000; lift at first block median 3.36e-01
+  nonzero-lift rate 0.0001; both siblings positive 0.0000; distinguishing nodes 0.0004; validity violations 0; borderline lifts 0
+  nonzero lifts: median 0.3364, max 1.2814; recovered L/g median 0.199
+  centred log-product residual correlation per instance: 1640:+nan 1641:-0.005 1642:+0.012 1643:+0.009 1644:+nan
+  raw directional corr (mean over instances): L vs g +0.028, L vs (g − ĝ_G-rel) -0.042
+
+######## training sample ########
+
+-- direction: local --
+  candidate-sides 12000: class 1 no slope 0.943 | 2 immediate block 0.057 | 3 saturation 0.000 | 4 substantial (L/g >= 0.5) 0.0000
+  first blocking event (positive-slope cases, 682): price_zero 1.000; lift at first block median 6.35e-17
+  nonzero-lift rate 0.0000; both siblings positive 0.0000; distinguishing nodes 0.0000; validity violations 0; borderline lifts 0
+
+-- direction: exact --
+  candidate-sides 12000: class 1 no slope 0.935 | 2 immediate block 0.003 | 3 saturation 0.062 | 4 substantial (L/g >= 0.5) 0.0000
+  first blocking event (positive-slope cases, 784): price_zero 0.536, reduced_cost 0.464; lift at first block median 3.38e-03
+  nonzero-lift rate 0.0621; both siblings positive 0.0005; distinguishing nodes 0.3293; validity violations 0; borderline lifts 0
+  nonzero lifts: median 0.0041, max 0.1778; recovered L/g median 0.003
+
+-- direction: cg2 --
+  candidate-sides 12000: class 1 no slope 1.000 | 2 immediate block 0.000 | 3 saturation 0.000 | 4 substantial (L/g >= 0.5) 0.0000
+  nonzero-lift rate 0.0000; both siblings positive 0.0000; distinguishing nodes 0.0000; validity violations 0; borderline lifts 0
+
+-- direction: hist --
+  candidate-sides 11994: class 1 no slope 1.000 | 2 immediate block 0.000 | 3 saturation 0.000 | 4 substantial (L/g >= 0.5) 0.0001
+  first blocking event (positive-slope cases, 1): reduced_cost 1.000; lift at first block median 1.21e+00
+  nonzero-lift rate 0.0001; both siblings positive 0.0000; distinguishing nodes 0.0005; validity violations 0; borderline lifts 0
+  nonzero lifts: median 1.2051, max 1.2051; recovered L/g median 0.527
+
+direction similarity: cos(exact, CG-2) median 0.574; cos(exact, local) median 0.513
+
+== Gates (selection 1640-1644): nonzero >= 20%, distinguishing >= 20%, residual corr >= 0.10 on >= 4/5, beats local by >= 0.05 ==
+  local : nonzero 0.0000 [fail]  distinguishing 0.0000 [fail]  corr mean +nan wins 0/5 [fail]  vs local —  -> FAIL
+  exact : nonzero 0.0646 [fail]  distinguishing 0.3384 [ok]  corr mean +0.194 wins 5/5 [ok]  vs local ok  -> FAIL
+  cg2   : nonzero 0.0000 [fail]  distinguishing 0.0000 [fail]  corr mean +nan wins 0/5 [fail]  vs local fail  -> FAIL
+  hist  : nonzero 0.0001 [fail]  distinguishing 0.0004 [fail]  corr mean +0.006 wins 0/5 [fail]  vs local fail  -> FAIL
+
+exact / CG-2: fail / fail -> insufficient evidence for this direction generator
