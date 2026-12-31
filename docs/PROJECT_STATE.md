@@ -1405,6 +1405,15 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **Stage 3A features + final architecture (2026-12-31, for approval):**
+    `bnb_wm/struct_features.py` (static per-instance cache) reproduces the
+    stored features (rel ≤ 2.2e-7). Feature audit: 3 constant
+    (rc_j, critical rows, repair) + 3 exact duplicates → 18 predictor
+    features. In-solver end-to-end cost (`results/stage3/overhead.json`):
+    B/C 0.36 ms, D/G 0.50–0.52 ms median (p90 ≤ 0.60), parameter-matched
+    (~55k). r⁻ term nonzero on 0.054% of children → G predicts 3 terms +
+    total-gain loss. Final architecture + prereg: stage3a-plan.md §10.
+    No training yet.
   - **Stage 3A collection done (2026-12-31):** seeds 1600–1649 × 2,000 nodes,
     99,250 deep nodes, 595,500 children, all resolved. All integrity checks
     pass (check instances identical to plain A-3/C2SB3; decomposition error

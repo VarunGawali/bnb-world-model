@@ -267,3 +267,156 @@ The plan uses its ≤ 0.5 ms target.
   (p90 0.97 ms) — still above the 0.5 ms target; total collector cost about
   81 ms/node, dominated by the six probes.
 - No training started (awaiting data review and architecture decision).
+
+## 10. Feature trimming, end-to-end cost and final architecture (2026-12-31; for approval, no training)
+
+User decision (2026-12-31): keep the **0.5 ms** primary target, 1 ms only as a
+conditional fallback; trim/cache two-hop work while keeping local intervention
+features and candidate-specific global context; same features for all learned
+arms; no recollection; arm G keeps total-gain supervision.
+
+### 10.1 Feature implementation (`bnb_wm/struct_features.py`)
+
+- One implementation, `StructCache`:
+  - a static per-instance cache, built once (25–38 ms): column neighbours,
+    shared-row overlaps and second-hop rows;
+  - per node, shared summaries (duals, tightness, slack, fractionality,
+    positive reduced costs) feed one small product per static block;
+  - HiGHS's row activity is reused online.
+- It reproduces the collected `S` from the stored float32 parent state on
+  instances 1600 and 1641: relative error ≤ 2.2e-7. Offline features for
+  training are recomputed with the same function, so there is no train/serve
+  skew.
+- **Audit of all 99,250 collected nodes:**
+  - constant: `rc_j` (top candidates are basic, so 0), `dn_n_critical_rows`
+    (0) and `dn_repair_rc_estimate` (0). A deficit row covered by a
+    fractional x_j always has another fractional cover with zero reduced cost.
+  - exact duplicates: `up_bound_change` = 1 − x_j, `dn_bound_change` = x_j,
+    and `n_rows_2hop` = m − `n_rows_j`.
+- On this generator the two-hop rows are all of the other rows. The two-hop
+  terms are therefore exactly "node-level global summary minus the
+  candidate's own-row term": candidate-specific global information at shared
+  cost. The general second-hop code is kept for other generators.
+- **Predictor features: 18** (indices into `STRUCT_NAMES`):
+  - 13 shared: 0, 2–11, 13, 14;
+  - up: 16, 17;
+  - down: 19, 20, 21.
+- The repair term is not computed (`repair=False`). It costs 0.10–0.18 ms in
+  the solver and carries no information here.
+
+### 10.2 End-to-end incremental cost (`tools/stage3_overhead.py` → `results/stage3/overhead.json`)
+
+Setup:
+- Inside the A-3 solver, trajectory unchanged.
+- 2 instances (750460/750461) × 1,000 nodes; 1,970 deep nodes.
+- Run alone, 1 thread, thread check clean.
+- One arm per node in rotation, so every stage runs cold right after the
+  node's LP solve.
+- Untrained weights, numpy forward.
+
+Pipeline = structural features + gather/normalise (reusing A-3's own 277
+inputs; exact, error 0) + head + ranking.
+
+| Arm (width, params) | head | **pipeline median** | p90 |
+|---|---|---|---|
+| B (128, 54.5k) | 0.06 ms | **0.36 ms** | 0.43 |
+| C (128, 54.7k) | 0.06 | **0.35–0.38** | 0.44–0.45 |
+| D (88, 57.6k) | 0.19 | **0.51–0.52** | 0.58–0.60 |
+| G (88, 57.7k) | 0.18–0.19 | **0.50–0.51** | 0.58–0.59 |
+
+- Structural features alone: 0.25 ms median (p90 0.31). With the repair term
+  it would be 0.42–0.44 ms.
+- Not counted: rebuilding the 277 inputs from scratch (0.36–0.39 ms) is not
+  needed, because the hook reuses A-3's own tensors.
+- Cold-cache cost dominates. The same calls are 2–3× faster when warm (for
+  example features 0.15 ms standalone).
+- Choices that bring the cost down without changing the functions:
+  - ReLU for every arm;
+  - D/G's direction embedding folded into a precomputed per-direction bias
+    (identical function, error 3e-7);
+  - D/G matched to B/C by **parameters** (width 88 vs 128), not by width.
+- **Result:**
+  - B/C are inside 0.5 ms with margin.
+  - D/G sit at the target: median 0.50–0.52 ms, p90 ≤ 0.60. That is well
+    inside the 1 ms fallback.
+- No further feature-optimisation experiments (per instruction). The 3C
+  solver runs re-measure the actual overhead per arm.
+
+### 10.3 Fourth decomposition term (training seeds 1600–1639, per child)
+
+- r⁻ term > 1e-6 on 258 of 476,400 children (0.054%), > 5% of that child's
+  gain on 21, maximum 21%. Share of total gain 6e-6.
+- Judged negligible. Arm G predicts three components. All four stay in
+  storage, and the formulation takes `n_comp` ∈ {3, 4}.
+
+### 10.4 Final architecture (proposed for approval)
+
+**Inputs, identical across learned arms (A-3 frozen):**
+- X (277): A-3's own deep-scorer inputs for its top-3;
+- the 18 structural features of §10.1;
+- z-scored with training-instance statistics.
+
+| Arm | Model | Supervision |
+|---|---|---|
+| A | A-3 | — |
+| B | MLP 295 → 128 → 128 → 1 (ReLU) | within-parent ranking on log product (softmax over top-3 vs SB3 winner, weighted by the log-product regret of A-3's pick) |
+| C | MLP 295 → 128 → 128 → 2: (m, a) | Huber on m, a + the same ranking loss on 2m |
+| D | s = ReLU(W_e [X, shared]) (88); h_d = ReLU(T_s s + T_φ φ_d + b_d); s′_d = LN(s + T₂ h_d); ĝ_d = softplus(dec(s′_d)). φ_d = the direction's own features (up 2 / down 3, zero-padded); b_d = T_a e_d + b | Huber on log(ĝ_d + ε) per direction + the ranking loss on Σ_d log ĝ_d |
+| E | D | D's loss, but per example and independently, with probability 0.5 the action inputs (e_d, φ_d) of the two directions are swapped while labels stay; correct inputs at evaluation |
+| F | D + successor head on s′_d: child log nF, closed flag, child observation rows of the shortlist (3 × 9), child A-3 logits of the parent's top-3 | D + λ · successor loss |
+| G | D with dec → 3 nonnegative components (softplus): own rows, other rows, r⁺; ĝ_d = their sum | D's total log-gain loss on the **raw total gain** (protects against non-unique decompositions under dual degeneracy; absorbs r⁻) + β · Σ_c Huber on components scaled by training s.d. |
+| Oracle | C2SB3 | — |
+
+Training settings:
+- Targets: capped gains, ε = 10⁻³; m and a as in §4. Raw gains are kept for
+  analysis.
+- Data split:
+  - training 1600–1639 (79,400 parents);
+  - selection 1640–1644;
+  - offline report 1645–1649 (mixed trajectories; never used for selection).
+- Training (cloud CPU, after approval only):
+  - Adam, lr 10⁻³, batch 256 parents, at most 30 epochs;
+  - early stopping on selection-set product regret;
+  - 3 seeds per arm.
+- Only F and G get a grid: λ, β ∈ {0.1, 0.3, 1.0}, chosen on selection-set
+  product regret. Everything else is fixed for all arms.
+- Fractional-set turnover is never a training target.
+
+### 10.5 Pre-registration (final draft)
+
+**3B offline** (report on 1645–1649, aggregated per instance):
+- product regret over the top-3 and top-1 agreement with SB3;
+- per-direction log-gain error, m and a error, and direction-order accuracy
+  vs "always up";
+- D vs E:
+  - directional error;
+  - correct-child vs swapped-child error (E should lose its advantage on the
+    correct child; the product is swap-symmetric, so product regret is not
+    the test);
+- successor quality, from linear probes on frozen s′_d (D/E/F/G) vs B/C
+  hidden layers:
+  - child nF, closed flag, child A-3 top-1;
+  - turnover (a held-out query, never trained);
+- G: per-component error.
+
+**3C solver:**
+- Fresh medium seeds **750490–750497** (unused), 2,000 nodes, parent basis,
+  same protocol as Stage 2C.
+- Arms A, B, C, D, E, F, G and C2SB3.
+- Overhead measured per deep node.
+
+Three separate claims, each with its own test:
+1. **Learned SB works:** a learned arm vs A-3 has Δ LB ≥ +0.35 pts at 1,000
+   nodes, Δ > 0 on ≥ 6/8 instances, and is positive at matched ordinary LP
+   work.
+2. **The dynamics contributes:** D, F or G beats the better of B and C by
+   ≥ +0.10 pts on ≥ 6/8 instances, **and** its successor prediction is
+   meaningful (beats E on correct- vs swapped-child error, and its probe beats
+   B/C). Otherwise the result is reported as learned strong branching.
+3. **Efficiency:** only at 3D, at equal wall time (300 s) vs A-3 and A3dive,
+   inference included.
+
+Gate conditions:
+- Measured overhead: ≤ 0.5 ms median is primary. Up to 1 ms is allowed only
+  if the arm's Δ at 1,000 nodes is ≥ +0.35 (the break-even table).
+- 6/8 is a development screen, not a superiority claim.
