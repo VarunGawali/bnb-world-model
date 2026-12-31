@@ -656,3 +656,67 @@ instances; no fitting):
   candidates **and** centred residual correlation ≥ 0.10 on ≥ 4/5 selection
   instances. Otherwise the feature is dropped, per the note's failure
   condition.
+
+## 15. Analyses A and B — approved refinements, recorded before execution (2026-12-31)
+
+Exploratory diagnostics on saved data and frozen checkpoints only.
+1645–1649 are not used for any threshold. Script:
+`tools/stage3_analysis_ab.py`.
+
+**A — selective intervention** (selection instances 1640–1644; G at hp 0.3
+and C; 3 seeds; per-instance aggregation):
+- Per parent:
+  - challenger ĵ = argmax_{j≠A-3} L̂_j;
+  - Δ̂ = L̂_ĵ − L̂_A-3; realised Δ = L_ĵ − L_A-3 (exact rule).
+- Coverage: switch on the top c of parents by Δ̂, using a pooled threshold
+  over the selection instances per seed, for c ∈ {5, 10, 20, 30, 50}%, plus
+  unrestricted (Δ̂ > 0, the arm's own policy).
+- At each c: net, gain (Δ⁺) and damage (Δ⁻) per parent, abstentions = 0.
+  Compared with random thinning of the unrestricted switches to the same
+  count (expected value: count ratio × the unrestricted gain/damage), per
+  instance and pooled.
+- Calibration: Δ̂ deciles → mean Δ̂ and mean realised Δ.
+- Oracle E[max(0, Δ_G)] for selecting between frozen G's challenger and
+  A-3.
+- **A positive** if at some c ≤ 50%:
+  - net ≥ 1.5 × the unrestricted net (pooled), and
+  - net exceeds random thinning at that c on ≥ 4/5 selection instances.
+
+**B — cached-price global feature** (training 1600–1639 and selection
+1640–1644; no fitting):
+- Per recorded node t, candidate j and direction ±:
+  ĝ± = max(0, max_{s ∈ H} [max(±r_j(y_s), 0) − δ_t(y_s)]);
+  - r(y) = c − Aᵀy, D_t(y) = bᵀy + Σ_free min(0, r) + Σ_{fixed to 1} r;
+    δ_t = v_t − D_t;
+  - prices y_s only from earlier recorded nodes of the same instance
+    (processing order), plus the current dual.
+  - Any y ≥ 0 gives an exact lower bound, so ĝ ≤ true gain up to the float
+    error in v_t.
+- History H, five settings:
+  - current only (sanity: ≈ 0);
+  - current + previous 8, 32 or 64 (64 is the proposed deployment);
+  - current + all previous.
+- Nonzero threshold: 1e-4.
+- Metrics per setting, per instance:
+  1. fraction of candidates with ĝ > 1e-4 (either direction; each
+     direction);
+  2. validity violations (ĝ > true raw gain + 1e-4);
+  3. how often the feature differs across a node's candidates;
+  4. raw directional correlation with the true gain;
+  5. **primary:** the within-node centred correlation of raw ĝ_d with
+     frozen G's raw directional residual (g_d − ĝ^G_d), pooled over
+     directions;
+  6. the same on the floored log-product scale (m_price with ε = 1e-3),
+     also restricted to nodes where the feature is nonzero;
+  7. pairwise: Δ^price_ij vs true Δm_ij (ordering accuracy where the feature
+     differs) and vs G's residual differences;
+  8. compute and memory from operation counts.
+- G residuals on training instances are in-sample. The bar uses selection
+  instances only.
+- **B positive (H = 64):** nonzero on ≥ 20% of candidates **and** primary
+  correlation ≥ 0.10 on ≥ 4/5 selection instances.
+
+**Next direction** (user's table): A+/B+ combine; A+/B− selective
+intervention + relative supervision; A−/B+ dynamics representation; A−/B−
+reconsider representation and information. A negative B rejects only this
+approximation.
