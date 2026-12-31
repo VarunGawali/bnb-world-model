@@ -841,3 +841,47 @@ D, E and F are not retrained.
 
 **Cost:** Step 1 about 5 min of cloud CPU plus analysis. Step 2 about 2–3 h of
 cloud CPU. No GPU, no lab PC, no new collection.
+
+## 18. Stage 3E Step 1 — amendments (user approval 2026-12-31; committed before training)
+
+Step 1 only. Existing data, CPU only. No architecture changes, no
+hyper-parameter search, no collection. Step 2 waits for review.
+
+1. **Reporting:**
+   - Configurations:
+     - frozen C and G (3B checkpoints, G at β = 0.3) and retrained C-rel and
+       G-rel, 3 seeds each;
+     - all reported **unrestricted** (override if Δ̂ > 0) and
+       **thresholded** (Δ̂ > τ);
+     - each from the same checkpoints.
+   - Measures, per seed and per instance:
+     - net, gain, damage, coverage;
+     - recovery of A-3's regret;
+     - calibration deciles (predicted vs realised Δ);
+     - τ stability: τ and coverage per seed, plus selection-set net.
+2. **Log-product conventions:**
+   - Training: predicted and target both use L = log(g⁺ + ε) + log(g⁻ + ε),
+     ε = 10⁻³ (C: L̂ = 2m̂; G: from ĝ).
+   - Controller, τ selection and every evaluation: predicted and true both
+     use the exact solver rule, log max(g⁺, 10⁻⁶) + log max(g⁻, 10⁻⁶).
+3. **Objective:**
+   - Within-node centred squared error on L over valid candidates.
+   - Plus the arm's existing directional loss: C on m and a; G on log
+     directional gains plus components at β = 0.3.
+   - Early stopping on selection-set argmax regret, as in 3B.
+4. **τ:**
+   - per seed, the threshold on Δ̂ maximising pooled net gain over
+     1640–1644;
+   - candidates: Δ̂ quantiles at 1% coverage steps plus Δ̂ > 0;
+   - never set on 1645–1649.
+5. **Offline gate (unchanged):** the better rel arm + τ recovers ≥ 15% of
+   A-3's report regret (3-seed mean, averaged over instances) **and** beats
+   its frozen + τ counterpart on ≥ 4/5 instances.
+6. **World-model attribution (robust to C ≤ 0), with thresholded nets,
+   3-seed means on 1645–1649:** all of
+   - G-rel net > 0;
+   - G-rel net − C-rel net ≥ 0.10 × max(C-rel net, 0);
+   - G-rel > C-rel on ≥ 4/5 instances;
+   - the §11 turnover criterion (G-rel vs C-rel, ≥ 5% MAE reduction, ≥ 4/5).
+
+   Otherwise: learned selective strong branching.
