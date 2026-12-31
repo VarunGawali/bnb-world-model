@@ -553,3 +553,49 @@ instances 1645–1649; A-3 0.1815, SB3 0):
   within-parent product ordering.
 
 **Status:** Stage 3C not launched, awaiting review (as instructed).
+
+## 13. Post-hoc ranking diagnostic — EXPLORATORY (2026-12-31; not pre-registered)
+
+Setup:
+- Script `tools/stage3_rank_diagnostic.py` → `results/stage3/rank_diagnostic.txt`
+  / `.json`.
+- Existing checkpoints only (F, G at hp 0.3), 3 seeds; per-instance means,
+  split by trajectory. Stage 3C is on hold.
+- m is half the log of the exact SB3 product.
+
+Findings (reporting instances unless noted; the trajectory split shows the
+same pattern):
+1. **Centred, not shared, error dominates.**
+   - m RMSE 0.25–0.27 = shared 0.17–0.19 + centred 0.18–0.20.
+   - The centred error alone exceeds the true within-node s.d. (0.132), and
+     the centred correlation is 0.35–0.36.
+   - Shared calibration does not explain the weak ranking.
+2. **Pairwise ordering:**
+   - accuracy 0.614–0.620 vs A-3's 0.598;
+   - the predicted pairwise-difference error (0.25–0.27) is larger than
+     predicting "no difference" (0.181).
+3. **By winner margin:** gains are spread over all quartiles, not
+   concentrated at near-ties. Agreement with SB3 rises only from 0.40 (Q1) to
+   0.58 (Q4).
+4. **Corrections vs damage:**
+   - A-3 is wrong on 53.6% of nodes; arms switch away from A-3 on 56–59%;
+   - they fix 42–43% of A-3's wrong nodes but break 45–48% of its right
+     ones;
+   - gain 0.087–0.090 vs damage 0.074–0.079 (net +0.009 to +0.014; G
+     damages least).
+   - Switching is close to indiscriminate. A switch-only-when-right oracle
+     would bank about 0.088 (about 48% of A-3's regret), so selective
+     intervention has headroom if confidence can be estimated.
+5. **Generalisation:**
+   - recovery on training instances 13–18% vs selection 2–6% and report
+     5–8%. That is a cross-instance gap.
+   - Even in-distribution only about 15% is recovered (checkpoints
+     early-stopped at epochs 0–3), so information and resolution also limit.
+6. **G components, centred within node:**
+   - own rows: R² +0.72 (predictable);
+   - other rows: R² −0.20; R⁺ + R⁻: R² −0.04 (no better than the node
+     mean);
+   - those two carry about 68% of the centred total error.
+   - The candidate-specific global/redistribution part of the LP response is
+     the unresolved part. This is consistent with the odd-cycle argument
+     (theory note) that local information cannot separate candidates.

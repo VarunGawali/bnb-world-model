@@ -1405,6 +1405,14 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **Stage 3B ranking diagnostic (exploratory, 2026-12-31):** centred
+    within-node error (0.18–0.20) exceeds the true spread (0.13), so shared
+    calibration is not the issue. Pairwise accuracy 0.62 vs A-3 0.60. Arms
+    fix 43% of A-3's wrong nodes but break 47% of its right ones (net
+    +0.01). Train 15% vs report 6% recovery. G: own-row term predictable
+    within node (R² 0.72), other-rows and reduced-cost terms not (R² ≤ 0) —
+    candidate-specific global response is the bottleneck. stage3a-plan.md §13.
+    3C on hold.
   - **Stage 3B offline (2026-12-31):** all learned arms recover only 4.5–7.8%
     of A-3's top-3 product regret (G best 7.8%, D 6.3%, C 5.9%, B 4.9%).
     Direction is learned (D 0.91 vs E 0.59 accuracy; swap test +0.98 vs
