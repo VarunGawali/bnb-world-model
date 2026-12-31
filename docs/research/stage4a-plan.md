@@ -77,3 +77,69 @@ interval is reported descriptively only.
 
 **Cost:** offline. About 2k parents × 3 × 2 sides; a dense |P| × |P| solve
 per parent (|P| ≲ 500). Minutes of CPU.
+
+## 3. Refinements approved 2026-12-31 (committed before execution)
+
+Saved-data analysis only: no tuning, training, collection or solver runs.
+λ = 0.1, the data split and the thresholds are unchanged. Script:
+`tools/stage4a_analyze.py`.
+
+1. **Exact vs CG-2.** All four gates are reported separately for the exact
+   direction and CG-2, together with their cosine similarity and achieved
+   lifts. Interpretation:
+
+   | Exact | CG-2 | Reading |
+   |---|---|---|
+   | pass | pass | informative and potentially affordable |
+   | pass | fail | the mechanism is promising; the approximation is insufficient |
+   | fail | fail | not enough evidence for this direction generator |
+   | fail | pass | the approximation itself needs explaining |
+
+   The formulation is not abandoned because CG-2 alone fails.
+2. **Where the response breaks down,** per candidate-side and direction.
+   - Recorded: initial slope; the first blocking event (a dual price reaches
+     zero, another reduced cost reaches zero, several simultaneously, or
+     none); α and lift at that event; maximum lift; and L/g.
+   - Classes:
+
+     | Class | Definition |
+     |---|---|
+     | 1 | slope ≤ 0 |
+     | 2 | slope > 0 but max lift ≤ the nonzero threshold (immediate block) |
+     | 3 | lift > threshold but L/g < 0.5 (saturation) |
+     | 4 | L/g ≥ 0.5 (substantial recovery) |
+   - The 1-D maximum is exact: D_child(y + αp) is concave piecewise-linear.
+     Walk the sorted kinks (−r_i/h_i for free columns) and the price
+     boundary α_max = min_{p_i<0} −y_i/p_i until the slope is ≤ 0.
+3. **Residual correlation.**
+   - Feature S^L_j = log max(L⁺_j, 1e-6) + log max(L⁻_j, 1e-6), centred
+     within the parent.
+   - Residual e_j = (S_j − S̄) − (Ŝ_j − mean Ŝ), with S the exact true log
+     product and Ŝ from frozen G-rel (seed 1).
+   - Pearson correlation over full parents, per selection instance.
+   - Also reported: raw directional correlations (L_d vs g_d and vs
+     g_d − ĝ_d) and the fraction of candidates with positive lift on both
+     sides.
+   - An undefined correlation (constant feature) counts as insufficient
+     evidence, i.e. gate failed.
+4. **Numerics.** float64 throughout, with r recomputed as c − Aᵀy from the
+   stored float32 y. Predefined tolerances:
+   - positively priced rows: y > 1e-6. Below 1e-9 is snapped to 0; between
+     1e-9 and 1e-6 is borderline, counted and kept unpriced for (a) and (b).
+   - zero reduced cost: |r| ≤ 1e-6, snapped to 0. Borderline 1e-7 to 1e-5
+     is counted.
+   - reconstruction error ε_t = |D_parent(y) − v_t|.
+   - nonzero lift: L > max(1e-4, 10 ε_t). Lifts between 1e-4 and that
+     threshold are reported as borderline.
+   - validity: L ≤ g + 1e-4.
+5. **Price support.**
+   - Local (a) and proposed (b) directions live on the positively priced
+     rows P.
+   - Historical segments (c) use the full previous price vectors, so prices
+     may move into rows that are currently unpriced. This extends the §16
+     endpoint test to whole segments.
+6. **Signs and budget.** Down child uses +p and up child uses −p, normalised
+   so aᵀp = 1. One direction per side for (a) and (b); (c) is the best of
+   the previous 64 recorded duals.
+7. **Wording:** zero is in the **subdifferential** of the value function at
+   the parent optimum; its ordinary derivative need not exist there.
