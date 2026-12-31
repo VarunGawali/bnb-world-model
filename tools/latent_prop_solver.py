@@ -179,6 +179,9 @@ def make_solver(model, arm, node_limit, time_limit, inc=None, verify=False, anch
         rdyn = random_dynamics(model.dynamics)
     DYNMODES = ("C", "R")
     rerank_on = shallow_rerank != "none"
+    s3e_hold = {}
+    if shallow_rerank.startswith("s3e_"):    # Stage 3E Step 2: keep A-3's own deep-scorer inputs (rows in F order)
+        net.direct.register_forward_hook(lambda m, inp, out: s3e_hold.__setitem__("X", inp[0].detach().numpy().astype(np.float64)))
 
     class S(NeuralBnBSolver):
         def _lp_init(self):
@@ -283,6 +286,9 @@ def make_solver(model, arm, node_limit, time_limit, inc=None, verify=False, anch
                 return default_var
             if shallow_rerank.startswith("c2_"):
                 return _stage2c_rerank(self, node, lp, frac_idx, global_ub, default_var)
+            if shallow_rerank.startswith("s3e_"):
+                from tools.stage3e_policy import rerank as _s3e
+                return _s3e(self, node, lp, frac_idx, default_var, {"s3e_C": "C-rel", "s3e_G": "G-rel"}[shallow_rerank], s3e_hold)
             return super()._shallow_rerank(node, lp, frac_idx, global_ub, default_var)
 
         def _dyn(self):
@@ -434,7 +440,7 @@ def _job(job):
                 peak_state_mb=s._peak_bytes / 2 ** 20, peak_states=s._peak_states, opts=opts,
                 dive={k: v for k, v in s._diag.items() if "dive" in k},
                 rerank={k: v for k, v in s._diag.items()
-                        if k.startswith(("spec_", "rerank_", "lp_count", "lp_iters", "c2_"))})
+                        if k.startswith(("spec_", "rerank_", "lp_count", "lp_iters", "c2_", "s3e_"))})
 
 
 def main():

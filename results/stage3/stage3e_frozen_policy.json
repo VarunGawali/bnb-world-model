@@ -1,0 +1,37 @@
+{
+ "C-rel": {
+  "arm": "Crel",
+  "seed": 0,
+  "ckpt": "checkpoints/stage3/models/Crel_s0.pt",
+  "tau": 0.034566598881490905,
+  "sel_net": 0.0310962644473046
+ },
+ "G-rel": {
+  "arm": "Grel",
+  "seed": 1,
+  "ckpt": "checkpoints/stage3/models/Grel_s1.pt",
+  "tau": 0.06412887631027538,
+  "sel_net": 0.032505308164893464
+ },
+ "norm": "checkpoints/stage3/models/stage3e_norm.npz",
+ "use": [
+  0,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  13,
+  14,
+  16,
+  17,
+  19,
+  20,
+  21
+ ]
+}

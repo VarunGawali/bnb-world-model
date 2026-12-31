@@ -917,3 +917,37 @@ Report instances 1645–1649 (exploratory). τ per seed on 1640–1644.
   - turnover +1.4% (lower on 5/5; needs ≥ 5%).
   - Result: learned selective strong branching.
 - Step 2 (solver, fresh seeds 750490–750497) awaits approval.
+
+## 20. Stage 3E Step 2 — frozen before fresh instances (2026-12-31)
+
+Approved by the user. Choices are fixed before any access to 750490–750497.
+- **Policies** (`results/stage3/stage3e_frozen_policy.json`; rule: per arm,
+  the seed with the best selection-set thresholded net, and its τ):
+  - **C-rel: seed 0, τ = 0.03457**;
+  - **G-rel: seed 1, τ = 0.06413**;
+  - normalisation: training statistics (`stage3e_norm.npz`).
+- **Deployment** (`tools/stage3e_policy.py`, numpy):
+  - at deep nodes (depth > 3, ≥ 2 fractional), over A-3's top-3;
+  - A-3's own 277 inputs come from its call at the node (exact), plus
+    `StructCache` features (HiGHS row activity);
+  - decision: exact floored L; challenger = argmax over non-A-3 candidates
+    (ties by A-3 rank); override iff L̂_j − L̂_A-3 ≥ τ.
+  - Matches the trained torch models within 1.4e-6 on predicted gains.
+- **Smoke test** (750460, 300 nodes; not a fresh seed):
+  - both arms run; override rate 25% (G) and 31% (C);
+  - rerank time per deep node about 0.7–0.8 ms after the one-off
+    `StructCache` build. That is above the 0.36/0.51 ms benchmark, so overhead
+    is reported as measured.
+- **Arms:** A3, S3E_C (C-rel + τ), S3E_G (G-rel + τ), C2SB3 (exact SB3).
+  - Fresh medium seeds 750490–750497; 2,000 nodes; parent basis.
+  - One process at a time; arm order shuffled per instance (Stage 2C
+    protocol, `tools/revalidate_controlled.py`).
+- **Gates (unchanged)**, per learned arm vs A3:
+  - Δ LB ≥ +0.35 pts at 1,000 nodes;
+  - Δ > 0 on ≥ 6/8 instances;
+  - Δ > 0 (mean) at matched ordinary LP work;
+  - measured per-deep-node overhead ≤ 0.5 ms (≤ 1 ms allowed only together
+    with the +0.35 pass).
+- G vs C reported separately. A solver win does not overturn the failed
+  Stage 3E offline attribution (§19). The 6/8 count is a development
+  screen; equal-wall-time confirmation is separate.
