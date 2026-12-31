@@ -420,3 +420,81 @@ Gate conditions:
 - Measured overhead: ≤ 0.5 ms median is primary. Up to 1 ms is allowed only
   if the arm's Δ at 1,000 nodes is ≥ +0.35 (the break-even table).
 - 6/8 is a development screen, not a superiority claim.
+
+## 11. Pre-training amendments (user approval 2026-12-31; committed before any training)
+
+Architecture §10.4 approved with these corrections. No recollection, no
+architecture sweeps and no feature optimisation. Training runs on cloud CPU.
+
+1. **Ranking-loss weight.** Every parent gets a positive weight
+   w_i = 1 + r_i / (r̄_train + 10⁻³). Here r_i = log P(SB3 winner) − log P(A-3 top-1)
+   ≥ 0 under the exact scoring rule, and r̄_train is its mean over training
+   parents. Nodes where A-3 is already right (45.5%) keep weight 1.
+2. **Arm G targets.** Three nonnegative components: [own rows, other rows,
+   R⁺ + R⁻]. Their sum equals the raw gain for every child (error ≤ 1.6e-7;
+   terms below 0 by at most 3e-9 are clipped to 0).
+   - Data check: raw gain never exceeds the cap (0 of 595,500), so capped =
+     raw, and the identity holds against the total target too.
+   - Total directional-gain supervision is kept (as in D).
+3. **Arm F successor targets** (only stored fields):
+   - per (candidate t, direction d):
+     - child log(1 + nF) (Huber);
+     - closed flag (BCE);
+     - the child's 9 observation columns for the parent's shortlist
+       (z-scored, Huber);
+   - **inherited-candidate membership** for each other shortlist variable
+     k ≠ t: 3 classes from `child_rank_of_top`:
+     - not fractional at the child (integral or fixed; rank −1);
+     - in the child's A-3 top-3;
+     - fractional but outside it.
+     The branched variable itself (k = t) and padded slots are masked. The
+     child's A-3 logits are not used: they are only stored for the child's
+     own top-3.
+   - Fractional-set turnover is never a training target.
+4. **Successor criterion** (held-out query, pre-registered):
+   - Target: turnover τ = |F_child \ F_par| + |F_par \ F_child| per
+     (candidate, direction), from `turnover`.
+   - Probe, identical for every arm:
+     - closed-form ridge (α = 1, standardised inputs), trained on the training
+       instances' (candidate, direction) rows, evaluated on 1645–1649;
+     - same probe-training budget for every arm.
+   - Probe input, the same direction information for every arm:
+     [rep·1(d = up), rep·1(d = down), one-hot d, φ_d]. φ_d is the
+     direction's own structural features.
+   - Representations:
+     - latent arms: s′_d (88);
+     - direct arms: the last hidden layer (128);
+     - reference: an inputs-only probe on the raw 295 inputs in the same form.
+   - **Pass** for latent arm L ∈ {D, F, G}: turnover MAE ≥ 5% lower than the
+     stronger of B and C (averaged over the 5 reporting instances, models
+     averaged over 3 seeds), and lower on ≥ 4/5 instances.
+   - This is a development threshold. Claim 2 (dynamics contributes) needs
+     this pass plus the 3C solver criterion.
+5. **Scoring convention.**
+   - The training stabiliser ε = 10⁻³ is used only inside log-gain losses.
+   - Every evaluation (offline regret, selection, solver) uses the solver's
+     exact SB3 rule on predicted gains: product of max(ĝ_d, 10⁻⁶), ties by
+     A-3 rank.
+   - B (scalar score): argmax, ties by A-3 rank.
+   - C: ĝ_up = exp(m̂ − â) − ε and ĝ_down = exp(m̂ + â) − ε (clipped at 0),
+     with a = (log g_down − log g_up)/2.
+6. **Comparisons reported separately:**
+
+   | Comparison | Question |
+   |---|---|
+   | C vs B | directional outcomes |
+   | D vs C | explicit transition |
+   | D vs E | direction understanding |
+   | F vs D | successor supervision |
+   | **G vs D** | **decomposition (theory)** |
+   | **G vs C** | **structured vs direct outcome prediction** |
+
+   If G beats C but ties D, the gain is not attributed to the decomposition.
+7. **Losses** (fixed for all arms; regression and ranking weighted 1 : 1):
+   - Huber (δ = 1) on log(g + ε) targets;
+   - ranking = weighted softmax cross-entropy over the parent's valid
+     candidates vs the SB3 winner;
+   - the ranking score is the arm's predicted log product (B: scalar output).
+   - Arm E swaps the action inputs (e_d, φ_d) of the two directions with
+     probability 0.5 per (parent, candidate), independently, during training
+     only.
