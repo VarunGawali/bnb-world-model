@@ -1405,6 +1405,12 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **Stage 3E Step 1 (2026-12-31):** relative (centred log-product)
+    objective: G-rel recovers 17.9% of A-3's regret with τ (18.2%
+    unrestricted), C-rel 17.4%, vs 13–14% for frozen C/G + τ; both beat their
+    frozen counterparts 5/5 → offline gate PASS. Calibration much improved.
+    World-model attribution NOT met (G-rel − C-rel +0.0012, 3/5, turnover
+    +1.4%). Step 2 solver run awaits approval. stage3a-plan.md §19.
   - **Analyses A/B (exploratory, 2026-12-31):** A POSITIVE — overriding A-3
     only on the top 30% of predicted advantage raises net gain 2.6×
     (0.0096 → 0.0249 log units, ~14% of A-3 regret; beats random thinning

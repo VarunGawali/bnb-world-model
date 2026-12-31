@@ -885,3 +885,35 @@ hyper-parameter search, no collection. Step 2 waits for review.
    - the §11 turnover criterion (G-rel vs C-rel, ≥ 5% MAE reduction, ≥ 4/5).
 
    Otherwise: learned selective strong branching.
+
+## 19. Stage 3E Step 1 — result (2026-12-31)
+
+Scripts: `tools/stage3_train.py rel` (C-rel, G-rel; 3 seeds; about 30 s each)
+and `tools/stage3e_analyze.py` → `results/stage3/stage3e_step1.txt` / `.json`.
+Report instances 1645–1649 (exploratory). τ per seed on 1640–1644.
+
+| Config | Mode | Net | Gain | Damage | Coverage | Recovery |
+|---|---|---|---|---|---|---|
+| C (frozen) | unrestricted / τ | 0.0108 / 0.0253 | 0.103 / 0.059 | 0.092 / 0.034 | 0.58 / 0.27 | 5.7% / 13.7% |
+| G (frozen) | unrestricted / τ | 0.0142 / 0.0247 | 0.102 / 0.059 | 0.088 / 0.035 | 0.56 / 0.28 | 7.5% / 13.3% |
+| C-rel | unrestricted / τ | 0.0308 / 0.0319 | 0.081 / 0.071 | 0.050 / 0.039 | 0.39 / 0.32 | 16.7% / 17.4% |
+| G-rel | unrestricted / τ | 0.0336 / 0.0330 | 0.084 / 0.066 | 0.050 / 0.033 | 0.39 / 0.29 | **18.2% / 17.9%** |
+
+- **Offline gate: PASS.** G-rel + τ recovers 17.9% and beats G + τ on 5/5
+  instances. C-rel recovers 17.4% and beats C + τ on 5/5.
+- The relative objective does most of the work.
+  - Rel arms are already selective when unrestricted (coverage 0.39 vs
+    0.56–0.58), and τ adds little (G-rel 18.2% → 17.9%).
+  - Calibration improves sharply. On switched nodes, predicted vs realised Δ
+    is about 0.18 vs 0.11 for G-rel, against 0.80 vs 0.09 for frozen G.
+- τ is stable:
+  - G-rel τ = 0.051–0.064, C-rel 0.021–0.053;
+  - report coverage 0.24–0.39 per instance;
+  - report net per seed: G-rel 0.032–0.034, C-rel 0.032.
+  - Every rel config is positive on 5/5 instances.
+- **World-model attribution: NOT ATTRIBUTED.**
+  - G-rel − C-rel = +0.0012 (needs ≥ 0.0032);
+  - G-rel better on 3/5 instances;
+  - turnover +1.4% (lower on 5/5; needs ≥ 5%).
+  - Result: learned selective strong branching.
+- Step 2 (solver, fresh seeds 750490–750497) awaits approval.

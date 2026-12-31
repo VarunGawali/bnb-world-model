@@ -163,6 +163,8 @@ class Latent(nn.Module):
 
 
 def make(arm):
+    if arm.endswith("rel"):                     # Stage 3E: same model, relative objective (§17-§18)
+        return make(arm[0])
     return {"B": lambda: Direct(1), "C": lambda: Direct(2), "D": lambda: Latent(), "E": lambda: Latent(),
             "F": lambda: Latent(succ=True), "G": lambda: Latent(ncomp=3)}[arm]()
 
@@ -178,9 +180,19 @@ def huber(p, t, mask):
 
 def loss_fn(arm, out, D, idx, hp):
     v = D["valid"][idx]
-    sc = out["score"].masked_fill(~v, -1e9)
-    L = (D["w"][idx] * Fn.cross_entropy(sc, D["win"][idx], reduction="none")).mean()
     lg = D["lg"][idx]
+    if arm.endswith("rel"):
+        # Stage 3E: within-node centred squared error on L = log(g+ + eps) + log(g- + eps),
+        # predicted and target in the same convention (== all-pairs difference loss up to scale)
+        vf = v.float()
+        e = (out["lg"].sum(-1) - lg.sum(-1)) * vf
+        n = vf.sum(1, keepdim=True).clamp_min(1)
+        ec = (e - e.sum(1, keepdim=True) / n) * vf
+        L = (ec ** 2).sum() / vf.sum().clamp_min(1)
+        arm = arm[0]
+    else:
+        sc = out["score"].masked_fill(~v, -1e9)
+        L = (D["w"][idx] * Fn.cross_entropy(sc, D["win"][idx], reduction="none")).mean()
     if arm == "C":
         m, a = lg.mean(-1), (lg[..., 1] - lg[..., 0]) / 2
         L = L + huber(out["m"], m, v) + huber(out["a"], a, v)
@@ -287,7 +299,7 @@ def report(arm, model, D):
             nt = t[:, 1] != t[:, 0]
             r["dir_acc"] = float(((p[:, 1] > p[:, 0]) == (t[:, 1] > t[:, 0]))[nt].mean())
             r["always_up_acc"] = float((t[:, 0] > t[:, 1])[nt].mean())
-        if arm == "G":
+        if arm[0] == "G":
             pc = out["comp"].numpy()[k][v[k]]; tc = D["comp"][rows].numpy()[k][v[k]]
             r["comp_mae_scaled"] = np.abs(pc - tc).mean((0, 1)).tolist()
         res[s] = r
@@ -361,7 +373,7 @@ def _job(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["prep", "train", "all", "probe_inputs"])
+    ap.add_argument("cmd", choices=["prep", "train", "all", "probe_inputs", "rel"])
     ap.add_argument("--arm"); ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--hp", type=float, default=0.0)
     ap.add_argument("--workers", type=int, default=4)
@@ -372,6 +384,13 @@ def main():
         return run(a.arm, a.seed, a.hp)
     if a.cmd == "probe_inputs":
         return inputs_probe()
+    if a.cmd == "rel":                              # Stage 3E Step 1 (G-rel keeps beta = 0.3)
+        jobs = [("Crel", s, 0.0) for s in range(3)] + [("Grel", s, 0.3) for s in range(3)]
+        from multiprocessing import get_context
+        with get_context("spawn").Pool(a.workers, maxtasksperchild=1) as pool:
+            for t in pool.imap_unordered(_job, jobs):
+                pass
+        return
     jobs = [(arm, s, 0.0) for arm in "BCDE" for s in range(3)] + \
            [(arm, s, hp) for arm in "FG" for hp in GRID for s in range(3)]
     done = {p.stem for p in OUT.glob("*.json")} if OUT.exists() else set()
