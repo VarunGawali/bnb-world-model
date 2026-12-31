@@ -498,3 +498,58 @@ architecture sweeps and no feature optimisation. Training runs on cloud CPU.
    - Arm E swaps the action inputs (e_d, φ_d) of the two directions with
      probability 0.5 per (parent, candidate), independently, during training
      only.
+
+## 12. Stage 3B offline result (2026-12-31)
+
+Setup:
+- `tools/stage3_train.py`, protocol of §10.4/§11 unchanged: 30 runs (B–E ×
+  3 seeds; F, G × 3 hp × 3 seeds), cloud CPU, 3.5 min in total.
+- Analysis: `tools/stage3_offline_analyze.py` →
+  `results/stage3/offline_analysis.txt`.
+- Selected hp: F λ = 0.3, G β = 0.3.
+
+**Product regret over A-3's top-3** (exact SB3 rule, log units, reporting
+instances 1645–1649; A-3 0.1815, SB3 0):
+
+| Arm | Regret | Recovered vs A-3 | Better than A-3 |
+|---|---|---|---|
+| B | 0.1727 | 4.9% | 4/5 |
+| C | 0.1708 | 5.9% | 4/5 |
+| D | 0.1700 | 6.3% | 4/5 |
+| E | 0.1734 | 4.5% | 4/5 |
+| F | 0.1696 | 6.6% | 4/5 |
+| G | 0.1673 | 7.8% | 4/5 |
+
+**Comparisons:**
+
+| Comparison | Δ regret | Wins |
+|---|---|---|
+| C vs B | −0.0019 | 3/5 |
+| D vs C | −0.0007 | 3/5 |
+| D vs E | −0.0034 | 4/5 |
+| F vs D | −0.0004 | 2/5 |
+| **G vs D** | −0.0027 | **2/5** (not attributable to the decomposition) |
+| G vs C | −0.0034 | 4/5 |
+
+**Direction is learned:**
+- D direction accuracy 0.910 vs E 0.590 (always-up 0.832; C 0.931);
+- swapped − correct child error: D +0.98 vs E +0.07;
+- D's directional error is lower than E's on 5/5 instances.
+
+**Successor criterion: FAIL for D, F and G.**
+- Turnover MAE reduction vs C: +0.5%, +0.7% and +0.1%. The threshold was
+  ≥ 5%.
+- The inputs-only probe (4.18) beats every learned representation (4.30–4.39).
+
+**Diagnostics (post hoc, explanatory only):**
+- Selection regret is best at epochs 0–3 in every run, while training loss
+  keeps falling: poor generalisation across instances, from 40 training
+  instances.
+- Within-parent standard deviation of the true m is 0.13. The predicted m
+  error is 0.21.
+- Within-parent correlation of predicted vs true m is 0.35–0.37 (A-3's rank:
+  0.24).
+- So the models capture direction and gain level but resolve little of the
+  within-parent product ordering.
+
+**Status:** Stage 3C not launched, awaiting review (as instructed).

@@ -1405,6 +1405,14 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **Stage 3B offline (2026-12-31):** all learned arms recover only 4.5–7.8%
+    of A-3's top-3 product regret (G best 7.8%, D 6.3%, C 5.9%, B 4.9%).
+    Direction is learned (D 0.91 vs E 0.59 accuracy; swap test +0.98 vs
+    +0.07), but G vs D only 2/5 (decomposition not isolated) and the
+    turnover successor criterion FAILS (inputs-only probe beats learned
+    representations). Best epochs 0–3: cross-instance overfitting; within-parent
+    m error 0.21 > spread 0.13. 3C not launched pending review.
+    stage3a-plan.md §12.
   - **Stage 3A features + final architecture (2026-12-31, for approval):**
     `bnb_wm/struct_features.py` (static per-instance cache) reproduces the
     stored features (rel ≤ 2.2e-7). Feature audit: 3 constant
