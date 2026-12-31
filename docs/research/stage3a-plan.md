@@ -773,3 +773,71 @@ Script `tools/stage3_analysis_ab.py` → `results/stage3/analysis_ab.txt` /
 **Decision table: A positive, B negative → selective intervention and
 relative supervision.** Selective gains are equal for C and G, so on current
 evidence they come from the objective and controller, not the dynamics.
+
+## 17. Next-step plan — Stage 3E: relative supervision + selective controller (DRAFT for approval; nothing run)
+
+Follows the decision table (A positive, B negative). One training change and
+one controller change. Encoder, latent transition, features, data and A-3 are
+unchanged.
+
+**What changes**
+1. **Relative objective.** The winner cross-entropy is replaced by
+   within-node centred squared error on the predicted log product
+   L̂ = log(ĝ⁺ + ε) + log(ĝ⁻ + ε) against the exact floored L.
+   - This is equivalent to all-pairs difference loss (§14), and its errors
+     are priced in log units, so expensive mistakes cost more.
+   - The existing directional Huber stays as an auxiliary (weight 1); for G,
+     the component loss stays too (β = 0.3, already selected). No new grid.
+2. **Selective controller.** Override A-3 only if Δ̂ = L̂_ĵ − L̂_A-3 > τ.
+   τ maximises pooled net gain on selection instances 1640–1644 (per seed);
+   it is never set on report or fresh instances.
+
+**Arms (3 seeds each; same inputs, objective and controller)**
+
+| Arm | Training | Purpose |
+|---|---|---|
+| C-rel + τ | new objective | direct predictor |
+| G-rel + τ | new objective | structured world model |
+| C + τ, G + τ | frozen 3B checkpoints, τ only | separates the objective's effect from the controller's |
+
+D, E and F are not retrained.
+
+**Step 1 — offline (about 5 min CPU)**
+- Training, early stopping and τ on the existing split.
+- Report on 1645–1649, labelled **exploratory**: those instances were already
+  inspected in 3B, though never used for τ.
+- Metrics:
+  - net / gain / damage per parent;
+  - coverage;
+  - recovery of A-3's regret;
+  - calibration deciles;
+  - turnover probe (held-out successor query).
+- **Proceed to Step 2 if:** the better rel arm recovers ≥ 15% of A-3's
+  report regret **and** beats its frozen + τ counterpart on ≥ 4/5 instances.
+- **World-model attribution needs both:**
+  - G-rel net ≥ 1.10 × C-rel net on ≥ 4/5 instances, and
+  - the §11 turnover criterion passes.
+
+  If either fails, the result is reported as learned selective strong
+  branching.
+
+**Step 2 — solver confirmation (only if Step 1 passes; fresh seeds
+750490–750497)**
+- Arms: A-3, best rel arm + τ (and G-rel + τ if different), C2SB3 as oracle.
+- 2,000 nodes, parent basis, Stage 2C protocol.
+- Overhead measured per arm. Abstaining saves no inference, since all three
+  candidates are always scored.
+- Gate unchanged: Δ LB ≥ +0.35 at 1,000 nodes, ≥ 6/8 instances, positive at
+  matched LP work.
+- Honest expectation: about 14% offline recovery likely maps to well under
+  +0.35. Step 2 is the test, and the gate is not moved.
+
+**Parked (not proposed now)**
+- The global-response bottleneck stays open: other-rows and reduced-cost
+  terms have within-node R² ≤ 0.
+- Historical prices failed (§16), and the tableau probe failed in Stage 2A
+  (15 ms).
+- Any new global query needs its own derivation and a saved-data test first.
+
+**Cost:** Step 1 about 5 min of cloud CPU plus analysis. Step 2 about 2–3 h of
+cloud CPU. No GPU, no lab PC, no new collection.
