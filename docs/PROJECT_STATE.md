@@ -1405,6 +1405,15 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **Stage 4A closed / 4A.1 theory (2026-12-31):** 4A closed as a failed
+    screen (caveats: 'beats local' unestablished; historical rays not capped at
+    α=1 — verdict unchanged). 4B on hold. Theory (stage4a1-reformulation.md):
+    a positive-slope direction always exists when g > 0 (toward the child dual
+    optimum), so the 93% no-slope rate is the direction's failure; the steepest
+    direction is a phase-1 LP on the optimal face (reoptimisation-class work);
+    probes average ~99 dual simplex pivots. Proposed reformulation: learn child
+    duals ŷ_c directly, evaluated exactly as a valid bound D_c(ŷ_c) (O(nnz)),
+    trained self-supervised. Next checks await approval.
   - **Stage 4A (2026-12-31, saved data, exploratory): FAIL.** Price-ray child
     dual bounds: the exact candidate-conditioned direction gives a nonzero
     lift on only 6.5% of candidate-sides (gate 20%), recovering a median 0.3%
