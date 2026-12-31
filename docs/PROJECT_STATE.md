@@ -2534,3 +2534,5 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
 - 2026-12-30 — [CutWorld and action-conditioned JEPA](research/cutworld-vs-jepa.md). Compared variable updates and rollout supervision with V-JEPA 2-AC. Proposed a paired sibling-response diagnostic before training. Architecture review only.
 
 - 2026-12-30 — [Branch-response theory](research/branch-response-theory.md). Derived a product ranking guarantee, an odd-cycle locality counterexample and a dual-weighted successor target. Theory only, no experiments or architecture changes.
+
+- 2026-12-31 — [Comparative branch-response review](research/comparative-branch-response.md). Distinguished achievable override gain from the oracle, derived an A-3-relative loss and a directional dual-price query. Literature and theory only. Stage 3C remains on hold.
