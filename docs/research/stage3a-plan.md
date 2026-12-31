@@ -599,3 +599,60 @@ same pattern):
    - The candidate-specific global/redistribution part of the LP response is
      the unresolved part. This is consistent with the odd-cycle argument
      (theory note) that local information cannot separate candidates.
+
+## 14. Verification of `comparative-branch-response.md` and draft saved-data analyses (2026-12-31; not run)
+
+**Claims checked (analytically; no runs):**
+- Price identity: correct.
+  - The child changes only j's box, so D_child(y) = D(y) + max(±r_j(y), 0).
+  - Strong duality gives gain(j, ±) = max_y [max(±r_j, 0) − δ(y)].
+  - Any fixed y gives a valid lower bound on the gain. An infeasible child
+    means an unbounded dual, i.e. gain = cap.
+- Σ_{i<j}(e_i − e_j)² = K Σ(e_i − ē)²: correct.
+  - Note: the A-3-anchored loss Σ_{j≠a}(e_j − e_a)² is not this; it omits
+    the challenger–challenger term, as the note says.
+- The 2η / η regret bounds: correct, because the A-3 option has an exact zero
+  advantage.
+- Calibration arithmetic: correct (implied prediction s.d. 0.186, LS scale
+  0.26).
+- Aggregates quoted: correct (84% cancellation = 0.0735/0.0877; 67.3% =
+  36.2 + 31.1).
+- Data caveat for the price feature offline: the stored history holds only
+  **recorded deep nodes** (depth > 3, ≥ 2 fractional). Shallow-node duals
+  were not stored, so the offline history is a subset of what an online
+  cache would hold.
+
+**Draft analysis A — selectivity of frozen G** (selection instances 1640–1644
+only; 3 seeds; C as comparator):
+- per parent: challenger ĵ = argmax_{j≠a} L̂_j, predicted advantage
+  Δ̂ = L̂_ĵ − L̂_a, realised Δ = L_ĵ − L_a (exact rule);
+- sort parents by Δ̂ and report net gain per parent vs coverage
+  (abstentions = 0), against random thinning of the same switches (linear in
+  coverage);
+- outputs:
+  - the curve;
+  - the best τ on selection instances, and its net gain vs the Δ̂ > 0 rule;
+  - net gain at 10/25/50% coverage vs random thinning, aggregated per
+    instance.
+- Descriptive only. τ is never touched on 1645–1649.
+
+**Draft analysis B — cached-price global feature** (training + selection
+instances; no fitting):
+- per recorded node t and candidate j:
+  ĝ±_j = max(0, max_{s ∈ H_t} [max(±r_j(y_s), 0) − δ_t(y_s)]);
+  - δ_t uses node t's bounds (from `par_bits`) and v_t;
+  - H_t = the current dual + the 64 most recent earlier recorded nodes of
+    the same instance (sensitivity: all earlier recorded nodes);
+- checks:
+  1. fraction of candidates with ĝ > 0;
+  2. validity: ĝ ≤ true raw gain + 1e-4 (violations mean a sign/row error or
+     float32 noise);
+  3. within-node variation across candidates;
+  4. within-node centred correlation of the feature with the true m;
+  5. its correlation with frozen G's centred residual (true − predicted m),
+     i.e. information G lacks;
+  6. the same for the true other-rows and R⁺ + R⁻ components.
+- Proposed bar to justify modelling with it: nonzero on ≥ 20% of
+  candidates **and** centred residual correlation ≥ 0.10 on ≥ 4/5 selection
+  instances. Otherwise the feature is dropped, per the note's failure
+  condition.
