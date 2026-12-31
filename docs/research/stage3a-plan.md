@@ -84,6 +84,7 @@ Cost:
 | D | s = enc(x); s′_d = LN(s + T([s, e_d])) for d ∈ {0, 1}; g_d = softplus(dec(s′_d)) | regression on log g_d + ranking on the product of decoded gains | proposed action-conditioned transition |
 | E | D with the direction embedding shuffled within parent during training | same | is the action used? |
 | F | D + successor head on s′_d → child observation rows of the shortlist, child nF, closed, child A-3 logits | D + auxiliary successor loss | structural learning |
+| G | D + decomposed LP-response supervision: decoder also predicts the four nonnegative terms (own rows, other rows, r⁺, r⁻) whose sum is g_d | D + per-term regression (sum-consistent) | mathematically structured supervision (added at 2026-12-30 review) |
 | Oracle | exact C2SB3 | — | headroom |
 
 - Capacity: B and C use width H_B so that their parameter count is within ±10%
@@ -241,3 +242,28 @@ The plan uses its ≤ 0.5 ms target.
   - the stored 277-d inputs reproduce A-3's logits (max error 2.6e-6).
 - Data: `checkpoints/stage3/medium_<seed>.npz` (gitignored, about 13 MB per
   instance); manifest `results/stage3/collect_manifest.jsonl`.
+
+## 9. Collection result and integrity (2026-12-31)
+
+- Seeds 1600–1649, 2,000 nodes each, all 50 complete; manifest
+  `results/stage3/collect_manifest.jsonl`; data `checkpoints/stage3/`
+  (640 MB, not in git). Trajectories: train 20 A-3 / 20 SB3, val 5 / 5.
+- 99,250 deep-node records (1,985 per instance), 595,500 probed children.
+- Integrity (all pass):
+  - check instances run alone: 1600 (A-3) and 1601 (C2SB3) identical to the
+    plain solvers at 2,000 nodes (nodes, bound, ordinary LP iterations);
+  - every child resolved: 0 infeasible, 0 unresolved;
+  - |sum of four terms − raw gain| ≤ 1.6e-7, equal to the parent
+    strong-duality residual max (LP tolerance, not the decomposition);
+    smallest term −3e-9;
+  - capped gains = min(max(raw, 0), cap) exactly (float32 storage);
+  - stored choices match the trajectory rule on 99,250/99,250 nodes;
+  - stored A-3 inputs reproduce A-3's logits within 4.3e-6;
+  - no non-finite values; 0 thread violations; 50 distinct instances.
+- Data statistics: term shares own rows 51.2%, other rows 25.5%, r⁺ 23.3%,
+  r⁻ 0.0%. Capped gain quantiles 1/50/99%: 0.078 / 0.54 / 2.51; no zero
+  gains. SB3 winner = A-3 top-1 at 45.5% of nodes.
+- Cost (check instances, alone): structural features 0.76 ms median
+  (p90 0.97 ms) — still above the 0.5 ms target; total collector cost about
+  81 ms/node, dominated by the six probes.
+- No training started (awaiting data review and architecture decision).

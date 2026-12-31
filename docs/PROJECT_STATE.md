@@ -1405,6 +1405,13 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **Stage 3A collection done (2026-12-31):** seeds 1600–1649 × 2,000 nodes,
+    99,250 deep nodes, 595,500 children, all resolved. All integrity checks
+    pass (check instances identical to plain A-3/C2SB3; decomposition error
+    ≤ 1.6e-7 = LP duality tolerance; choices 100% consistent). Feature cost
+    0.76 ms median in solver (> 0.5 ms target, open). Details:
+    `docs/research/stage3a-plan.md` §9. No training until data review +
+    architecture decision.
   - **Stage 3A (2026-12-30, preparation only; `docs/research/stage3a-plan.md`):**
     - User direction: one-step product SB as the teacher and controller.
       Learn action-conditioned directional LP-response dynamics. Deeper
