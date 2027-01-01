@@ -280,3 +280,19 @@ passes):
 | 2 offline passes, solver fails | offline improvement without a search benefit |
 | solver passes vs A-3 and DP (≥ 6/8) | independent structured world-model contribution |
 | claim 3 passes | practical acceleration |
+
+**F. Pre-training correction: column selection** (feasibility finding,
+2027-01-01; no model outputs involved).
+- Building the entity labels showed that the 48 columns chosen by
+  replacement attractiveness q carry only a median **27%** of the true
+  column gain (matched down children, training instance 1600, 600
+  children).
+- Choosing by parent reduced cost, top 48 by 1/(|r_k| + 1e-3) among free
+  columns with r_k ≠ 0, carries **79%**. The hybrid (24 + 24) carries 37%.
+- With the q rule, ĝ_rem would carry most of the column gain by
+  construction, i.e. the bypass that amendment C guards against.
+- The selection therefore switches to the reduced-cost rule, which D3
+  already found best for columns (R₆₄ = 0.86). q_k stays as a column
+  feature. This applies identically to EW, EW-agg and DP.
+- Row identity check on the labels: |Σ_non-incident y_i s′_i − stored
+  other rows| ≤ 4.7e-7 and own rows ≤ 6.5e-8.
