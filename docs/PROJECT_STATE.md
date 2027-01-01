@@ -1405,6 +1405,13 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **Final sprint S1–S3 (2027-01-01; final-sprint.md):** S1 G-rel2 (fixed
+    component units): components calibrated (other-rows MAE 0.156→0.050) but
+    decisions unchanged (17.8% thr, not attributed vs C-rel); D2 O4 with G-rel2
+    82.7%. S2 replacement pressure (incl. fractional columns) recalls 0.48 of
+    slackening distant-row gain at K=32 on down children (random 0.24, best
+    earlier 0.27) — PASS; up side marginal. S3 entity scorer in-solver cost
+    0.89–1.09 ms (+StructCache 1.03–1.24) — ~2× over the 0.5 ms target.
   - **Stage 4A.3 D1–D5 (2027-01-01, saved data):** gain concentrated (k90 = 17
     entities; global families k90 ≈ 10). Oracle: exact global components lift
     G-rel from 16% to 74% SB3-regret recovery (incident rows alone 27%).

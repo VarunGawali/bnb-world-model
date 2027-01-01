@@ -94,7 +94,8 @@ def load(device="cpu"):
         inp=T(inp), valid=T(valid, torch.bool), g=T(g), lg=T(np.log(g + EPS)), logP=T(logP), win=T(win, torch.long),
         w=T(w), comp=T(d["comp"] / cs), lnF=T(d["lnF"]), closed=T(d["closed"]), obs=T((d["obs"] - omu) / osd),
         memb=T(memb, torch.long), mmask=T(mmask, torch.bool), turn=d["turn"], seed=d["seed"],
-        regret_a3=regret_a3, rbar=float(regret_a3[tr].mean()), comp_sd=cs.tolist())
+        regret_a3=regret_a3, rbar=float(regret_a3[tr].mean()), comp_sd=cs.tolist(),
+        comp_sd_t=torch.as_tensor(cs, dtype=torch.float32, device=device))
 
 
 # ----------------------------------------------------------------- models
@@ -163,7 +164,7 @@ class Latent(nn.Module):
 
 
 def make(arm):
-    if arm.endswith("rel"):                     # Stage 3E: same model, relative objective (§17-§18)
+    if arm.endswith("rel") or arm.endswith("rel2"):   # Stage 3E / final sprint: same model, relative objective
         return make(arm[0])
     return {"B": lambda: Direct(1), "C": lambda: Direct(2), "D": lambda: Latent(), "E": lambda: Latent(),
             "F": lambda: Latent(succ=True), "G": lambda: Latent(ncomp=3)}[arm]()
@@ -181,6 +182,9 @@ def huber(p, t, mask):
 def loss_fn(arm, out, D, idx, hp):
     v = D["valid"][idx]
     lg = D["lg"][idx]
+    rel2 = arm.endswith("rel2")
+    if rel2:
+        arm = arm[:-1]
     if arm.endswith("rel"):
         # Stage 3E: within-node centred squared error on L = log(g+ + eps) + log(g- + eps),
         # predicted and target in the same convention (== all-pairs difference loss up to scale)
@@ -199,7 +203,10 @@ def loss_fn(arm, out, D, idx, hp):
     elif arm != "B":
         L = L + huber(out["lg"], lg, v)
     if arm == "G":
-        L = L + hp * huber(out["comp"], D["comp"][idx], v)
+        if rel2:   # final sprint S1: outputs in raw gain units; only the residual is s.d.-normalised
+            L = L + hp * huber(out["comp"] / D["comp_sd_t"], D["comp"][idx], v)
+        else:      # original 3B/3E G: raw outputs compared with s.d.-scaled targets (inconsistent units)
+            L = L + hp * huber(out["comp"], D["comp"][idx], v)
     if arm == "F":
         s = out["succ"]
         Ls = huber(s[..., 0], D["lnF"][idx], v) + \
@@ -373,7 +380,7 @@ def _job(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["prep", "train", "all", "probe_inputs", "rel"])
+    ap.add_argument("cmd", choices=["prep", "train", "all", "probe_inputs", "rel", "rel2"])
     ap.add_argument("--arm"); ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--hp", type=float, default=0.0)
     ap.add_argument("--workers", type=int, default=4)
@@ -384,8 +391,9 @@ def main():
         return run(a.arm, a.seed, a.hp)
     if a.cmd == "probe_inputs":
         return inputs_probe()
-    if a.cmd == "rel":                              # Stage 3E Step 1 (G-rel keeps beta = 0.3)
-        jobs = [("Crel", s, 0.0) for s in range(3)] + [("Grel", s, 0.3) for s in range(3)]
+    if a.cmd in ("rel", "rel2"):                    # Stage 3E Step 1 (G-rel keeps beta = 0.3); S1: G-rel2
+        jobs = ([("Crel", s, 0.0) for s in range(3)] + [("Grel", s, 0.3) for s in range(3)]) if a.cmd == "rel" \
+            else [("Grel2", s, 0.3) for s in range(3)]
         from multiprocessing import get_context
         with get_context("spawn").Pool(a.workers, maxtasksperchild=1) as pool:
             for t in pool.imap_unordered(_job, jobs):

@@ -1,0 +1,10 @@
+Final sprint S2 — replacement pressure: gain-weighted recall of NON-INCIDENT priced rows (mean over children)
+-- down: children 2000; non-incident share of g median 0.522 --
+  K=16: random 0.120  weight 0.000  proximity 0.140  prop4a3 0.000  press_a 0.176  press_b 0.305  y_press_a 0.024  y_press_b 0.019  hindsight 0.979
+  K=32: random 0.242  weight 0.001  proximity 0.273  prop4a3 0.002  press_a 0.319  press_b 0.484  y_press_a 0.066  y_press_b 0.073  hindsight 1.000
+  K=64: random 0.477  weight 0.047  proximity 0.523  prop4a3 0.052  press_a 0.565  press_b 0.735  y_press_a 0.209  y_press_b 0.302  hindsight 1.000
+-- up (2-step analogue): children 2000; non-incident share of g median 0.157 --
+  K=16: random 0.121  weight 0.000  proximity 0.112  prop4a3 0.000  press_a 0.146  press_b 0.151  y_press_a 0.008  y_press_b 0.001  hindsight 0.983
+  K=32: random 0.239  weight 0.002  proximity 0.223  prop4a3 0.002  press_a 0.281  press_b 0.277  y_press_a 0.034  y_press_b 0.006  hindsight 1.000
+  K=64: random 0.481  weight 0.058  proximity 0.459  prop4a3 0.058  press_a 0.527  press_b 0.526  y_press_a 0.155  y_press_b 0.086  hindsight 1.000
+Bar (down, K=32: best pressure score beats random and all earlier scores): best pressure 0.484 vs best earlier 0.273 -> PASS

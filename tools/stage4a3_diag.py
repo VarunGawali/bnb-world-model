@@ -120,7 +120,7 @@ def sample():
 
 
 # ------------------------------------------------------------------ D2 / D4 (stored six-child data)
-def d24():
+def d24(arm="Grel"):
     import torch
     import tools.stage3_train as T
     D = T.load()
@@ -145,7 +145,7 @@ def d24():
 
     preds = []
     for sd in range(3):
-        mdl = T.make("Grel"); mdl.load_state_dict(torch.load(T.MODELS / f"Grel_s{sd}.pt")); mdl.eval()
+        mdl = T.make(arm); mdl.load_state_dict(torch.load(T.MODELS / f"{arm}_s{sd}.pt")); mdl.eval()
         o = T.predict(mdl, D, torch.as_tensor(rows))
         preds.append((o["comp"].numpy().astype(np.float64), o["gain"].numpy().astype(np.float64)))
     out = {}

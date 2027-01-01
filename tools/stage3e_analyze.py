@@ -32,6 +32,12 @@ def stats(sw, dr, inst, insts):
 
 
 def main():
+    import sys
+    global CONFIGS
+    out_txt, out_json = "results/stage3/stage3e_step1.txt", "results/stage3/stage3e_step1.json"
+    if "--with-grel2" in sys.argv:          # final sprint S1: add the corrected G-rel2; separate output files
+        CONFIGS = {**CONFIGS, "G-rel2": ("Grel2", "")}
+        out_txt, out_json = "results/stage4/sprint_s1.txt", "results/stage4/sprint_s1.json"
     torch.set_num_threads(4)
     D = T.load()
     g = dict(np.load(T.DATA))["g"].astype(np.float64)
@@ -113,30 +119,33 @@ def main():
     # ---- pre-registered decisions
     P("\n== Offline gate (§18.5): better rel arm + tau recovers >= 15% and beats its frozen + tau counterpart on >= 4/5 ==")
     gate = {}
-    for rel, fro in (("C-rel", "C"), ("G-rel", "G")):
+    for rel, fro in (("C-rel", "C"), ("G-rel", "G")) + ((("G-rel2", "G"),) if "G-rel2" in CONFIGS else ()):
         r = np.mean([rec(rel, "thr", s) for s in REP])
         wins = sum(mi(rel, "thr", s, "net") > mi(fro, "thr", s, "net") for s in REP)
         gate[rel] = dict(recovery=float(r), wins=int(wins), ok=bool(r >= 0.15 and wins >= 4))
         P(f"  {rel}: recovery {100 * r:.1f}%, beats {fro}+tau on {wins}/5 -> {'PASS' if gate[rel]['ok'] else 'FAIL'}")
     better = max(gate, key=lambda k: gate[k]["recovery"])
     P(f"  better rel arm: {better} -> gate {'PASS' if gate[better]['ok'] else 'FAIL'}")
-    P("\n== World-model attribution (§18.6; thresholded nets) ==")
-    gN = np.mean([mi("G-rel", "thr", s, "net") for s in REP]); cN = np.mean([mi("C-rel", "thr", s, "net") for s in REP])
-    w = sum(mi("G-rel", "thr", s, "net") > mi("C-rel", "thr", s, "net") for s in REP)
-    tg = np.array([np.mean([o["turnover"][str(s)] for o in R["G-rel"]]) for s in REP])
-    tc = np.array([np.mean([o["turnover"][str(s)] for o in R["C-rel"]]) for s in REP])
-    red = 1 - tg.mean() / tc.mean(); tw = int((tg < tc).sum())
-    c1, c2, c3, c4 = gN > 0, gN - cN >= 0.10 * max(cN, 0), w >= 4, (red >= 0.05 and tw >= 4)
-    P(f"  G-rel net {gN:+.4f} > 0: {c1}")
-    P(f"  G-rel − C-rel = {gN - cN:+.4f} >= 0.10 × max(C-rel {cN:+.4f}, 0) = {0.10 * max(cN, 0):.4f}: {c2}")
-    P(f"  G-rel > C-rel on {w}/5 instances (>= 4): {c3}")
-    P(f"  turnover: G-rel {tg.mean():.3f} vs C-rel {tc.mean():.3f} ({100 * red:+.1f}%, lower on {tw}/5; needs >= 5%, >= 4/5): {c4}")
-    att = bool(c1 and c2 and c3 and c4)
-    P(f"  attribution: {'WORLD-MODEL CONTRIBUTION' if att else 'NOT ATTRIBUTED (learned selective strong branching)'}")
-    Path("results/stage3/stage3e_step1.txt").write_text("\n".join(lines) + "\n")
-    json.dump(dict(configs=R, a3=a3, gate=gate, better=better, attribution=att,
-                   attribution_parts=dict(g_net=gN, c_net=cN, wins=w, turnover_red=red, turnover_wins=tw)),
-              open("results/stage3/stage3e_step1.json", "w"), indent=1, default=float)
+    att_all = {}
+    for gname in ["G-rel"] + (["G-rel2"] if "G-rel2" in CONFIGS else []):
+        P(f"\n== World-model attribution (§18.6; thresholded nets): {gname} vs C-rel ==")
+        gN = np.mean([mi(gname, "thr", s, "net") for s in REP]); cN = np.mean([mi("C-rel", "thr", s, "net") for s in REP])
+        w = sum(mi(gname, "thr", s, "net") > mi("C-rel", "thr", s, "net") for s in REP)
+        tg = np.array([np.mean([o["turnover"][str(s)] for o in R[gname]]) for s in REP])
+        tc = np.array([np.mean([o["turnover"][str(s)] for o in R["C-rel"]]) for s in REP])
+        red = 1 - tg.mean() / tc.mean(); tw = int((tg < tc).sum())
+        c1, c2, c3, c4 = gN > 0, gN - cN >= 0.10 * max(cN, 0), w >= 4, (red >= 0.05 and tw >= 4)
+        P(f"  {gname} net {gN:+.4f} > 0: {c1}")
+        P(f"  {gname} − C-rel = {gN - cN:+.4f} >= 0.10 × max(C-rel {cN:+.4f}, 0) = {0.10 * max(cN, 0):.4f}: {c2}")
+        P(f"  {gname} > C-rel on {w}/5 instances (>= 4): {c3}")
+        P(f"  turnover: {gname} {tg.mean():.3f} vs C-rel {tc.mean():.3f} ({100 * red:+.1f}%, lower on {tw}/5; needs >= 5%, >= 4/5): {c4}")
+        att = bool(c1 and c2 and c3 and c4)
+        P(f"  attribution: {'WORLD-MODEL CONTRIBUTION' if att else 'NOT ATTRIBUTED (learned selective strong branching)'}")
+        att_all[gname] = dict(att=att, g_net=gN, c_net=cN, wins=w, turnover_red=red, turnover_wins=tw)
+    Path(out_txt).parent.mkdir(parents=True, exist_ok=True)
+    Path(out_txt).write_text("\n".join(lines) + "\n")
+    json.dump(dict(configs=R, a3=a3, gate=gate, better=better, attribution=att_all),
+              open(out_json, "w"), indent=1, default=float)
 
 
 if __name__ == "__main__":

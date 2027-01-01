@@ -52,3 +52,84 @@ The 0.5 ms target and the solver gates are unchanged.
   - the full incremental cost (features, filter, inference, aggregation);
   - the same plus the existing StructCache feature pass.
 - 2 instances × 1,000 nodes, numpy. Nothing else runs concurrently.
+
+## Results (2027-01-01)
+
+### S1 — G fix
+
+Files: `tools/stage3_train.py rel2` and `tools/stage3e_analyze.py --with-grel2`
+→ `results/stage4/sprint_s1.txt` / `.json`; D2 →
+`results/stage4/sprint_s1_d2.json`.
+
+- **Components are now calibrated in raw units.** Seed 0, selection set,
+  MAE for own rows / other rows / R:
+  - G-rel: 0.093 / **0.156** / 0.067. It predicted a mean of 0.32 for
+    other rows against a true 0.18.
+  - G-rel2: 0.066 / **0.050** / 0.048, with means matching the truth.
+- **Decisions do not change:**
+
+  | | Unrestricted | Thresholded | Attribution vs C-rel |
+  |---|---|---|---|
+  | G-rel2 | 17.6% | 17.8% | G-rel2 − C-rel = +0.0010; 3/5 instances; turnover +1.5% → **not attributed** |
+  | G-rel | 18.2% | 17.9% | — |
+  | C-rel | 16.7% | 17.4% | — |
+
+  The offline gate passes (beats G + τ on 5/5).
+- **D2 recomputed with G-rel2:**
+  - recovery from A-3 to SB3 regret: G-rel2 16.4%, O1 33.9%, O2 57.3%,
+    O3 57.5%, **O4 82.7%** (was 74.3% with G-rel);
+  - D4a: α = 0.25 gives 65.8%.
+- The scaling bug distorted the component outputs but not the decisions.
+  Global information remains the missing ingredient.
+
+### S2 — replacement pressure: PASS on down children
+
+File: `results/stage4/sprint_s2.txt`. Gain-weighted recall of non-incident
+priced rows.
+
+| Down children (non-incident share of g 0.52) | K = 16 | K = 32 | K = 64 |
+|---|---|---|---|
+| random | 0.120 | 0.242 | 0.477 |
+| best earlier score (proximity) | 0.140 | 0.273 | 0.523 |
+| pressure, nonbasic only (a) | 0.176 | 0.319 | 0.565 |
+| **pressure incl. fractional columns (b)** | **0.305** | **0.484** | **0.735** |
+| y × pressure | 0.019 | 0.073 | 0.302 |
+| hindsight | 0.979 | 1.000 | 1.000 |
+
+- Bar met: 0.484 > 0.273 at K = 32. Roughly 2× random and earlier scores.
+- Weighting by price hurts: rows that go slack tend to carry *low* prices.
+- Up children (2-step analogue): 0.28 vs 0.24 random at K = 32, i.e.
+  marginal. The non-incident share is only 0.16 there anyway.
+
+### S3 — cost: over budget
+
+Files: `results/stage4/sprint_s3.json` and `sprint_s3_noup.json`.
+- Setup: in solver, run alone, 2 × 1,000 nodes, 1 thread, untrained
+  weights. The six children are batched into four sparse products.
+
+| Variant | Features | Inference | **Entity total** | + StructCache |
+|---|---|---|---|---|
+| as specified (with up 2-step pressure) | 0.82–0.85 ms | 0.21–0.24 | **1.03–1.09 ms** | 1.17–1.24 |
+| without up pressure | 0.69–0.72 | 0.20–0.23 | **0.89–0.96 ms** | 1.03–1.11 |
+
+- Per-instance cache build: 32–37 ms.
+- The floor is four sparse products of about 55 µs each (warm), plus
+  assembling about 840 row and 288 column feature vectors. About 2× the
+  0.5 ms target. It would only fit the 1 ms conditional fallback, and only
+  without the up-pressure term and without G's current feature path.
+
+### Reading against the user's decision rules
+
+- The mechanism is identified and partly screenable.
+  - Down children: replacement pressure finds about half of the slackening
+    distant rows' gain at K = 32.
+  - Columns are found by reduced cost.
+  - Exact global components would give 74–83% offline recovery.
+- The structured-supervision question is resolved: fixing G's units did
+  not change decisions, so the earlier G-vs-D verdict is not an artefact of
+  the bug.
+- **Cost is the binding constraint.** A full entity scorer costs about
+  1 ms as implemented, above the 0.5 ms target, and no model has been
+  trained on it.
+- Step 5 (implement one final model) is the user's call, with this cost
+  evidence.
