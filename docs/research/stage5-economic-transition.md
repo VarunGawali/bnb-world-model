@@ -196,3 +196,87 @@ passes):
 - Stage 3E controller, τ selection and analysis scripts.
 - The Stage 3E/Step 2 solver integration (`s3e_` rerank hook) generalises
   to the new arms.
+
+## 6. Final amendments (user approval 2027-01-01; committed before training)
+
+**A. DP as a strong control.**
+- DP receives exactly EW's inputs: [X_j, 18 structural features]; every
+  down-child row entity (y_i, s_i, degree, incident, pressure p_i,
+  deficit d_i, x_j); every column entity (r_k, x_k, q_k, (Aᵀd)_k,
+  u_k − x_k, |r_k|, x_j).
+  - Prices and reduced costs are included, and both get the same
+    directional one-hot and φ_d.
+- Architecture:
+  - entity trunks 7 → 32 (ReLU), pooled by price-weighted sum, mean, and
+    incident-masked sum (rows), and by |r|-weighted sum and mean
+    (columns);
+  - the pooled vector is concatenated with [X_j, S] and fed to an MLP
+    (width 108) → (m, a);
+  - **plus auxiliary heads** for the 3 components × 2 sides (softplus, raw
+    gain units), trained with the same β = 0.3 s.d.-normalised loss as EW.
+- DP is parameter-matched to EW within ±10% (exact counts reported).
+
+**B. Transition ablation (diagnostic, after training, EW only).**
+- EW is evaluated with its s′ states:
+  - (i) as trained;
+  - (ii) shuffled between the candidates of the same node (a fixed
+    derangement);
+  - (iii) replaced by the pre-transition parent state s_j (same 88 dims).
+- Explicit entity features are unchanged.
+- Reported: recovery and down-child centred error.
+- Distribution shift under swapping is acknowledged.
+
+**C. Aggregate identity.**
+- ĝ↓ = Σ_{i∈P} y_i ŝ′_i + Σ_{k∈K48} |r_k| m̂_k + ĝ_rem. Every term is
+  ≥ 0 and in raw gain units.
+- ĝ_rem is supervised, on matched children, against the true residual
+  (R⁺ + R⁻) − Σ_{k∈K48} f_k.
+- Reported: the mean share of ĝ↓ coming from ĝ_rem. A share above 50%
+  is flagged as the entity mechanism being bypassed.
+
+**D. Held-out successor query.**
+- Fractional-set turnover, with the §11 probe protocol (ridge α = 1,
+  identical direction encoding, the same 20,000-parent fit sample).
+  - EW representation: s′_{j,d}.
+  - DP representation: the penultimate hidden layer of its head.
+- Reported separately from gain accuracy as claim 1c: ≥ 5% MAE reduction
+  and ≥ 4/5 instances.
+- Required for any statement that EW's latent is a richer successor state;
+  not required for claim 1's gain-prediction part.
+
+**E. Frozen statistical definitions.**
+- **Unit:** the instance (1645–1649 offline; 750500–750507 solver). Each
+  metric is computed per instance per seed, averaged over the 3 seeds per
+  instance, then compared across instances. "Mean" means the unweighted
+  mean over instances.
+- **Claim 1a metric:** RMSE of within-node centred log(ĝ↓ + 1e-3) minus
+  within-node centred log(g↓ + 1e-3), over parents with all 3 candidates
+  valid.
+  - Pass: mean(EW) ≤ 0.95 × mean(DP) **and** EW < DP on ≥ 4/5 instances.
+- **Claim 1b metric:** mean absolute error (raw gain units) of the
+  down-child non-incident-row and column components, averaged over the two.
+  EW uses its entity sums; DP its auxiliary heads. Same pass rule as 1a.
+- **Claim 2 offline:** thresholded net per parent (τ per seed on
+  1640–1644). Pass:
+  - EW > 0;
+  - EW − DP ≥ 0.10 × max(DP, 0), so if DP ≤ 0 this reduces to EW > 0;
+  - EW > DP on ≥ 4/5 instances.
+- **Solver checkpoint:** per arm, the seed with the best selection-set
+  thresholded net, with its τ (as in Stage 3E). Frozen before any fresh
+  instance is touched.
+- The aggregate targets remove the missing-child-label problem on the
+  recorded trajectories. They do **not** remove trajectory-selection bias:
+  the recorded nodes come from A-3 and SB3 searches.
+- **Limitation (kept explicit):** there is no matched trained EW without
+  the transition. Ablation B is a diagnostic, not a causal test of the
+  transition.
+
+**Decision framework (user):**
+
+| Outcome | Conclusion |
+|---|---|
+| 1 fails | close the architecture investigation |
+| 1 passes, 2 fails | dynamics learned, insufficient decision utility |
+| 2 offline passes, solver fails | offline improvement without a search benefit |
+| solver passes vs A-3 and DP (≥ 6/8) | independent structured world-model contribution |
+| claim 3 passes | practical acceleration |
