@@ -105,3 +105,48 @@ against continued A-3 search. This test only establishes headroom.
 - **Consequence for the decision table:** the dual bounds are likely to
   stay weak, i.e. "separation unresolved". The table is applied as
   pre-registered.
+
+## Result (2027-01-01)
+
+Data: `results/interventions/cg_headroom.jsonl` and
+`cg_headroom_report.txt` (`tools/cg_headroom_report.py`). 10/10 instances.
+The gap denominator uses SCIP incumbents (none proven optimal), so shares
+are understated, equally for every arm.
+
+**Gap closed after ≤ 5 rounds:**
+
+| Track | Medium | Hard |
+|---|---|---|
+| rank-1, k = 2 | 0.411% | 0.000% |
+| rank-1, k = 3 | 0.042% | 0.000% |
+| rank-1, k = 4 | 0.431% | 0.000% |
+| rank-1, k = 5 | 0.000% | 0.000% |
+| **rank-1, continuous (best)** | **0.450%** | **0.000%** |
+| higher-rank, continuous | 0.439% | 0.000% |
+| zero-half heuristic (control) | 0.446% | 0.000% |
+| **4 branching expansions (control)** | **6.07%** | **3.09%** |
+
+**Separation quality:**
+- The MIP's own cuts beat the heuristic seeds in violation on medium
+  (continuous: 0.227 vs 0.140). k = 3 finds only rare small cuts; k = 5
+  finds none.
+- Despite that, the gap closed is **no better than zero-half alone**.
+- Hard: the best violation anywhere is 0.004. There are essentially no
+  violated CG cuts at the hard roots.
+
+**Certificates:**
+- Every separation MIP hit its 30 s limit with a trivial dual bound:
+  (k−1)/k, and about 1 for continuous.
+- No round is certified as cut-free.
+- Cuts are dense (130–300 nonzeros). LP re-solves: about 8 ms medium and
+  about 35 ms hard.
+
+**Pre-registered decision:** < 2% closure with separation **unresolved** →
+**INCONCLUSIVE**.
+- Strong certificates are not obtainable for this MIP at this budget. The
+  dual bounds stay at their trivial values.
+- The achieved evidence is one-sided:
+  - even the MIP's more violated cuts leave medium at the zero-half level
+    (about 0.45%) and hard at 0%;
+  - four branching expansions close 13× (medium) and > 300× (hard) more
+    of the gap.

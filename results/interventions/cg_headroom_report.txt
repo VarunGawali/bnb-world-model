@@ -1,0 +1,37 @@
+Path E — CG separation headroom (pre-registered; amendment 1). Gap closed = 100 (LB − L0)/(U − L0), U = SCIP incumbent.
+
+== medium (5 instances; U proven optimal on 0) ==
+  track      gap closed % (mean)  per instance (final round)   cuts  nnz  lp_ms  seed→mip best viol
+  r1_2                     0.411   0.414  0.550  0.180  0.203  0.710   16.2   139    7.4   0.131→0.113
+  r1_3                     0.042   0.000  0.125  0.000  0.084  0.000    1.2   131    8.0   0.000→0.037
+  r1_4                     0.431   0.533  0.550  0.180  0.203  0.688   20.8   155    8.5   0.140→0.121
+  r1_5                     0.000   0.000  0.000  0.000  0.000  0.000    0.0     0    0.0   0.000→0.000
+  r1_cont                  0.450   0.533  0.550  0.180  0.230  0.756   16.6   233    8.7   0.140→0.227
+  hr_cont                  0.439   0.549  0.551  0.194  0.203  0.698   16.8   252    7.8   0.140→0.147
+  zerohalf                 0.446   0.602  0.550  0.135  0.203  0.741   17.0     0    7.7
+  separation certificates (rank-1, per formulation): final-round dual bound mean / share < 0.01 / status
+    r1_2     dual 0.500  certified(<0.01) 0.00  timelimit
+    r1_3     dual 0.667  certified(<0.01) 0.00  timelimit
+    r1_4     dual 0.750  certified(<0.01) 0.00  timelimit
+    r1_5     dual 0.800  certified(<0.01) 0.00  timelimit
+    r1_cont  dual 1.000  certified(<0.01) 0.00  timelimit
+  control: 4 best-first branching expansions (frontier.jsonl): 6.069%   7.183  5.415  6.396  5.039  6.314
+
+== hard (5 instances; U proven optimal on 0) ==
+  track      gap closed % (mean)  per instance (final round)   cuts  nnz  lp_ms  seed→mip best viol
+  r1_2                     0.000   0.001  0.000  0.000  0.000  0.000    0.2   255   33.0   0.004→0.004
+  r1_3                     0.000   0.000  0.000  0.000  0.000  0.000    0.0     0    0.0   0.000→0.000
+  r1_4                     0.000   0.001  0.000  0.000  0.000  0.000    0.4   302   35.8   0.004→0.004
+  r1_5                     0.000   0.000  0.000  0.000  0.000  0.000    0.0     0    0.0   0.000→0.000
+  r1_cont                  0.000   0.001  0.000  0.000  0.000  0.000    0.2   255   35.1   0.004→0.004
+  hr_cont                  0.000   0.001  0.000  0.000  0.000  0.000    0.2   255   34.6   0.004→0.004
+  zerohalf                 0.000   0.001  0.000  0.000  0.000  0.000    0.4     0   28.8
+  separation certificates (rank-1, per formulation): final-round dual bound mean / share < 0.01 / status
+    r1_2     dual 0.500  certified(<0.01) 0.00  timelimit
+    r1_3     dual 0.667  certified(<0.01) 0.00  timelimit
+    r1_4     dual 0.750  certified(<0.01) 0.00  timelimit
+    r1_5     dual 0.800  certified(<0.01) 0.00  timelimit
+    r1_cont  dual 1.000  certified(<0.01) 0.00  timelimit
+  control: 4 best-first branching expansions (frontier.jsonl): 3.089%   3.481  3.591  2.512  2.476  3.384
+
+Best rank-1 formulation over all 10 instances: r1_cont at 0.225% mean gap closed (medium 0.450%, hard 0.000%); higher-rank continuous 0.220%

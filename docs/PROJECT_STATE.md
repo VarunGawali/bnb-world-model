@@ -1405,6 +1405,13 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **Path E — CG separation headroom (2027-01-01, cg-headroom.md):** best
+    rank-1 CG (continuous multipliers, 5 rounds × ≤10 cuts, 30 s CG-MIP,
+    seeded) closes 0.45% of the gap on medium and 0.00% on hard — equal to
+    zero-half alone — vs 6.1% / 3.1% for 4 branching expansions. MIP finds
+    more-violated cuts (0.23 vs 0.14) without more closure; no separation
+    certificate obtained (dual bounds trivial) → pre-registered verdict
+    INCONCLUSIVE; achieved headroom negligible.
   - **Stage 6 feasibility (2027-01-01, stage6-wm-assisted-training.md; no
     training):** frozen EW carries no linearly detectable information about
     DP's candidate-relative errors (LOIO R²: EW states −0.047 ≈ random
