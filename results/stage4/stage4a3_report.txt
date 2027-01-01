@@ -1,0 +1,83 @@
+Stage 4A.3 D1-D5 — exploratory; amended spec committed before execution
+
+== D1: economic concentration (matched chosen children, n = 4000; Σ entities − g: max |err| 5.4e-07) ==
+-- both sides (n 4000) --
+  incident     share of g median 0.117 | k50/k80/k90/k95 median 2/3/4/4  p90 3/6/7/8
+  nonincident  share of g median 0.304 | k50/k80/k90/k95 median 4/8/10/12  p90 5/11/14/17
+  columns      share of g median 0.263 | k50/k80/k90/k95 median 3/6/9/10  p90 4/9/12/15
+  all          share of g median 1.000 | k50/k80/k90/k95 median 5/12/17/22  p90 7/17/24/29
+-- up (n 2000) --
+  incident     share of g median 0.699 | k50/k80/k90/k95 median 3/5/6/6  p90 4/6/8/9
+  nonincident  share of g median 0.157 | k50/k80/k90/k95 median 4/8/10/12  p90 5/11/14/17
+  columns      share of g median 0.134 | k50/k80/k90/k95 median 3/6/8/10  p90 4/9/12/14
+  all          share of g median 1.000 | k50/k80/k90/k95 median 4/10/16/21  p90 6/15/22/29
+-- down (n 2000) --
+  incident     share of g median 0.000 | k50/k80/k90/k95 median 1/2/2/3  p90 2/3/4/5
+  nonincident  share of g median 0.522 | k50/k80/k90/k95 median 4/8/11/13  p90 5/11/15/17
+  columns      share of g median 0.478 | k50/k80/k90/k95 median 3/7/9/11  p90 4/9/12/15
+  all          share of g median 1.000 | k50/k80/k90/k95 median 6/14/19/23  p90 8/18/25/30
+D1 gate (median k90 all <= 64): 17 -> PASS
+
+== D3: gain-weighted recall R_K (mean over children) ==
+-- both sides --
+  incident     K=16: random 1.000  weight 1.000  proximity 1.000  proposed 1.000  hindsight 1.000
+  incident     K=32: random 1.000  weight 1.000  proximity 1.000  proposed 1.000  hindsight 1.000
+  incident     K=64: random 1.000  weight 1.000  proximity 1.000  proposed 1.000  hindsight 1.000
+  nonincident  K=16: random 0.121  weight 0.000  proximity 0.126  proposed 0.000  hindsight 0.981
+  nonincident  K=32: random 0.240  weight 0.001  proximity 0.248  proposed 0.002  hindsight 1.000
+  nonincident  K=64: random 0.480  weight 0.052  proximity 0.491  proposed 0.055  hindsight 1.000
+  columns      K=16: random 0.019  weight 0.217  proximity 0.039  proposed 0.260  hindsight 0.993
+  columns      K=32: random 0.038  weight 0.511  proximity 0.069  proposed 0.501  hindsight 1.000
+  columns      K=64: random 0.076  weight 0.858  proximity 0.123  proposed 0.704  hindsight 1.000
+  all          K=16: random 0.042  weight 0.038  proximity 0.338  proposed 0.351  hindsight 0.879
+  all          K=32: random 0.083  weight 0.103  proximity 0.386  proposed 0.421  hindsight 0.990
+  all          K=64: random 0.169  weight 0.247  proximity 0.444  proposed 0.511  hindsight 1.000
+-- up --
+  incident     K=16: random 1.000  weight 1.000  proximity 1.000  proposed 1.000  hindsight 1.000
+  incident     K=32: random 1.000  weight 1.000  proximity 1.000  proposed 1.000  hindsight 1.000
+  incident     K=64: random 1.000  weight 1.000  proximity 1.000  proposed 1.000  hindsight 1.000
+  nonincident  K=16: random 0.121  weight 0.000  proximity 0.112  proposed 0.000  hindsight 0.983
+  nonincident  K=32: random 0.237  weight 0.002  proximity 0.223  proposed 0.002  hindsight 1.000
+  nonincident  K=64: random 0.483  weight 0.058  proximity 0.459  proposed 0.058  hindsight 1.000
+  columns      K=16: random 0.019  weight 0.214  proximity 0.010  proposed 0.181  hindsight 0.995
+  columns      K=32: random 0.038  weight 0.506  proximity 0.021  proposed 0.372  hindsight 1.000
+  columns      K=64: random 0.076  weight 0.856  proximity 0.045  proposed 0.570  hindsight 1.000
+  all          K=16: random 0.049  weight 0.045  proximity 0.651  proposed 0.643  hindsight 0.900
+  all          K=32: random 0.099  weight 0.110  proximity 0.700  proposed 0.687  hindsight 0.989
+  all          K=64: random 0.202  weight 0.259  proximity 0.720  proposed 0.726  hindsight 1.000
+-- down --
+  incident     K=16: random 1.000  weight 1.000  proximity 1.000  proposed 1.000  hindsight 1.000
+  incident     K=32: random 1.000  weight 1.000  proximity 1.000  proposed 1.000  hindsight 1.000
+  incident     K=64: random 1.000  weight 1.000  proximity 1.000  proposed 1.000  hindsight 1.000
+  nonincident  K=16: random 0.121  weight 0.000  proximity 0.140  proposed 0.000  hindsight 0.979
+  nonincident  K=32: random 0.242  weight 0.001  proximity 0.273  proposed 0.002  hindsight 1.000
+  nonincident  K=64: random 0.478  weight 0.047  proximity 0.523  proposed 0.052  hindsight 1.000
+  columns      K=16: random 0.019  weight 0.219  proximity 0.068  proposed 0.339  hindsight 0.992
+  columns      K=32: random 0.038  weight 0.515  proximity 0.117  proposed 0.630  hindsight 1.000
+  columns      K=64: random 0.075  weight 0.860  proximity 0.201  proposed 0.838  hindsight 1.000
+  all          K=16: random 0.034  weight 0.032  proximity 0.026  proposed 0.060  hindsight 0.858
+  all          K=32: random 0.067  weight 0.096  proximity 0.072  proposed 0.155  hindsight 0.991
+  all          K=64: random 0.136  weight 0.235  proximity 0.169  proposed 0.296  hindsight 1.000
+D3 gate (proposed R64 all >= 0.5 and beats weight- and proximity-only): proposed 0.511, weight 0.247, proximity 0.444 -> PASS
+  global families (non-incident rows + columns, averaged) R64: random 0.278  weight 0.455  proximity 0.307  proposed 0.380  hindsight 1.000
+
+== D2: component-replacement oracles on G-rel (selection 1640-1644; recovery of A-3 -> SB3 regret; mean of 3 seeds) ==
+  G-rel  mean   15.8%   1640:+10.9% 1641:+17.0% 1642:+14.2% 1643:+12.9% 1644:+24.2%
+  O1     mean   26.5%   1640:+25.6% 1641:+27.7% 1642:+30.5% 1643:+22.5% 1644:+26.4%
+  O2     mean   49.7%   1640:+45.2% 1641:+51.3% 1642:+51.3% 1643:+52.4% 1644:+48.6%
+  O3     mean   54.5%   1640:+58.7% 1641:+58.9% 1642:+51.5% 1643:+48.8% 1644:+54.6%
+  O4     mean   74.3%   1640:+76.9% 1641:+74.8% 1642:+73.3% 1643:+72.7% 1644:+73.6%
+  O5     mean  100.0%   1640:+100.0% 1641:+100.0% 1642:+100.0% 1643:+100.0% 1644:+100.0%
+
+== D4a: interpolation ĝ = (1−α) ĝ_G-rel + α g_true ==
+  α=0     recovery mean   15.8%   1640:+10.9% 1641:+17.0% 1642:+14.2% 1643:+12.9% 1644:+24.2%
+  α=0.25  recovery mean   63.1%   1640:+64.7% 1641:+62.9% 1642:+62.9% 1643:+57.0% 1644:+68.0%
+  α=0.5   recovery mean   89.0%   1640:+90.1% 1641:+88.3% 1642:+89.3% 1643:+86.1% 1644:+91.4%
+  α=0.75  recovery mean   98.2%   1640:+98.5% 1641:+98.2% 1642:+98.2% 1643:+97.9% 1644:+98.4%
+  α=1.0   recovery mean  100.0%   1640:+100.0% 1641:+100.0% 1642:+100.0% 1643:+100.0% 1644:+100.0%
+== D4b: synthetic multiplicative log-normal errors on true gains (recovery mean over instances) ==
+  node   σ=0.05:  100.0%  σ=0.1:  100.0%  σ=0.2:  100.0%  σ=0.3:  100.0%
+  side   σ=0.05:  100.0%  σ=0.1:  100.0%  σ=0.2:  100.0%  σ=0.3:  100.0%
+  cand   σ=0.05:   93.3%  σ=0.1:   77.0%  σ=0.2:   44.9%  σ=0.3:   22.6%
+  indep  σ=0.05:   96.4%  σ=0.1:   87.3%  σ=0.2:   62.6%  σ=0.3:   42.6%
+== D4c: G-rel log-error variance: node 0.019, candidate 0.015, side 0.013, cand×side residual 0.016 (total 0.063); ranking-relevant (cand + resid) s.d. ≈ 0.176

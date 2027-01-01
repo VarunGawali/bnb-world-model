@@ -259,3 +259,90 @@ children):
 | O4 adds little | drop global-event modelling for this controller |
 | Identifiable and global information materially helps | proceed to architecture design, with a matched direct predictor given the same entity information |
 | Accuracy or cost prohibitive | close this route |
+
+## 8. Results (2027-01-01; exploratory)
+
+Scripts: `tools/stage4a3_diag.py` → `results/stage4/stage4a3_raw.json` and
+`tools/stage4a3_report.py` → `results/stage4/stage4a3_report.txt`.
+- D1 and D3 use the 4A.2 sample of 4,000 matched chosen children. The
+  entity sums match g to within 5.4e-7.
+- D2 and D4 use all top-3 children of selection instances 1640–1644.
+
+**D1 — concentration: PASS.** The gain is concentrated, including the
+global families.
+
+| Family | Share of g (median) | k₅₀ / k₈₀ / k₉₀ / k₉₅ median (p90) |
+|---|---|---|
+| incident rows | 0.12 (up 0.70, down 0.00) | 2 / 3 / 4 / 4 (3 / 6 / 7 / 8) |
+| non-incident rows | 0.30 (up 0.16, down 0.52) | 4 / 8 / 10 / 12 (5 / 11 / 14 / 17) |
+| columns | 0.26 (up 0.13, down 0.48) | 3 / 6 / 9 / 10 (4 / 9 / 12 / 15) |
+| all | 1.00 | 5 / 12 / **17** / 22 (7 / 17 / 24 / 29) |
+
+- Up children are dominated by over-covered incident rows. Down children
+  are entirely global: non-incident rows plus replacement columns.
+
+**D3 — gain-weighted recall: the combined gate passes narrowly, the global
+families do not.**
+- Combined R₆₄: proposed 0.511, weight-only 0.247, proximity-only 0.444,
+  random 0.169. Gate passed.
+  - Driven by up children (0.726). Down children get 0.296.
+  - Incident recall is trivially 1.0: about 29 rows ≤ K.
+- **Non-incident rows: nothing cheap finds them.**
+  - R₆₄: random 0.480, proximity 0.491, weight 0.052, proposed 0.055.
+  - Highly priced rows almost never become slack, and 2-hop proximity
+    equals random on this generator.
+- **Columns: parent reduced cost finds them.** R₆₄ weight 0.858, proposed
+  0.704.
+- Global families averaged: proposed R₆₄ 0.380 < 0.5. On the global part
+  the proposed score does **not** beat the weight-only control (0.455).
+
+**D2 — component oracles** (recovery of A-3 → SB3 regret, mean of 3 G-rel
+seeds):
+
+| | G-rel | O1 incident | O2 non-incident | O3 columns | **O4 global (O2 + O3)** | O5 all |
+|---|---|---|---|---|---|---|
+| recovery | 15.8% | 26.5% | 49.7% | 54.5% | **74.3%** | 100% |
+
+- Consistent on every instance (O4 72.7–76.9%).
+- **Perfect global-component information would raise decision quality
+  from 16% to 74%.** Incident rows alone add about 11 points.
+- This confirms at decision level that the missing information is global.
+
+**D4 — required accuracy:**
+- Interpolation toward the truth, recovery by α: 0 → 15.8%, 0.25 → 63.1%,
+  0.5 → 89.0%, 0.75 → 98.2%. Correcting a quarter of G-rel's error is
+  worth about 47 points.
+- Synthetic errors:
+  - node-shared and side-shared errors cost nothing (100% at σ = 0.3);
+  - candidate-shared σ for 70 / 50 / 35% recovery ≈ 0.12 / 0.18 / 0.24;
+  - independent directional σ ≈ 0.17 / 0.26 / 0.34.
+- G-rel's log-error variance: node 0.019, candidate 0.015, side 0.013,
+  residual 0.016. The ranking-relevant s.d. ≈ 0.18.
+  - Yet G-rel recovers only 16%, far less than random noise of that size
+    (about 50–70%).
+  - **Its errors are structured against the ranking**: predictions shrunk
+    toward the node mean, consistent with the D4 interpolation jump.
+  - Reducing the *magnitude* of error is not the issue. Its *correlation
+    with the true candidate differences* is.
+
+**D5 — cost (operation counts; not measured):**
+- K = 32 (16 rows + 16 columns) × 6 children = 192 entity evaluations.
+  - A 16 → 32 → 1 MLP needs about 0.1M multiply-adds.
+  - Scores: column scores O(29·n) per candidate; row proximity O(nnz) per
+    candidate.
+- Estimated about 0.15–0.3 ms incremental, on top of the existing
+  pipeline.
+- G-rel already costs 0.58 ms, so the entity route fits 0.5 ms **only if it
+  replaces G's head and shares the feature pass**. Not established.
+
+**Decision (user's table):**
+- Events concentrated: yes (D1).
+- Global information materially improves ranking: yes (D2, O4 = 74%).
+- **Binding row: concentrated but cheap filters cannot locate them.** This
+  holds for the non-incident rows, the largest global family for down
+  children, where no cheap score beats random.
+- → **Look for an analytical screening rule for rows that become slack
+  before any training.**
+- Columns are already screened well by parent reduced cost.
+- Also noted: the G component-loss scaling issue (§7). Any future
+  structured model must supervise components in raw units.

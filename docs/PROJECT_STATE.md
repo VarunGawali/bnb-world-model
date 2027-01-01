@@ -1405,6 +1405,16 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **Stage 4A.3 D1–D5 (2027-01-01, saved data):** gain concentrated (k90 = 17
+    entities; global families k90 ≈ 10). Oracle: exact global components lift
+    G-rel from 16% to 74% SB3-regret recovery (incident rows alone 27%).
+    Columns screened well by parent |r| (R64 0.86), but non-incident rows
+    that go slack are found by no cheap score (≈ random). G-rel's ranking
+    errors are structured (shrinkage): 16% vs ~50–70% for random noise of the
+    same size; α = 0.25 interpolation → 63%. Bug found: G's component head
+    was supervised on s.d.-scaled targets while its sum was supervised in raw
+    units (confounds 3B/3E G-vs-D). Next per table: analytical screening rule
+    for slackening rows. stage4a3-economic-events.md §8.
   - **Stage 4A.2 closed; 4A.3 drafted (2027-01-01):** hard active-set
     reconstruction closed. Theory note stage4a3-economic-events.md: entity
     targets e_i = y_i s'_i, f_k = r_k±·movement (exact weights, linear
