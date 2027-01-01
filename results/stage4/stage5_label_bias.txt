@@ -1,0 +1,5 @@
+all down children (top-3)    n= 238200 g med 0.314 mean 0.367 | other share 0.521 col share 0.478 | depth 11 nF 138 | A-3 rank0 0.33 | SB3-traj 0.50 | late-search 0.50
+chosen-candidate down        n=  79400 g med 0.336 mean 0.390 | other share 0.521 col share 0.478 | depth 11 nF 138 | A-3 rank0 0.72 | SB3-traj 0.50 | late-search 0.50
+matched (entity labels)      n=  39380 g med 0.323 mean 0.376 | other share 0.523 col share 0.476 | depth 10 nF 141 | A-3 rank0 0.72 | SB3-traj 0.50 | late-search 0.20
+chosen, unmatched            n=  40020 g med 0.350 mean 0.403 | other share 0.520 col share 0.480 | depth 12 nF 135 | A-3 rank0 0.72 | SB3-traj 0.50 | late-search 0.79
+non-chosen (aggregate only)  n= 158800 g med 0.303 mean 0.356 | other share 0.521 col share 0.478 | depth 11 nF 138 | A-3 rank0 0.14 | SB3-traj 0.50 | late-search 0.50

@@ -1405,6 +1405,16 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **Stage 5 design (2027-01-01, stage5-economic-transition.md; not trained):**
+    asymmetric economic transition model EW (up: G-rel2 aggregate; down:
+    entity heads on priced rows + 48 pressure-filtered columns, conditioned
+    on the latent child state, weighted by exact y / |r|) vs matched direct
+    pooled predictor DP (same features) and EW-agg (no entity labels).
+    Entity labels: 39,380 matched chosen down children (16.5%; early-search,
+    72% A-3 top-1) → auxiliary only; primary supervision = unbiased
+    aggregates for all six children. Est. training ~1–1.5 h CPU; inference
+    EW ~1.1–1.3 ms. Claims 1–3 with stop rules; fresh solver seeds
+    750500–750507. Tests: 534 pass, 2 known failures.
   - **Final sprint S1–S3 (2027-01-01; final-sprint.md):** S1 G-rel2 (fixed
     component units): components calibrated (other-rows MAE 0.156→0.050) but
     decisions unchanged (17.8% thr, not attributed vs C-rel); D2 O4 with G-rel2

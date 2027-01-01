@@ -1,0 +1,198 @@
+# Stage 5 — asymmetric economic transition model: architecture, data feasibility, runtime, pre-registration (DRAFT for review; nothing trained)
+
+1 January 2027. This is the final world-model architecture investigation
+(user decision). The inference budget is a **deployment criterion**, not a
+prerequisite for testing scientific impact. The solver-quality gates are
+unchanged.
+
+## 1. Architecture
+
+**Shared inputs per candidate j**, computed once per parent, as in G-rel2
+and C-rel:
+- A-3's 277 inputs X_j, reused from A-3's own call;
+- 18 StructCache features;
+- for the down child only, the analytical **replacement pressure**
+  (final sprint S2, variant b):
+
+      d = [x_j a_j − s]₊
+      q_k = (Aᵀd)_k (u_k − x_k) / (0.01 + r_k⁺)   (k ≠ j; nonbasic and fractional)
+      p = A q
+
+**Arm EW — economic world model (the proposed model).**
+- **Candidate transition (shared with G-rel2):**
+  - s_j = ReLU(W_e [X_j, shared]);
+  - s′_{j,d} = LN(s_j + T₂ ReLU(T₁[s_j, e_d] + T_φ φ_d)).
+  - This is the action-conditioned latent state of the imagined child.
+- **Up child (aggregate):**
+  - the decoder on s′_{j,up} gives three nonnegative components in **raw
+    gain units** (own rows, other rows, R⁺ + R⁻), as in G-rel2;
+  - ĝ_up = Σ components.
+- **Down child (entity-level economic transition):**
+  - *Row entities:* all positively priced rows i ∈ P (about 141).
+    - Features: y_i, s_i, row degree, incident_ij, p_i, d_i, x_j, plus an
+      8-dim projection of s′_{j,down} (the imagined state conditions every
+      entity).
+    - Head: MLP 16 → 32 → 1 with softplus, giving the predicted child slack
+      ŝ′_i; ê_i = y_i ŝ′_i (exact parent price weight).
+  - *Column entities:* the top 48 columns by q_k.
+    - Features: r_k, x_k, q_k, (Aᵀd)_k, u_k − x_k, |a_k ∩ a_j|, x_j, plus
+      the 8-dim state projection.
+    - Head: MLP 16 → 32 → 1 with sigmoid × (u_k − x_k), giving the predicted
+      movement m̂_k; f̂_k = |r_k| m̂_k (exact reduced-cost weight).
+  - *Remainder:* a softplus scalar from s′_{j,down} for contributions
+    outside the 48 selected columns. S2 shows about 14% of column gain
+    falls outside a K = 64 reduced-cost filter.
+  - ĝ_down = Σ_{i∈P} ê_i + Σ_k f̂_k + remainder.
+- **Controller:** the exact floored product over A-3's top-3, then
+  selective override with τ chosen on the selection set (as in Stage 3E).
+
+**Arm DP — matched direct predictor (identical information, no transition
+and no economic aggregation).**
+- The same per-entity feature vectors, **without** the s′ projection,
+  passed through the same per-entity MLP trunk (16 → 32).
+- Pooled by a y/|r|-weighted sum and by a mean (Deep Sets).
+- Concatenated with [X_j, shared] and fed to a C-rel-style head predicting
+  (m, a) per candidate, i.e. directional log-gains directly.
+- Parameter count matched to EW within ±10%.
+- It sees every number EW sees. It lacks:
+  - (i) the action-conditioned latent transition;
+  - (ii) the structured per-entity physical prediction weighted by exact LP
+    prices.
+
+**Arm EW-agg — selection-bias ablation.** EW trained **without**
+entity-level labels, with aggregate supervision only (§2).
+
+**Reference arms (no retraining):** A-3, C-rel, G-rel2.
+
+## 2. Training data and selection bias
+
+**Available (saved data, no new solves):**
+
+| Label | Scope | Count (training 1600–1639) | Selection |
+|---|---|---|---|
+| total gain g, all 6 children | every parent, all top-3 candidates | 79,400 parents × 6 | **unbiased** (all probed children) |
+| aggregate components (own rows, other rows, R⁺ + R⁻), all 6 children | same | same | **unbiased** |
+| entity labels e_i, f_k (from the matched child's stored x′) | matched **chosen**, **processed** down children | **39,380** of 238,200 down children (16.5%) | **biased** |
+
+**Measured bias** (`results/stage4/stage5_label_bias.txt`):
+- Matched children are **all chosen candidates** (72% are A-3's top-1,
+  against 33% of all down children).
+- They are **early in the search**: 20% come from the second half of
+  recorded nodes, against 50%. Later children were often not processed
+  before the node limit.
+- Gains are similar (median 0.323 vs 0.314 for all down children), and so
+  are component shares (other rows 0.52 / columns 0.48 in every subset).
+
+**Handling:**
+1. **The primary supervision is unbiased.** EW's down-side entity
+   predictions are trained through their **sums**:
+   - Σ_{i non-incident} ê_i ↔ stored "other rows";
+   - Σ_{i incident} ê_i ↔ stored "own rows";
+   - Σ f̂ + remainder ↔ stored R⁺ + R⁻.
+
+   The total ĝ_down ↔ g, for all six children of every parent. The relative
+   (centred log-product) loss is applied over all candidates, as in 3E.
+2. **Entity labels are auxiliary only** (weight λ_ent = 0.3, fixed): a
+   per-entity Huber loss on ŝ′_i and m̂_k for matched children only. EW-agg
+   removes this term. EW vs EW-agg measures what the biased labels add.
+3. **All claims are evaluated on unbiased targets:**
+   - aggregate components and gains for all children;
+   - solver runs on fresh instances.
+   - Entity-level metrics are reported as "matched, chosen, early-search
+     children only".
+4. As a check, the covariate shift is reported (candidate rank, search
+   position) for the entity-loss subset against all children.
+
+**Feature extraction:**
+- Recomputed on the fly from stored parent states (par_x, par_y, par_rc,
+  par_bits) and A.
+- About 0.5–1 ms per parent for six children (S3: roughly 0.9 ms
+  in-solver), so about 1–2 min per epoch on 4 CPUs.
+- The entity feature tensor is not stored (it would be about 1.3 GB).
+
+## 3. Expected runtime
+
+**Training (cloud CPU, estimates):**
+- 79,400 parents × about 570 entities (3 × [141 + 48]) per epoch, plus 3
+  up-child aggregates.
+- 32-wide entity MLPs: about 2–4 min per epoch per run including feature
+  extraction.
+- At most 20 epochs with patience 4. Earlier arms peaked in epochs 0–3, so
+  expect about 5–10 epochs.
+- 3 arms × 3 seeds = 9 runs at about 20–40 min each on 4 workers: **about
+  1–1.5 h**.
+
+**Inference (deployment criterion)** — S3 in-solver measurement, untrained,
+same shapes:
+- entity pipeline without up pressure: 0.89–0.96 ms;
+- plus StructCache: 0.13 ms;
+- plus the up aggregate head: about 0.19 ms.
+- **EW ≈ 1.1–1.3 ms** per deep node. **DP ≈ 1.0–1.2 ms** (same features,
+  pooling head).
+- Both exceed the 0.5 ms target, and it is charged in full in the
+  equal-wall-time claim.
+
+**Solver confirmation:**
+- 8 fresh instances × {A-3, EW + τ, DP + τ, C2SB3} × 2,000 nodes: about
+  1 h.
+- Equal-wall-time (300 s) only if claim 2 passes: about 1.5 h.
+
+## 4. Pre-registration (draft; frozen after review, before training)
+
+- **Splits:** train 1600–1639; selection 1640–1644 (early stopping, τ);
+  offline report 1645–1649. The report set has been inspected before, so it
+  is labelled **exploratory**.
+- **Solver confirmation:** fresh seeds **750500–750507** (unused).
+- **Fixed settings (no hyper-parameter search):**
+  - 3 seeds per arm;
+  - λ_ent = 0.3, component β = 0.3, state projection 8, entity MLP
+    16 → 32 → 1;
+  - K_col = 48, ε = 0.01;
+  - Adam 1e-3, batch 128 parents, ≤ 20 epochs, patience 4;
+  - early stopping on selection argmax regret.
+
+**Claim 1 — transition prediction** (offline, all children, unbiased
+targets; EW vs DP, 3-seed means per report instance). Both required:
+- (a) **down-child** centred log-gain error: EW lower than DP by ≥ 5%, on
+  ≥ 4/5 instances;
+- (b) **down-child global-component error** (other rows, columns): EW
+  lower than DP's matched linear probe of its pooled representation by
+  ≥ 5%, on ≥ 4/5 instances.
+- Reported, not gated: entity-level gain-weighted recall@32 of EW's ê
+  against the pressure-only score. On matched children only (biased).
+
+**Claim 2 — independent branching improvement.**
+- *Offline* (report set, thresholded net, 3E §18.6 rules), all of:
+  - EW net > 0;
+  - EW − DP ≥ 0.10 × max(DP, 0);
+  - EW > DP on ≥ 4/5 instances.
+- *Solver* (fresh seeds, unchanged gates):
+  - EW + τ vs A-3: Δ LB ≥ +0.35 at 1,000 nodes;
+  - > 0 on ≥ 6/8 instances;
+  - mean > 0 at matched ordinary LP work.
+- **World-model attribution** additionally requires EW + τ > DP + τ at
+  1,000 nodes on ≥ 6/8 instances.
+- EW vs EW-agg is reported to show what the biased entity labels add.
+
+**Claim 3 — equal-wall-time efficiency** (only if claim 2's solver gate
+passes):
+- 300 s equal wall time, inference included, against A-3 and A3dive on the
+  same 8 fresh instances;
+- LB, primal gap and primal integral as in the hard-tier protocol.
+- 0.5 ms is the deployment target, with measured cost reported.
+
+**Stop rules:**
+- If claim 1 fails, no solver runs. The result is reported as "no
+  transition-prediction advantage".
+- If claim 2's offline part fails, no solver runs.
+- The gates are not changed after training.
+
+## 5. What is reused
+
+- Stage 3A data: 50 instances, parent states, top-3 gains and components.
+- Stage 4A.1/4A.2 matching code (entity labels).
+- S2 pressure code and S3 vectorised feature code (shared between training
+  and the deployed hook).
+- Stage 3E controller, τ selection and analysis scripts.
+- The Stage 3E/Step 2 solver integration (`s3e_` rerank hook) generalises
+  to the new arms.

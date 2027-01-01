@@ -82,3 +82,14 @@ are unchanged.
   Corrected to "unestablished"; the verdict is unchanged.
 - **BLAS thread oversubscription** in a Stage 4A.1 analysis script. Fixed
   with `bnb_wm.threads.limit()`; it affected run time only.
+
+## Final world-model investigation (in preparation)
+
+`stage5-economic-transition.md`: an asymmetric economic transition model.
+- Up children: aggregate. Down children: entity-level with replacement
+  pressure.
+- Compared against a matched direct predictor given identical information.
+- Three separated claims; selection bias of entity labels quantified and
+  handled through unbiased aggregate supervision.
+- Awaiting review before training. Test suite at preparation time: 534
+  pass, 2 known failures (`tests/test_dataset.py`).
