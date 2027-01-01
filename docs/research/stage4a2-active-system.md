@@ -272,3 +272,77 @@ bound tolerates.
   parent are matched (coverage reported).
 - Caveat: selected, processed branches only. This does **not** establish
   counterfactual ranking accuracy across candidates.
+
+## 8. Results of Q1–Q3 (2027-01-01; exploratory)
+
+Scripts: `tools/stage4a2_checks.py` → `results/stage4/stage4a2_raw.json`
+(31 MB, not committed; regenerable in about 8 min) and
+`tools/stage4a2_report.py` → `results/stage4/stage4a2_report.txt` /
+`stage4a2_summary.json`.
+
+Sample: 4,000 matched pairs, 1,000 per side × trajectory, from 88,609
+available.
+
+**Q1 — geometry:** well-conditioned, usually square, never rank-deficient.
+
+| System | Square | Full rank | cond (square) median / p90 / max |
+|---|---|---|---|
+| parent A[P, F] | 88.2% | 100% | 231 / 465 / 9,114 |
+| parent A[T, F] | 70.9% | 100% | 232 / 463 / 9,114 |
+| child A[P, F] | 84.0% | 100% | 230 / 452 / 2,851 |
+| child A[T, F] | 64.3% | 100% | 237 / 465 / 2,851 |
+
+- Medians |T|, |P|, |F| = 142 / 141 / 141 (parent) and 139 / 138 / 138
+  (child).
+- |P| < |T| (row dual degeneracy) in 21% of parents and 24% of children.
+
+**Q2 — structural compression:** the operator view is confirmed.
+- Columns: 123 retained, 15 entering, 18 leaving (medians).
+- Priced rows: 119 retained, 19 entering, 21 leaving.
+- Balance ‖A_{:,F_s}ᵀΔy‖∞: median 1.2e-7 (float32 level). Proposition 4
+  holds.
+- **Null-space dimension: median 37 (IQR 31–42)** out of |U| ≈ 160, in line
+  with the 40–50 estimate.
+- On parent-fractional columns, Δr sits **entirely on leaving columns**
+  (median share 1.000; about 18 nonzeros).
+- But those are only **2.6%** of the all-column ‖Δr‖₁. Most reduced-cost
+  change is on nonbasic columns outside F_p. It is sparse in
+  F-coordinates, not in general.
+
+**Q3 — error sensitivity:** hard reconstruction is brittle. Failures count
+as 0.
+
+| Case | Reconstructs | Negative prices before repair | Mean R | R > 50% |
+|---|---|---|---|---|
+| true active set (k = 0) | 84.0% | 0% | 0.840 (R = 1.000 when it reconstructs) | 84.0% |
+| 1 row swap | 82.7% | 99.3% | 0.031 | 3.4% |
+| 1 column swap | 82.1% | 95.3% | 0.100 | 10.8% |
+| 1 combined error | 82.3% | 97.4% | 0.065 | 6.9% |
+| 1 missed transition | 42.6% | 85.5% | 0.124 | 13.4% |
+| 2 errors (row / col / comb / missed) | — | ≥ 96% | 0.001 / 0.017 / 0.007 / 0.079 | ≤ 8.5% |
+| ≥ 5 errors, any type | — | ≈ 100% | ≈ 0.000 | ≈ 0% |
+
+- Median and lower-quartile R are 0.000 for every error case.
+- After clipping, the fractional-balance residual is 0.3–12 (against 6e-15
+  for the true set). Clipping destroys the balance, as anticipated.
+- **The true active set fails in 16% of pairs (25% of up children).** The
+  spec's failure rule treats systems with more priced rows than fractional
+  columns as failures. Those cases need the tight/zero-priced rows and
+  degenerate basic columns from the full basis, so P and F alone are not a
+  complete state description.
+- Column errors are somewhat less destructive than row errors (1 error:
+  0.100 vs 0.031 mean R); both collapse by k = 2.
+- Side and trajectory give the same picture.
+- Sibling product (92 parents with both children sampled): k = 0 mean 0.64
+  (reconstruction failures); any single error gives about 0.00–0.01.
+
+**Decision (user's table):**
+- "One or two errors destroy nearly all recovery" → **drop hard active-set
+  reconstruction.**
+- Secondary: "true active sets frequently fail reconstruction" (16%) means
+  the representation needs the full basis (T, degenerate columns), not just
+  (P, F).
+- Still open (user): continuous or probabilistic active-set
+  representations. The structure they would exploit is real (null dimension
+  about 37, Δr supported on leaving columns). The exactness the hard route
+  relies on is what breaks.

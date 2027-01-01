@@ -1405,6 +1405,15 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **Stage 4A.2 Q1–Q3 (2027-01-01, saved matched pairs):** active systems
+    well-conditioned (cond median ~230), full rank, square 84–88% (A[P,F]).
+    Operator structure confirmed: null-space dim median 37; Δr on parent
+    fractional columns only on leaving columns (but 2.6% of all Δr).
+    Reconstruction from the true child active set is exact (R=1) where it
+    applies (84%), but ONE row/column error drops mean recovery to 0.03–0.12
+    (>95% negative prices); ≥2 errors ≈ 0. Hard active-set reconstruction
+    dropped; probabilistic/continuous variants remain open.
+    stage4a2-active-system.md §8.
   - **Stage 4A.2 theory (2027-01-01, stage4a2-active-system.md):** the λ→0
     candidate direction is B⁻¹'s row for x_j; it removes fractional
     interference (slope x_j / 1−x_j > 0) but its kink walk is the long-step
