@@ -1405,6 +1405,14 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **Stage 4A.2 theory (2027-01-01, stage4a2-active-system.md):** the λ→0
+    candidate direction is B⁻¹'s row for x_j; it removes fractional
+    interference (slope x_j / 1−x_j > 0) but its kink walk is the long-step
+    dual ratio test = the Stage 2A tableau penalty, already measured at ~1/120
+    of the gain. Obstacle = finite movement (~99 dual pivots per child).
+    New: Δy is dense in rows but Δr_F is supported only on columns leaving F;
+    intrinsic dimension ≈ active-set change (~40–50); y_c = exact solve given
+    the child active set. Proposed saved-data checks Q1–Q3 await approval.
   - **Stage 4A.1 checks (2026-12-31, saved data):** (1) degeneracy hypothesis
     refuted — at-bound zero-reduced-cost columns ≈ 0; the entire slope deficit
     is the fractional-sibling penalty (removing it restores slope ~100%).

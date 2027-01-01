@@ -1,0 +1,197 @@
+# Stage 4A.2 — active-system geometry and structured response compression (theory; no runs)
+
+1 January 2027. Follows the Stage 4A.1 checks
+(`stage4a1-reformulation.md` §10). Direct dual prediction and Stage 4B are
+on hold. This note separates what theory settles from what needs saved
+data, and proposes no parameter sweeps and no collection.
+
+Notation:
+- Parent in equality form with row surpluses.
+- Optimal basis B of size m = 500.
+- P: positively priced rows. F: fractional columns. T: tight rows whose
+  surplus is nonbasic (P ⊆ T).
+- x is the parent primal; Δy = y_c − y_p for a child c.
+
+## 1. When is M = A[P, F] square and nonsingular? (theory)
+
+In a vertex solution every fractional column is basic. Basic slots are
+filled by F, the surpluses of non-tight rows, and possibly primal-degenerate
+basic structurals or tight-row surpluses. So
+
+    m = |F| + |basic surpluses| + |degenerate basic others|,
+
+and the nonbasic surpluses T satisfy |T| = |F| + |degenerate basic others|.
+
+- **Proposition 1.** If the basis is F ∪ {surpluses of rows ∉ T} (no
+  degenerate basic structurals), then after permutation B = [A_{:,F}  −I_{·,∉T}],
+  so |det B| = |det A[T, F]| ≠ 0. **A[T, F] is square and nonsingular
+  automatically**, because B is a basis.
+- If in addition y_i > 0 on every row of T (no dual degeneracy on rows),
+  then T = P and M = A[P, F] is that matrix.
+- Otherwise |P| < |T|. The correct square system is A[T, F], and the rows
+  in T \ P carry the sign constraint p_i ≥ 0.
+- The smoke parents (135/135, 161/161, 122/121) suggest the square case
+  dominates. The *frequency* and the *conditioning* are data questions
+  (§6, Q1).
+
+## 2. The unregularised direction is the Stage 2A tableau estimate (theory)
+
+- **Proposition 2.** In the Proposition 1 case, p_j = A[T, F]^{−T} e_j
+  equals the row of B⁻¹ for basic x_j, restricted to T (it is zero on rows
+  with basic surpluses). So h_F = −e_j: every sibling fractional reduced
+  cost is unchanged.
+- With Check 1's decomposition:
+  - slack penalty = 0 (p lives on tight rows);
+  - fractional penalty = 0;
+  - degenerate-bound penalty ≈ 0 (Check 1);
+  - so **s₀ = x_j (down) and 1 − x_j (up), always positive.**
+- This confirms the user's hypothesis as far as the *slope* goes.
+  Regularisation (λ = 0.1) destroyed an exact cancellation.
+- **Proposition 3.** Along y_p + α p_j, D_c is the dual of the one-row
+  fractional knapsack over nonbasic movements priced by reduced cost.
+  - Each binary column contributes a reduced-cost breakpoint with finite
+    capacity (a *bound flip*: the slope drops, movement continues).
+  - Each surplus contributes a breakpoint with infinite capacity (a priced
+    row's y reaches 0: the ray must stop, a true pivot).
+  - The kink walk to the first non-positive slope is therefore the
+    **long-step (bound-flipping) dual ratio test**: the first iteration of
+    dual simplex on the child. Its value is the Driebeek–Tomlin penalty
+    with bound flipping.
+  - That is exactly `NeuralBnBSolver._tableau_gains`
+    (`bnb_wm/solver/neural_bnb.py`, one-row knapsack over nonbasic
+    movements).
+- **It has already been measured (Stage 2A, 2026-12-30):**
+  - always a valid lower estimate (768/768);
+  - median ≈ e^{4.77} ≈ **120× smaller than the true gain**;
+  - ranks like SB3 on only 42% of nodes;
+  - captures −4.9% of A-3's top-3 regret;
+  - 15 ms for the top-3 with a dense LU.
+- **Consequence:**
+  - With λ = 0.1 the ray fails at the slope.
+  - With λ → 0 it has the right slope but stops after about 1/120 of the
+    gain, at the first non-flippable breakpoint.
+  - The obstacle is **finite movement**: the child needs a pivot sequence,
+    not a better first direction. No new direction experiment is needed.
+    Both ends are already measured.
+- Conditioning matters for speed and stability, not for this conclusion.
+
+## 3. Three kinds of compression, settled or bounded by theory
+
+**(a) Coordinate sparsity — settled (no).** Check 2: about 160 rows change;
+copying up to 50 of them recovers 0%.
+
+**(b) Algorithmic compression — exists, but it is long.**
+- In dual simplex each iteration t moves y along a row ρ_t of the current
+  B_t⁻¹ by a step α_t, and B_{t+1} = B_t + rank-one update
+  (Sherman–Morrison / product form). So
+
+      Δy = Σ_{t=1}^{K} α_t ρ_t.
+
+- The Stage 3A probes, warm-started from the parent basis, averaged
+  **K ≈ 99 iterations per child** (14.5 ms).
+- The compact generator is dual simplex itself, about 99 sequential
+  pivots, each with a combinatorial ratio test (an argmin over
+  breakpoints).
+- Span dimension ≤ K ≈ 99 against about 160 rows. That is not low rank in
+  any useful sense.
+
+**(c) Operator-coordinate sparsity — a real structure (new here).**
+- **Proposition 4.** For a feasible, finite child with optimal (x_c, y_c),
+  every column fractional in both parent and child has zero reduced cost in
+  both, so
+
+      A_{:, F ∩ F_c}ᵀ Δy = 0      (and Δr_i = 0 for i ∈ F ∩ F_c).
+
+- Δy lives on rows P ∪ P_c (about 141 + 19 ≈ 160) and must satisfy
+  |F ∩ F_c| homogeneous equations (about 115; Stage 3A turnover).
+- **Its intrinsic dimension is at most |P ∪ P_c| − rank(A[P ∪ P_c, F ∩ F_c]),
+  roughly 40–50.** That is the size of the *active-set change*: columns
+  leaving or entering F and rows leaving or entering P (Check 2: 22 + 19
+  row changes).
+- Equivalently, in reduced-cost coordinates Δr_F = −A[·, F]ᵀ Δy is
+  **supported only on F \ F_c** (columns that leave the fractional set),
+  about 15–25 entries, although Δy is dense in row coordinates.
+- **Dense price movement is generated by a sparse structural change.**
+  This is the compact mechanism the user anticipated. It is the operator
+  view: Δy = (coupling operator)⁻ᵀ × (sparse structural disturbance).
+
+**Proposition 5 (exact reconstruction from the active set).**
+- Given the child's active structure (P_c, F_c) and its fixed-at-bound
+  columns, y_c solves the square system A[P_c, F_c]ᵀ y = c_{F_c} (or a
+  least-squares system if there is degeneracy).
+- So **y_c is a deterministic function of a discrete object**, the child
+  active set, plus one linear solve.
+- The rows changing (about 40) and the columns changing (about 35) are the
+  only learned content. The linear algebra is exact.
+
+## 4. Candidate architecture this suggests (not yet justified)
+
+**Imagine the successor's active structure; compute its prices exactly.**
+1. For each candidate side, a model predicts the child's active-set
+   *change*: rows entering/leaving P and columns entering/leaving F,
+   conditioned on (j, d) and the parent state. This is the world-model
+   content: a discrete transition of the optimisation structure.
+2. Exact mechanics: solve A[P̂_c, F̂_c]ᵀ y = c_{F̂_c} by a rank-k update of
+   the parent factorisation, with k about 40 (Woodbury: O(|P|k + k³)
+   after factor reuse), then project ŷ ≥ 0.
+3. D_c(ŷ) − v_p is a **valid lower bound** for any prediction (weak
+   duality). The Set Cover repair gives the upper end.
+
+Why it could beat direct SB prediction:
+- the target is structural and checkable;
+- balance on the surviving fractional face is enforced exactly (the
+  failure mode of Check 2's copying);
+- errors degrade a certified bound instead of producing an arbitrary
+  score.
+
+Why it may fail:
+- about 40 row changes plus about 35 column changes is a large
+  combinatorial target;
+- one wrong entering row can unbalance the system, in the same way copying
+  did;
+- the solve plus projection costs about 0.1–0.3 ms per child dense, so six
+  per node is over budget without factor reuse (unmeasured).
+
+It stays a hypothesis until §6 Q3 shows how many active-set errors the
+bound tolerates.
+
+## 5. What theory settles vs what needs saved data
+
+| Question | Settled by theory? | Status |
+|---|---|---|
+| When is M square and nonsingular? | Yes (Prop. 1: whenever the basis is F ∪ surpluses; T = P without row dual degeneracy) | frequency and conditioning need data (Q1) |
+| Does regularisation explain the 4A slope failure? | Yes (Prop. 2: λ → 0 gives s₀ = x_j or 1 − x_j > 0) | — |
+| Does removing interference give meaningful finite movement? | Yes, **no** (Prop. 3 = Stage 2A penalty, already measured at about 1/120 of the gain) | no new run |
+| Transition complexity | Bounded: K ≈ 99 dual pivots per child (logged) | per-child counts not stored |
+| Coordinate / low-rank compression | Coordinate: settled no. Span of K ≈ 99 pivots: not low rank | — |
+| Operator-coordinate compression | Prop. 4: dimension ≲ active-set change (about 40–50) | size and dual-bound value need data (Q2, Q3) |
+
+## 6. Proposed saved-data checks (need approval; 1600–1644 matched pairs from Stage 4A.1; no solves of new LPs, no training, no sweeps)
+
+- **Q1 — active-system shape.**
+  - Per parent: |P|, |T| (tight rows), |F|, rank and condition number of
+    A[T, F].
+  - The share of parents in the Proposition 1 case.
+  - Minutes of CPU.
+- **Q2 — operator-coordinate sparsity.**
+  - Per matched pair: verify A_{:, F ∩ F_c}ᵀ Δy ≈ 0.
+  - Report the share of ‖Δr_F‖₁ on F \ F_c, the number of nonzeros of
+    Δr_F, and the observed active-set change sizes (rows ± and columns ±).
+  - F_c comes from the matched child's stored x.
+- **Q3 — how accurate must an active-set prediction be?**
+  - Reconstruct y_c from the true (P_c, F_c) by the Proposition 5 solve.
+    Sanity: dual-bound recovery ≈ 1.
+  - Then corrupt k of the true changes (k = 1, 2, 5, 10; random
+    entering/leaving flips; 5 draws each), re-solve, project ŷ ≥ 0, and
+    report the dual-bound recovery R(k).
+  - Also report the "parent structure only" baseline (k = all changes
+    missed).
+  - Dual-bound recovery is the measure (not variance explained), per the
+    user's caution.
+  - **Go/no-go:** if R(1) or R(2) already collapses near 0, the
+    active-set route is as brittle as coordinate copying and should be
+    dropped. If R stays high for a few errors, §4 becomes a candidate for a
+    pre-registered design.
+- Cost: matched pairs only; one dense |P| ≈ 160 solve per reconstruction
+  (sub-ms). Instance-level reporting. No pooling of row identities across
+  instances.
