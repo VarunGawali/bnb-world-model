@@ -1,0 +1,15 @@
+Stage 6 feasibility — information in frozen EW beyond DP (forward passes + linear probes; no training)
+
+T1 — LOIO ridge R² of DP's centred log-product residual (selection instances; mean over instances, then seeds):
+  DP h                                     -0.0256   (seeds -0.0514, -0.0154, -0.0102)
+  DP h + EW states                         -0.0469   (seeds -0.0565, -0.0334, -0.0507)
+  DP h + EW predictions                    -0.0246   (seeds -0.0450, -0.0186, -0.0100)
+  DP h + EW states + predictions           -0.0462   (seeds -0.0545, -0.0331, -0.0512)
+  DP h + random (same width as states)     -0.0499   (seeds -0.0563, -0.0509, -0.0426)
+
+T2 — corr(DP centred error, EW centred error), selection: 0.878
+
+T3 — ensemble L_DP + w(L_EW − L_DP), w chosen on selection; unrestricted recovery on report (exploratory):
+  seed 0: w = 0.00; DP 44.3%, EW 20.1%, ensemble 44.3%
+  seed 1: w = 0.05; DP 44.7%, EW 22.2%, ensemble 45.0%
+  seed 2: w = 0.00; DP 44.2%, EW 21.1%, ensemble 44.2%

@@ -99,3 +99,13 @@ are unchanged.
 - **Positive, non-pre-registered:** the new LP-entity information lifts a
   direct predictor from 17.4% (C-rel) to 44.6% offline recovery.
 - Test suite: 534 pass, 2 known failures (`tests/test_dataset.py`).
+
+## World-model-assisted training (Stage 6 feasibility)
+
+- Frozen EW representations and predictions carry no linearly detectable
+  information about DP's errors: no better than random features of the
+  same width.
+- EW's and DP's errors are 0.88 correlated, and an optimal ensemble adds
+  ≤ 0.3 points.
+- A matched, inference-identical design with sham-teacher controls is
+  drafted but not run (`stage6-wm-assisted-training.md`).

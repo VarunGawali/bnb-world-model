@@ -1405,6 +1405,13 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **Stage 6 feasibility (2027-01-01, stage6-wm-assisted-training.md; no
+    training):** frozen EW carries no linearly detectable information about
+    DP's candidate-relative errors (LOIO R²: EW states −0.047 ≈ random
+    features −0.050; DP h alone −0.026); EW/DP centred errors correlate 0.88;
+    optimal EW/DP ensemble adds ≤ 0.3 pts (DP 44.3–44.7%). Low prior for
+    world-model-assisted training; matched 5-arm design (DP0, DP-GT, DP-EW,
+    shuffled and random teachers) drafted, not run.
   - **Stage 5 RESULT (2027-01-01): EW FAILS; investigation closed (no solver
     runs).** Offline (report, exploratory): EW 21.4% recovery vs matched
     direct DP 44.6% (C-rel 17.4%); EW worse than DP on 1a (−11.9%), 1b
