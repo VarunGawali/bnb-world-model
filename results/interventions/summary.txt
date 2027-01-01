@@ -1,0 +1,60 @@
+medium mean lift, 5 roots
+overlap 2 violations incl repeats 18 mean best pool lift 0.01977
+overlap 3 violations incl repeats 0 mean best pool lift 0
+overlap 4 violations incl repeats 0 mean best pool lift 0
+overlap 5 violations incl repeats 0 mean best pool lift 0
+random 2 violations incl repeats 0 mean best pool lift 0
+random 3 violations incl repeats 0 mean best pool lift 0
+random 4 violations incl repeats 0 mean best pool lift 0
+random 5 violations incl repeats 0 mean best pool lift 0
+first 0.45336
+best 0.52082
+batch 0.52969
+mean nnz 999.9666666666667 max weaker-child shortfall 5.6599328303263974e-05
+search mean lift by round [0.45339, 0.56222, 0.81523, 0.88684] mean total iters 837.8
+cuts mean lift by round [0.45336, 0.49505, 0.53745, 0.55845] mean total iters 1959
+cut wins 0
+60 children: mean iterations, mean ms, median paired ms saved vs parent, time wins
+parent 99.25 13.517 0.0 0
+dantzig 316.75 26.16 -11.899 0
+devex 183.483 16.229 -2.535 8
+8 91.25 12.305 1.143 49
+32 67.25 10.216 3.444 59
+final 0 1.725 12.1 60
+perfect edge choice mean iters 99.25
+sensitivity: count, mean iterations, median ms saved, time wins, mean ms saved, roots ahead
+parent 60 99.25 0.0 0 0.0 0
+prefix 60 67.25 2.793 60 2.964 5
+1 60 77.33 0.868 44 0.769 5
+2 60 87.03 -0.148 27 -0.078 3
+5 60 99.23 -1.102 14 -1.264 0
+hard mean lift, 5 roots
+overlap 2 violations incl repeats 2 mean best pool lift 8.3e-05
+overlap 3 violations incl repeats 0 mean best pool lift 0
+overlap 4 violations incl repeats 0 mean best pool lift 0
+overlap 5 violations incl repeats 0 mean best pool lift 0
+random 2 violations incl repeats 0 mean best pool lift 0
+random 3 violations incl repeats 0 mean best pool lift 0
+random 4 violations incl repeats 0 mean best pool lift 0
+random 5 violations incl repeats 0 mean best pool lift 0
+first 0.34771
+best 0.41868
+batch 0.43554
+mean nnz 2000 max weaker-child shortfall 0.00012020762772380067
+search mean lift by round [0.34778, 0.59477, 0.74408, 0.86419] mean total iters 1841.2
+cuts mean lift by round [0.34771, 0.42661, 0.46707, 0.49963] mean total iters 3586.6
+cut wins 0
+60 children: mean iterations, mean ms, median paired ms saved vs parent, time wins
+parent 223.967 91.179 0.0 0
+dantzig 1030.967 256.056 -151.992 0
+devex 482.383 123.531 -33.319 2
+8 215.967 89.238 2.99 42
+32 191.967 81.883 8.343 57
+final 0 10.884 76.682 60
+perfect edge choice mean iters 223.96666666666667
+sensitivity: count, mean iterations, median ms saved, time wins, mean ms saved, roots ahead
+parent 60 223.97 0.0 0 0.0 0
+prefix 60 191.97 8.142 57 7.621 5
+1 60 205.67 -3.259 20 -3.644 0
+2 60 206.82 -4.989 18 -4.41 0
+5 60 230.02 -8.16 11 -10.252 0

@@ -2647,3 +2647,5 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
 - 2026-12-31 — [Comparative branch-response review](research/comparative-branch-response.md). Distinguished achievable override gain from the oracle, derived an A-3-relative loss and a directional dual-price query. Literature and theory only. Stage 3C remains on hold.
 
 - 2026-12-31 — [Mechanics of LP reoptimisation](research/optimisation-mechanics.md). Reviewed five approaches after Stage 3E. Derived a dual-direction rejection rule, an active-column price query and a feasible Set Cover repair. Proposed a saved-data screen only. No runs or solver changes.
+
+- 2027-01-01 — [Intervention research and designs](research/intervention-design.md). Exploratory HiGHS screens on five medium and five hard development roots. Four split-cut rounds lost to four best-bound expansions on 10/10. Restricted uniform q=3–5 subsets found no violations. An oracle 32-pivot basis saved time before acquisition cost, but reverting one balanced pair lost 3.64 ms on hard on average. No training or production changes. Next gates are nonuniform CG feasibility and realistic deep-node basis costs.
