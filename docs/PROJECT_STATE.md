@@ -1405,6 +1405,15 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **Stage 5 RESULT (2027-01-01): EW FAILS; investigation closed (no solver
+    runs).** Offline (report, exploratory): EW 21.4% recovery vs matched
+    direct DP 44.6% (C-rel 17.4%); EW worse than DP on 1a (−11.9%), 1b
+    (−10.7%), turnover (−3.9%), net (0/5). Entity labels add +0.001;
+    residual share 0.15; shuffling latent states collapses EW (−88%).
+    Separate positive, non-pre-registered finding: the new LP-entity /
+    replacement-pressure information lifts a direct predictor to 44.6%
+    offline (DP); any solver test of DP needs its own pre-registration.
+    stage5-economic-transition.md §7.
   - **Stage 5 design (2027-01-01, stage5-economic-transition.md; not trained):**
     asymmetric economic transition model EW (up: G-rel2 aggregate; down:
     entity heads on priced rows + 48 pressure-filtered columns, conditioned

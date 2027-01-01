@@ -91,5 +91,11 @@ are unchanged.
 - Compared against a matched direct predictor given identical information.
 - Three separated claims; selection bias of entity labels quantified and
   handled through unbiased aggregate supervision.
-- Awaiting review before training. Test suite at preparation time: 534
-  pass, 2 known failures (`tests/test_dataset.py`).
+- **Result:** EW failed every pre-registered claim against its matched
+  direct control DP (offline recovery 21.4% vs 44.6%). The architecture
+  investigation is closed with no solver runs.
+  - No independent structured world-model contribution within the tested
+    design.
+- **Positive, non-pre-registered:** the new LP-entity information lifts a
+  direct predictor from 17.4% (C-rel) to 44.6% offline recovery.
+- Test suite: 534 pass, 2 known failures (`tests/test_dataset.py`).

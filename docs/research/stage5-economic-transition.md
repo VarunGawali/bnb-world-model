@@ -296,3 +296,61 @@ passes):
   feature. This applies identically to EW, EW-agg and DP.
 - Row identity check on the labels: |Σ_non-incident y_i s′_i − stored
   other rows| ≤ 4.7e-7 and own rows ≤ 6.5e-8.
+
+## 7. Result (2027-01-01) — claims 1 and 2 FAIL for EW; STOP per the stop rules
+
+Setup:
+- Scripts: `tools/stage5_features.py` (entity features and labels, 49,226
+  matched label sets), `tools/stage5_train.py` (9 runs; about 3 min each)
+  and `tools/stage5_analyze.py` → `results/stage5/offline_report.txt` /
+  `offline_results.json`.
+- Parameters: EW 59,798 vs DP 61,750 (62,404 with auxiliary heads).
+- Run note: two parallel attempts lost workers to the memory limit. The
+  missing runs were redone one at a time with identical code and
+  settings; no run was selected or discarded on results.
+
+Report instances 1645–1649 (exploratory), 3-seed means:
+
+| Arm | Unrestricted recovery | Thresholded net (recovery) | 1a: down centred log-gain RMSE | 1b: down global-component MAE | Turnover MAE |
+|---|---|---|---|---|---|
+| EW | 21.1% | +0.0394 (21.4%) | 0.2127 | 0.0560 | 4.238 |
+| EW-agg | 20.5% | +0.0381 (20.7%) | 0.2120 | 0.0556 | 4.236 |
+| **DP** | **44.4%** | **+0.0814 (44.6%)** | **0.1901** | **0.0506** | **4.078** |
+| (C-rel, Stage 3E) | 16.7% | +0.0319 (17.4%) | — | — | 4.333 |
+
+**Claims** (EW vs DP):
+- 1a: EW is 11.9% worse, lower on 0/5 → FAIL.
+- 1b: EW is 10.7% worse, 0/5 → FAIL.
+- 1c (turnover, reported separately): EW 3.9% worse, 0/5 → FAIL.
+- Claim 2 offline: EW − DP = −0.042, EW better on 0/5 → FAIL.
+
+**Diagnostics:**
+- EW vs EW-agg: the entity labels add +0.0013 (better on 5/5, but tiny).
+- ĝ_rem's share of ĝ↓ is 0.149. Below the 0.5 flag, so the entity path
+  is not bypassed.
+- Transition ablation:
+  - shuffling s′ across candidates: recovery −88.5%, 1a 0.74;
+  - the parent state s in place of s′: −36.1%.
+  - EW depends heavily on its imagined states, but they make it **worse
+    than pooling the same information directly** (distribution-shift
+    caveat).
+- Per-instance thresholded nets:
+  - DP: +0.066 to +0.104;
+  - EW: +0.017 to +0.053.
+
+**Verdict** (user's framework): **EW fails to improve transition
+prediction → close the architecture investigation.**
+- No solver runs, per the stop rules.
+- Within the tested design there is no independent structured world-model
+  contribution.
+
+**A separate, positive finding (not a pre-registered claim).**
+- The *information* introduced in Stage 5 — priced-row and replacement-
+  column entities with replacement pressure and parent prices — lifts a
+  direct learned predictor from 17.4% to **44.6%** offline recovery
+  (C-rel → DP).
+- This is exploratory: the report set has been seen before, and DP was a
+  control.
+- Solver confirmation of DP would be a new, separately pre-registered test
+  (learned strong branching, not a world-model claim). Its inference cost
+  is about 1 ms (S3).
