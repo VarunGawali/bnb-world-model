@@ -158,7 +158,8 @@ def _stage2c_rerank(self, node, lp, frac_idx, global_ub, default_var):
 
 
 def make_solver(model, arm, node_limit, time_limit, inc=None, verify=False, anchor=ANCHOR,
-                root_dive="none", dive_every=0, dive_time_frac=0.10, shallow_rerank="none", rerank_k=5):
+                root_dive="none", dive_every=0, dive_time_frac=0.10, shallow_rerank="none", rerank_k=5,
+                root_cuts=None):
     """inc: None = candidate-only replay from the anchor (registered method);
     "fp32"/"fp16" = incremental full-variable propagation: each processed deep
     node caches its corrected (h, z, tokens) and a child advances one step.
@@ -196,6 +197,13 @@ def make_solver(model, arm, node_limit, time_limit, inc=None, verify=False, anch
             self._state, self._kids = {}, {}   # incremental: node -> (h, zc, tok); node -> children left
             self._live_bytes, self._peak_bytes, self._peak_states = 0, 0, 0
             self._ver = []                      # verify: (agree, max |logit diff| on candidates)
+            if root_cuts is not None:           # E3: commit a fixed set of valid root cuts as global rows
+                from bnb_wm.solver.lp_backend import CutRecord
+                f = np.load(root_cuts[0])
+                idx = f[f"set_{root_cuts[1]}"]
+                W, h = f["W"], f["h"]
+                self._lp.commit_cuts([CutRecord(W[i].astype(np.float64), float(h[i]), "parity") for i in idx])
+                self._diag["root_cuts"] = int(len(idx))
 
         def _lp_solve(self, vlb, vub, warm_basis, time_limit=1e30):
             r = super()._lp_solve(vlb, vub, warm_basis, time_limit=time_limit)
