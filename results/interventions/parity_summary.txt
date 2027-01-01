@@ -1,0 +1,34 @@
+medium means for 5 roots
+mip 0.123878
+best 0.498879
+upper 0.499166
+rows 79
+nnz 972.6
+count 285.4
+best_gap 0.258488
+top10_gap 0.421748
+all_gap 0.653615
+support 14.2
+support_in_top10 1.8
+tight within 1e-6 4
+original [0.76069, 1.04706, 1.22371, 1.3146, 1.38765] final support 34.2 main pool LP iterations 522.2
+recursive [0.76069, 1.03751, 1.15664, 1.21996, 1.26204] final support 18.6 main pool LP iterations 540.6
+random positive blocks 0
+conflict positive blocks 0
+hard means for 5 roots
+mip 0.003965
+best 0.499416
+upper 0.499416
+rows 119.8
+nnz 1993.2
+count 582.8
+best_gap 0.075386
+top10_gap 0.133739
+all_gap 0.193668
+support 21
+support_in_top10 2.2
+tight within 1e-6 5
+original [0.19376, 0.24917, 0.28405, 0.30633, 0.32608] final support 40.2 main pool LP iterations 838
+recursive [0.19376, 0.23718, 0.25768, 0.26788, 0.27544] final support 15.8 main pool LP iterations 927.6
+random positive blocks 0
+conflict positive blocks 0
