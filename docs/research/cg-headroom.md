@@ -81,3 +81,27 @@ separator?
 
 Practical value is ultimately decided by equal-wall-time performance
 against continued A-3 search. This test only establishes headroom.
+
+## Amendment 1 (before the full run; from 2 debugging smoke runs on medium 1600/1601)
+
+- **Finding:** unseeded, SCIP's CG-MIP found **no** violated cut in 30 s,
+  and its dual bound stayed trivial ((k−1)/k; about 1 for continuous).
+- **But a violated CG cut exists:** the heuristic zero-half cut (a k = 2 CG
+  cut) has violation 0.102 and is exactly representable (w = its rows,
+  v = 0).
+- **Change:** each separation MIP now:
+  - (a) uses aggressive SCIP primal heuristics;
+  - (b) is seeded with the heuristic zero-half cuts (up to 20, as
+    u = 1/2 solutions, for even k and continuous);
+  - (c) receives those seed cuts directly into its candidate pool.
+- The cut family, the validity argument (exact rebuild) and the meaning of
+  the dual bound are unchanged.
+- Reported per round:
+  - `best_seed` (the heuristic) vs `best_mip` (the MIP's own solutions);
+  - the number of seed and MIP cuts.
+
+  This shows whether the exact separator adds anything beyond the
+  heuristic.
+- **Consequence for the decision table:** the dual bounds are likely to
+  stay weak, i.e. "separation unresolved". The table is applied as
+  pre-registered.
