@@ -346,3 +346,12 @@ as 0.
   representations. The structure they would exploit is real (null dimension
   about 37, Δr supported on leaving columns). The exactness the hard route
   relies on is what breaks.
+
+## 9. Closure (2027-01-01, user decision)
+
+Hard active-set reconstruction is **closed** as a failed screen. Stage 4B
+stays on hold. The structural insight is kept:
+- null-space dimension about 37;
+- on parent-fractional columns, Δr is supported on leaving columns only.
+
+Next: `stage4a3-economic-events.md` (theory and draft diagnostic; not run).

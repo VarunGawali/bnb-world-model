@@ -1405,6 +1405,13 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **Stage 4A.2 closed; 4A.3 drafted (2027-01-01):** hard active-set
+    reconstruction closed. Theory note stage4a3-economic-events.md: entity
+    targets e_i = y_i s'_i, f_k = r_k±·movement (exact weights, linear
+    aggregation, non-unique per entity); warns that "other rows"/R± were
+    already unpredictable in 3B; data identify entity targets only for
+    matched chosen children, aggregates for all six. Draft diagnostic D1–D5
+    with stop rules, not run.
   - **Stage 4A.2 Q1–Q3 (2027-01-01, saved matched pairs):** active systems
     well-conditioned (cond median ~230), full rank, square 84–88% (A[P,F]).
     Operator structure confirmed: null-space dim median 37; Δr on parent
