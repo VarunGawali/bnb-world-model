@@ -157,3 +157,105 @@ at K = 16 / 32 / 64.
 - all of D1–D3 pass and D4 gives a reachable σ → propose a pre-registered
   entity-event model against matched G/C controls;
 - any stop → close this direction and report which property failed.
+
+## 7. Amended D1–D5 (user approval 2027-01-01; committed before execution)
+
+Saved data only: no training, no LP solves. Script:
+`tools/stage4a3_diag.py`.
+
+**Issue found while specifying D2 (pre-existing, Stages 3B/3E).**
+- In `tools/stage3_train.py`, G's component head is supervised on
+  components **divided by their training s.d.**
+  (`comp = d["comp"] / cs`, cs ≈ [0.46, 0.11, 0.12]).
+- G's total-gain loss is applied to the **unscaled sum** of the same
+  outputs (`gain = c.sum(-1)`).
+- The two targets conflict unless cs = 1. G's three outputs were therefore
+  never a faithful raw-unit decomposition of its own gain.
+- This confounds the G-vs-D "decomposition" comparisons in 3B and 3E. Those
+  verdicts stand as measured, but they do not test the decomposition as
+  intended.
+- For D2, G-rel's per-component predictions are taken as the controller's
+  own split of ĝ (the raw outputs ĉ_c, with ĝ = Σ ĉ_c). A component oracle
+  replaces ĉ_c by the true raw component.
+
+**D1 — economic concentration** (the 4A.2 sample of 4,000 matched
+chosen-branch children; x′ = the matched child's stored x):
+- e_i = y_i s′_i and f_k = r_k⁺(x′_k − l_k) + r_k⁻(u_k − x′_k), with
+  parent y, r and box.
+- Check: Σ ≈ g.
+- Families:
+  - incident rows (A_ij = 1);
+  - non-incident rows;
+  - columns (reduced-cost movement);
+  - all combined.
+- For each family: the median and p90 of k₅₀, k₈₀, k₉₀ and k₉₅ (smallest
+  number of entities carrying that share of the family total), and the
+  family's share of g.
+- **Gate:** median k₉₀ (all) ≤ 64. Global families are reported separately.
+
+**D2 — component-replacement oracles** (selection 1640–1644; all top-3
+children; stored raw components, with R⁺ and R⁻ combined so the rare fourth
+term is included):
+- Start from G-rel's predicted components (3 seeds) and replace:
+
+  | Oracle | Replaced with truth |
+  |---|---|
+  | O1 | incident ("own") rows |
+  | O2 | non-incident rows |
+  | O3 | reduced-cost movement |
+  | O4 | O2 + O3 |
+  | O5 | all (sanity: 100%) |
+
+- Controller: argmax of the exact floored product over A-3's top-3
+  (unrestricted).
+- Reported: recovery of A-3 → SB3 regret, per instance and the mean.
+- **Reading:** if O4 adds little over G-rel, drop global-event modelling
+  for this controller.
+
+**D3 — gain-weighted recall** (the same 4,000 children):
+- R_K = (gain of the selected entities) / (gain of the family).
+- Scores (fixed, no fitting):
+  - rows: weight alone y_i; proximity alone (incident = top, else the
+    share of the row's columns that also cover a row of j); proposed
+    y_i × (10·incident + proximity);
+  - columns: weight alone 1/(|r_k| + 1e-3); proximity alone, the number of
+    j's rows the column covers; proposed
+    (shared rows with j) / (|r_k| + 1e-3).
+  - random (5 draws) and the hindsight ceiling (top-K by true
+    contribution).
+- Combined selection: top K/2 rows + top K/2 columns.
+- K = 16, 32, 64, by family and side.
+- **Gate:** combined proposed R₆₄ ≥ 0.5, with the global families reported
+  separately. The proposed filter must beat both the weight-only and the
+  proximity-only controls before its design is credited.
+
+**D4 — realistic and synthetic errors** (selection 1640–1644; all top-3
+children):
+- (a) Interpolate ĝ_α = (1 − α) ĝ_G-rel + α g_true per side, for
+  α ∈ {0, .25, .5, .75, 1}, with 3 seeds.
+- (b) Synthetic multiplicative log-normal errors on true gains,
+  σ ∈ {0.05, 0.1, 0.2, 0.3}, with four structures:
+  - node-shared;
+  - side-shared across candidates;
+  - candidate-shared across both sides;
+  - independent per (candidate, side).
+- (c) G-rel's own log-error variance split into node, candidate and side
+  parts.
+- Reported: recovery curves, and the α or σ needed for 35%, 50% and 70%
+  offline recovery. The solver mapping is unverified.
+
+**D5 — cost** (operation counts):
+- entity selection + features + per-entity inference + aggregation, for
+  K = 16, 32, 64 per child, six children;
+- against the **0.5 ms incremental budget** (G-rel alone already measured
+  0.58 ms).
+
+**Revised decision table (user):**
+
+| Finding | Decision |
+|---|---|
+| Events diffuse | drop sparse entity prediction |
+| Concentrated but not found by cheap filters | look for an analytical screening rule before any training |
+| O4 adds little | drop global-event modelling for this controller |
+| Identifiable and global information materially helps | proceed to architecture design, with a matched direct predictor given the same entity information |
+| Accuracy or cost prohibitive | close this route |
