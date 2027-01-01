@@ -195,3 +195,80 @@ bound tolerates.
 - Cost: matched pairs only; one dense |P| ≈ 160 solve per reconstruction
   (sub-ms). Instance-level reporting. No pooling of row identities across
   instances.
+
+## 7. Qualifications and refined Q1–Q3 (user approval 2027-01-01; committed before execution)
+
+**Qualifications:**
+- **Effective dimension.** The intrinsic dimension is
+  dim ker(A_{U,F_s}ᵀ) = |U| − rank(A_{U,F_s}), with U = P_p ∪ P_c and
+  F_s = F_p ∩ F_c. It is **computed** here, not assumed (the 40–50 was an
+  estimate).
+  - A pivot count (about 99) says nothing about the low-rank
+    approximability of the response.
+- **Reconstruction safeguards.** A predicted (P′, F′) can give:
+  - a singular or rectangular system;
+  - negative prices;
+  - wrong reduced-cost signs;
+  - an unstable solve.
+
+  A valid lower bound needs ŷ ≥ 0 and the full box dual D_c(ŷ). Clipping
+  negatives can destroy the fractional balance that reconstruction is meant
+  to preserve. §4's "any prediction yields a valid bound" holds only after
+  ŷ ← max(ŷ, 0), with the bound evaluated in full.
+
+**Data:**
+- Matched recorded parent → child pairs (Stage 4A.1 matching, 1600–1644).
+- Fixed sample: 4,000 pairs, 1,000 per (side × trajectory), seeded.
+- No new LP solves, training, sweeps or solver runs.
+- Script: `tools/stage4a2_checks.py`.
+
+**Definitions** (float64; stored float32 states; same snapping as 4A):
+- T: tight rows, |Ax − b| ≤ 1e-6.
+- P: priced rows, y > 1e-6.
+- F: free columns with 1e-6 < x < 1 − 1e-6.
+- Numerical rank: singular values > 1e-10 σ_max.
+- Condition number: σ_max / σ_min.
+
+**Q1 — geometry**, for parent and child:
+- |T|, |P| and |F|;
+- how often |T| = |F| and |P| = |F|;
+- rank deficiency and the condition-number distribution of A[T, F] and
+  A[P, F].
+
+**Q2 — structural compression:**
+- columns retained (F_s), entering and leaving; rows retained, entering
+  and leaving;
+- the balance residual ‖A_{:,F_s}ᵀ Δy‖∞;
+- the actual null-space dimension |U| − rank(A[U, F_s]);
+- Δr = −AᵀΔy: the share of ‖Δr_{F_p}‖₁ on F_p \ F_c (leaving) vs F_s,
+  and the share of ‖Δr‖₁ over all columns that falls inside F_p.
+
+**Q3 — error sensitivity (decisive):**
+- Reconstruction from (P′, F′):
+  - solve A[P′, F′]ᵀ y_{P′} = c_{F′} (square: direct solve; otherwise
+    least squares); y = 0 off P′; ŷ = max(y, 0);
+  - recovery R = max(0, D_c(ŷ) − v_p) / g.
+  - Failure (rank-deficient or condition > 1e12, or non-finite) falls
+    back to the parent dual, i.e. R = 0.
+- Reported:
+  - success rate;
+  - negative-price frequency before repair;
+  - singular frequency;
+  - post-repair fractional-balance residual max_{i∈F′} |r_i(ŷ)|;
+  - median, lower quartile and mean of R, with failures included as 0.
+- k = 0 is the true (P_c, F_c), the sanity check.
+- Error types (k ∈ {1, 2, 5, 10}, 5 draws each):
+  1. **Row swaps** (cardinality-preserving): k rows of P_c replaced by k
+     from the pool (P_p ∪ T_c) \ P_c, or other rows if the pool is short.
+  2. **Column swaps** (cardinality-preserving): k columns of F_c replaced
+     by k from F_p \ F_c, or other free columns.
+  3. **Combined** (cardinality-preserving): each of the k errors is a row
+     or column swap with probability 1/2.
+  4. **Missed transitions** (secondary; changes cardinality): k elements of
+     the true changes (P_p Δ P_c) ∪ (F_p Δ F_c) reverted to parent status,
+     plus "all missed" = parent structure.
+- Split by side and trajectory. Sibling-product recovery
+  R(up) × R(down) × g-weighting is reported where both children of a
+  parent are matched (coverage reported).
+- Caveat: selected, processed branches only. This does **not** establish
+  counterfactual ranking accuracy across candidates.
