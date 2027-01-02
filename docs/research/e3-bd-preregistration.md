@@ -108,3 +108,14 @@ E3 first, then B + D.
   - if a simple rule already captures most of it, it is an engineering win
     without a learned selector;
   - a learned selector is justified only if hindsight ≫ the best rule.
+
+## Amendment (2027-01-02, during the hard tier)
+
+- The full-pool arm on hard (about 580 dense cuts) ran over 90 min without
+  reaching 1,000 nodes on instance 1601. Hard 1600 took about 30 min.
+- Full-pool runs on hard are therefore capped at **1,200 s wall time**.
+- This keeps the pre-registered equal-time comparison, since the no-cut
+  arm's time T_eq is about 2 min. Fixed-node checkpoints are reported where
+  they are reached.
+- Medium (all arms) and hard 1600 (all arms, uncapped) were already
+  complete. No other arm is affected.

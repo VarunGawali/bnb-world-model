@@ -81,7 +81,9 @@ def run_one(job):
     if arm != "none":
         opts["root_cuts"] = (str(PREP / f"prep_{tier}_{seed}.npz"), arm)
     la0 = os.getloadavg()[0]
-    r = _job((tier, seed, "P2", NODES[tier], 1e9, opts))
+    # amendment (2027-01-02): full-pool runs on hard capped at 1,200 s wall (one ran > 90 min)
+    tl = 1200.0 if (tier == "hard" and arm == "full") else 1e9
+    r = _job((tier, seed, "P2", NODES[tier], tl, opts))
     ti = runtime_info()
     r.update(e3_arm=arm, load1_before=la0, threads=ti, thread_violations=check(ti), basis_mode=os.environ.get("BNB_BASIS_MODE"))
     return r
