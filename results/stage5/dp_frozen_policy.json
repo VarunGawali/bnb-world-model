@@ -1,0 +1,27 @@
+{
+ "seed": 2,
+ "ckpt": "checkpoints/stage5/models/DP_s2.pt",
+ "tau": 0.0020617656511179847,
+ "sel_net": 0.0839813863347936,
+ "norm": "checkpoints/stage5/dp_norm.npz",
+ "use": [
+  0,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  13,
+  14,
+  16,
+  17,
+  19,
+  20,
+  21
+ ]
+}
