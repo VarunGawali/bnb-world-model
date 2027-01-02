@@ -1405,6 +1405,13 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **DPfast check (2027-01-02, dp-fast.md, commit 5f13cfd):** C++ kernel;
+    identical trajectories to DP on all 8 seeds, max gain error 1.3e-15;
+    overhead 0.64–0.84 ms/node (mean 0.72; reference 1.57–2.08) → meets the
+    pre-registered ≤1 ms conditional allowance with the +0.39 quality pass
+    (not the 0.5 ms target). Equal wall time still −0.21 pp (3/8); with
+    inference free −0.05 (5/8) — residual deficit is LP time (+1.2 s/2,000
+    nodes). Directional contrast flips only 3/485 decisions (0.6%).
   - **E3.1 + DP confirmation (2027-01-02):** E3.1 hiding cuts from the encoder
     restores baseline (hard −0.47 → −0.03), no cut benefit; visible cut rows
     change A-3's top-1 on 45–60% of encoder calls → parity cuts stay

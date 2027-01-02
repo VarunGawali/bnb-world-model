@@ -79,3 +79,63 @@ on seen instances. Require further independent equal-time evidence before
 changing production. If the compiled arm preserves DP, its benefit remains
 attributable to learned strong branching. A world-model claim still needs
 a matched direct comparison.
+
+## Result in the checkpoint environment (2 January 2027)
+
+Run of `sh tools/check_dp_fast.sh`:
+- C++17 kernel built with pybind11 3.1.0, installed in the cloud
+  environment only.
+- `tests/test_dp_kernel.py`: 9 pass.
+- Outputs: `results/interventions/dp_fast_replay.{check.jsonl,jsonl}` and
+  `dp_fast_replay_summary.txt`.
+- Original DP confirmation results are unchanged.
+
+**Numerical equivalence with the trained policy:**
+- `DPcheck`, seed 1600, 500 nodes: 485 reranked nodes, max |gain
+  difference| **1.3e-15**, zero choice mismatches (asserted at every
+  node).
+- On all 8 seeds, the DP and DPfast logs (nodes, bounds, incumbents, open
+  nodes, LP iterations) are **identical**, as are rerank and override
+  counts.
+- DPfast makes exactly DP's decisions. Its search quality is DP's
+  fresh-instance confirmation: +0.39 at 1,000 nodes, 8/8; +0.375 at
+  matched work.
+
+**Directional audit:**
+- Zeroing the directional contrast a changes **3 of 485** decisions
+  (0.6%).
+- DP's decisions are driven almost entirely by the magnitude m, not by
+  directional asymmetry.
+- This is an inference-sensitivity result only.
+
+**Overhead** (same 8 seeds, one process at a time; these seeds are no
+longer fresh):
+
+| | Reference DP | DPfast (native) |
+|---|---|---|
+| ms per deep node (range over seeds) | 1.57–2.08 | **0.64–0.84 (mean 0.72)** |
+
+- Against the gate: **0.72 ms < 1 ms**, and the quality pass is ≥ +0.35.
+  So DPfast **meets the pre-registered conditional allowance** (≤ 1 ms
+  with +0.35). It does not meet the 0.5 ms primary target.
+- Caveat: the implementation was changed after the confirmation. Decisions
+  are provably identical, so no outcome selection is involved, but the
+  timing is on previously used seeds.
+
+**Equal wall time (DPfast vs A-3, at A-3's 2,000-node time):**
+
+| Metric | Mean | Positive seeds |
+|---|---|---|
+| wall difference | +3.06 s | 7/8 |
+| LP-time difference | +1.16 s | 6/8 |
+| rerank time | 1.43 s | 8/8 |
+| fixed-node Δ @1,000 | +0.369 pp | 8/8 |
+| **equal-time Δ** | **−0.212 pp** | 3/8 |
+| equal-time Δ with all rerank time credited free | −0.055 pp | 5/8 |
+
+- At equal time DPfast still loses slightly. Even with zero inference
+  cost it would roughly tie.
+- The remaining deficit is mostly **LP time**: DP's trees need about 1.2 s
+  more LP time per 2,000 nodes, at similar iteration counts (earlier
+  matched-work check).
+- Practical acceleration is therefore not established.

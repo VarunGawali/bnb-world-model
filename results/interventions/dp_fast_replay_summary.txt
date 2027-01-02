@@ -1,0 +1,23 @@
+750500 ms per deep node (ref, native), LP seconds (A3, ref, native) 2.0813 0.6566 27.061 32.936 27.69
+750500 wall diff, LP diff (s), timed delta (pp) 2.2927 0.6283 0.1544
+750501 ms per deep node (ref, native), LP seconds (A3, ref, native) 1.8387 0.8442 22.957 28.574 32.375
+750501 wall diff, LP diff (s), timed delta (pp) 13.8005 9.4177 -1.4045
+750502 ms per deep node (ref, native), LP seconds (A3, ref, native) 1.5735 0.6365 20.333 20.742 20.728
+750502 wall diff, LP diff (s), timed delta (pp) 1.947 0.395 -0.0804
+750503 ms per deep node (ref, native), LP seconds (A3, ref, native) 1.8151 0.6384 28.527 26.587 22.738
+750503 wall diff, LP diff (s), timed delta (pp) -7.3627 -5.7889 0.2422
+750504 ms per deep node (ref, native), LP seconds (A3, ref, native) 1.954 0.6967 30.451 30.279 29.603
+750504 wall diff, LP diff (s), timed delta (pp) 0.2399 -0.8482 0.4019
+750505 ms per deep node (ref, native), LP seconds (A3, ref, native) 2.0595 0.7368 24.276 29.987 25.831
+750505 wall diff, LP diff (s), timed delta (pp) 3.6893 1.5553 -0.4676
+750506 ms per deep node (ref, native), LP seconds (A3, ref, native) 1.9299 0.7959 23.435 26.925 25.408
+750506 wall diff, LP diff (s), timed delta (pp) 5.7745 1.973 -0.4933
+750507 ms per deep node (ref, native), LP seconds (A3, ref, native) 1.9014 0.7672 26.582 26.222 28.493
+750507 wall diff, LP diff (s), timed delta (pp) 4.0984 1.9108 -0.0484
+wall_diff_s 3.06 positive 7 / 8
+lp_diff_s 1.1554 positive 6 / 8
+rerank_s 1.4322 positive 8 / 8
+inclusive_ms 0.7215 positive 8 / 8
+fixed_nodes_pp 0.3694 positive 8 / 8
+timed_pp -0.212 positive 3 / 8
+free_rerank_optimistic_pp -0.0547 positive 5 / 8
