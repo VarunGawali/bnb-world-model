@@ -38,3 +38,41 @@ claim, not a world-model claim.
 - equal-wall-time is a separate later claim.
 
 The 6/8 count is a development screen, not a superiority claim.
+
+## Result (2027-01-02)
+
+Data: `results/interventions/dp_confirm.jsonl` and
+`dp_confirm_analysis.txt` (`tools/dp_confirm_analyze.py`).
+- 24/24 runs, sequential.
+- No hash mismatches or thread violations; certification ok.
+- Online features verified beforehand: 100% argmax agreement with the
+  trained model on 300 stored parents, |Δ log gain| p99 7e-4.
+
+**Gap closed vs A-3:**
+
+| | @250 | @500 | @1,000 | @2,000 | matched LP work |
+|---|---|---|---|---|---|
+| DP − A3 | +0.27 (8/0) | +0.22 (7/1) | **+0.39 (8/0)** | +0.33 (8/0) | **+0.375 (8/0)** |
+| C2SB3 − A3 (headroom) | +0.49 | +0.51 | +0.75 | +0.69 | +0.65 |
+
+- Per instance at 1,000 nodes: +0.43, +0.51, +0.20, +0.34, +0.45, +0.09,
+  +0.60, +0.50.
+- DP recovers **52%** of exact SB3's headroom. It overrides A-3 at 46% of
+  deep nodes.
+- **Overhead:** 1.58 ms per deep node (max instance 2.0 ms). Wall time at
+  2,000 nodes: 39.0 s vs 33.0 s (+18%); SB3 172.5 s.
+
+**Pre-registered verdict: FAIL, on the overhead criterion only.**
+- Quality gates all pass: Δ ≥ +0.35 (+0.39); 8/8 ≥ 6/8; matched work
+  +0.375 > 0.
+- The overhead allowance (0.5 ms, or ≤ 1 ms with a +0.35 pass) is
+  exceeded at 1.58 ms.
+- This is the **first learned arm to pass the solver-quality gates on fresh
+  instances**. It is a learned-strong-branching result, not a world-model
+  result.
+
+**Descriptive equal-wall-time check** (not pre-registered):
+- At A-3's 2,000-node time, DP − A3 = **−0.67** (1/7). At half that time,
+  −0.47 (4/4).
+- The inference cost outweighs the better decisions at equal time, so it
+  is not a practical acceleration as implemented.

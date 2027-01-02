@@ -1405,6 +1405,14 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **E3.1 + DP confirmation (2027-01-02):** E3.1 hiding cuts from the encoder
+    restores baseline (hard −0.47 → −0.03), no cut benefit; visible cut rows
+    change A-3's top-1 on 45–60% of encoder calls → parity cuts stay
+    deprioritised. DP on fresh 750500–507: +0.39 @1000 (8/8), matched work
+    +0.375 (8/8), 52% of SB3 headroom — quality gates PASS, but overhead
+    1.58 ms/node → pre-registered FAIL; loses at equal wall time (−0.67,
+    1/7). Final verdict + production config (A-3 + diving, unchanged):
+    docs/research/final-verdict.md.
   - **E3 + B/D (2027-01-02, e3-bd-preregistration.md):** E3 root parity cuts in
     A-3 + diving — no subset improves fixed-node progress (only medium viol
     +0.07, 4/5) and every arm loses at equal time on both tiers; full pool

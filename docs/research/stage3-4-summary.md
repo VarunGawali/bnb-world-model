@@ -117,3 +117,12 @@ are unchanged.
   confound on hard is noted.
 - **Historical-basis retrieval (B + D):** the parent basis is already
   optimal among available bases (hindsight −0.4% / −2.7%); closed.
+
+## Final confirmations (2 January 2027)
+
+- **Cuts with the encoder isolated (E3.1):** hiding the cuts restores
+  baseline performance, with no cut benefit.
+- **DP solver confirmation:** passes the quality gates (+0.39, 8/8, 52% of
+  SB3 headroom) but fails on overhead (1.58 ms) and loses at equal wall
+  time.
+- See `final-verdict.md`.
