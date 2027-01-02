@@ -1,0 +1,74 @@
+Stage 4A.1 saved-data checks — exploratory (spec committed before execution)
+
+== Check 1: initial-slope decomposition (Stage 4A parents; 1600-1644) ==
+parents 11925; zero-reduced-cost free columns per parent: fractional median 141, at lower bound median 0 (mean 0.15, parents with any 0.139), at upper bound median 0 (mean 0.00, any 0.002)
+identity check: max |s0(decomposition) − s0(child_eval)| = 2.25e-07
+  exact up   A-3 traj n  20865: direct 0.648 slack 0.000 frac 0.892 lo 0.0087 hi 0.0000 | s0 <= 0: 0.860; removing alone restores s0 > 0: slack 0.000 frac 1.000 lo 0.006 hi 0.000
+  exact up   SB3 traj n  14910: direct 0.638 slack 0.000 frac 0.905 lo 0.0083 hi 0.0000 | s0 <= 0: 0.874; removing alone restores s0 > 0: slack 0.000 frac 1.000 lo 0.006 hi 0.000
+  exact up   all      n  35775: direct 0.644 slack 0.000 frac 0.897 lo 0.0085 hi 0.0000 | s0 <= 0: 0.866; removing alone restores s0 > 0: slack 0.000 frac 1.000 lo 0.006 hi 0.000
+  exact down A-3 traj n  20865: direct 0.352 slack -0.000 frac 0.980 lo 0.0130 hi 0.0000 | s0 <= 0: 1.000; removing alone restores s0 > 0: slack 0.000 frac 0.993 lo 0.000 hi 0.000
+  exact down SB3 traj n  14910: direct 0.362 slack -0.000 frac 1.000 lo 0.0111 hi 0.0000 | s0 <= 0: 0.999; removing alone restores s0 > 0: slack 0.000 frac 0.993 lo 0.000 hi 0.000
+  exact down all      n  35775: direct 0.356 slack -0.000 frac 0.989 lo 0.0122 hi 0.0000 | s0 <= 0: 0.999; removing alone restores s0 > 0: slack 0.000 frac 0.993 lo 0.000 hi 0.000
+  local up   A-3 traj n  20865: direct 0.648 slack 0.000 frac 0.648 lo 0.0000 hi 0.0000 | s0 <= 0: 0.847; removing alone restores s0 > 0: slack 0.500 frac 1.000 lo 0.000 hi 0.000
+  local up   SB3 traj n  14910: direct 0.638 slack -0.000 frac 0.638 lo 0.0000 hi 0.0000 | s0 <= 0: 0.858; removing alone restores s0 > 0: slack 0.500 frac 1.000 lo 0.000 hi 0.000
+  local up   all      n  35775: direct 0.644 slack 0.000 frac 0.644 lo 0.0000 hi 0.0000 | s0 <= 0: 0.852; removing alone restores s0 > 0: slack 0.500 frac 1.000 lo 0.000 hi 0.000
+  local down A-3 traj n  20865: direct 0.352 slack -0.000 frac 4.464 lo 0.0093 hi 0.0000 | s0 <= 0: 1.000; removing alone restores s0 > 0: slack 0.000 frac 0.997 lo 0.000 hi 0.000
+  local down SB3 traj n  14910: direct 0.362 slack 0.000 frac 4.305 lo 0.0079 hi 0.0000 | s0 <= 0: 1.000; removing alone restores s0 > 0: slack 0.000 frac 0.998 lo 0.000 hi 0.000
+  local down all      n  35775: direct 0.356 slack -0.000 frac 4.398 lo 0.0087 hi 0.0000 | s0 <= 0: 1.000; removing alone restores s0 > 0: slack 0.000 frac 0.998 lo 0.000 hi 0.000
+
+== Check 2: recovered child duals (recorded parent -> recorded child of the chosen branch) ==
+parents 89325; children sought 178650; matched 88609 (49.6%); failures {'no_record': 90041}
+  matched up: 44305 (49.6% of parents)
+  matched down: 44304 (49.6% of parents)
+sanity: full recovery D_c(y_child) median 0.999998, min 0.999898
+selection bias: only children of the trajectory's chosen variable that were later processed and recorded (depth > 3, >= 2 fractional); unprocessed (node limit / pruned / integral) children and alternative candidates are absent.
+
+-- all (pairs 88609; true gain median 0.573) --
+  sparsity: rows changed (|Δy| > 1e-6) 0.321 of 500 (median count 160); priced rows in parent median 141
+  concentration: share of ‖Δy‖₁ in top 5 / 10 / 20 rows: 0.128 / 0.212 / 0.348
+  locality (incident rows / 2-hop rows / rest): mass 0.138 / 0.862 / 0.000; rows in class 29 / 471 / 0; changed rows 9.4 / 151.1 / 0.0
+  active-set transitions per pair: priced -> 0 22.1, 0 -> priced 19.3
+  gain recovery R(S) (copy y_child on S; mean; random same-size subsets in brackets):
+    top-k |Δy|: k=5: 0.000 [0.000]  k=10: 0.000 [0.000]  k=20: 0.000 [0.000]  k=50: 0.000 [0.000]
+    incident rows: 0.000 [0.000]   incident + 2-hop rows: 1.000 [1.000]
+    share of pairs with any recovery (> 1%): top5 0.000  top10 0.000  top20 0.000  top50 0.000  incident 0.000
+
+-- up (pairs 44305; true gain median 0.998) --
+  sparsity: rows changed (|Δy| > 1e-6) 0.321 of 500 (median count 161); priced rows in parent median 141
+  concentration: share of ‖Δy‖₁ in top 5 / 10 / 20 rows: 0.144 / 0.228 / 0.362
+  locality (incident rows / 2-hop rows / rest): mass 0.141 / 0.859 / 0.000; rows in class 29 / 471 / 0; changed rows 7.5 / 153.1 / 0.0
+  active-set transitions per pair: priced -> 0 25.3, 0 -> priced 19.5
+  gain recovery R(S) (copy y_child on S; mean; random same-size subsets in brackets):
+    top-k |Δy|: k=5: 0.000 [0.000]  k=10: 0.000 [0.000]  k=20: 0.000 [0.000]  k=50: 0.000 [0.000]
+    incident rows: 0.000 [0.000]   incident + 2-hop rows: 1.000 [1.000]
+    share of pairs with any recovery (> 1%): top5 0.000  top10 0.000  top20 0.000  top50 0.000  incident 0.000
+
+-- down (pairs 44304; true gain median 0.320) --
+  sparsity: rows changed (|Δy| > 1e-6) 0.320 of 500 (median count 160); priced rows in parent median 141
+  concentration: share of ‖Δy‖₁ in top 5 / 10 / 20 rows: 0.113 / 0.197 / 0.334
+  locality (incident rows / 2-hop rows / rest): mass 0.136 / 0.864 / 0.000; rows in class 29 / 471 / 0; changed rows 11.2 / 149.0 / 0.0
+  active-set transitions per pair: priced -> 0 18.9, 0 -> priced 19.0
+  gain recovery R(S) (copy y_child on S; mean; random same-size subsets in brackets):
+    top-k |Δy|: k=5: 0.000 [0.000]  k=10: 0.000 [0.000]  k=20: 0.000 [0.000]  k=50: 0.000 [0.000]
+    incident rows: 0.000 [0.000]   incident + 2-hop rows: 1.000 [1.000]
+    share of pairs with any recovery (> 1%): top5 0.000  top10 0.000  top20 0.000  top50 0.000  incident 0.000
+
+-- A-3 traj (pairs 45287; true gain median 0.578) --
+  sparsity: rows changed (|Δy| > 1e-6) 0.322 of 500 (median count 161); priced rows in parent median 142
+  concentration: share of ‖Δy‖₁ in top 5 / 10 / 20 rows: 0.127 / 0.211 / 0.345
+  locality (incident rows / 2-hop rows / rest): mass 0.137 / 0.863 / 0.000; rows in class 29 / 471 / 0; changed rows 9.5 / 151.6 / 0.0
+  active-set transitions per pair: priced -> 0 22.2, 0 -> priced 19.3
+  gain recovery R(S) (copy y_child on S; mean; random same-size subsets in brackets):
+    top-k |Δy|: k=5: 0.000 [0.000]  k=10: 0.000 [0.000]  k=20: 0.000 [0.000]  k=50: 0.000 [0.000]
+    incident rows: 0.000 [0.000]   incident + 2-hop rows: 1.000 [1.000]
+    share of pairs with any recovery (> 1%): top5 0.000  top10 0.000  top20 0.000  top50 0.000  incident 0.000
+
+-- SB3 traj (pairs 43322; true gain median 0.568) --
+  sparsity: rows changed (|Δy| > 1e-6) 0.320 of 500 (median count 160); priced rows in parent median 141
+  concentration: share of ‖Δy‖₁ in top 5 / 10 / 20 rows: 0.130 / 0.214 / 0.350
+  locality (incident rows / 2-hop rows / rest): mass 0.140 / 0.860 / 0.000; rows in class 29 / 471 / 0; changed rows 9.3 / 150.5 / 0.0
+  active-set transitions per pair: priced -> 0 21.9, 0 -> priced 19.2
+  gain recovery R(S) (copy y_child on S; mean; random same-size subsets in brackets):
+    top-k |Δy|: k=5: 0.000 [0.000]  k=10: 0.000 [0.000]  k=20: 0.000 [0.000]  k=50: 0.000 [0.000]
+    incident rows: 0.000 [0.000]   incident + 2-hop rows: 1.000 [1.000]
+    share of pairs with any recovery (> 1%): top5 0.000  top10 0.000  top20 0.000  top50 0.000  incident 0.000

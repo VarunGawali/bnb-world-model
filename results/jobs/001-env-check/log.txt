@@ -1,0 +1,32 @@
+== plan: report environment, run unit tests, load checkpoint, publish 4 checkpoints
+== host tyrone-1  clone /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/cutworld  commit 9707e70
+== python
+/home/capslab/miniconda3/envs/varun/bin/python
+Python 3.13.14
+torch            2.13.0+cu130
+torch_geometric  2.8.0.post1
+highspy          ok
+pyscipopt        6.2.1
+numpy            2.5.1
+scipy            1.18.0
+yaml             6.0.3
+pytest           MISSING (ModuleNotFoundError)
+cuda True 1 Quadro RTX 5000
+== nvidia-smi
+index, name, memory.used [MiB], memory.total [MiB], utilization.gpu [%]
+0, Quadro RTX 5000, 720 MiB, 16384 MiB, 6 %
+1, Quadro RTX 5000, 7 MiB, 16384 MiB, 0 %
+== checkpoints
+total 74M
+-rw-rw-r-- 1 capslab capslab 17M Dec 11 00:33 phase3_best.pt
+-rw-rw-r-- 1 capslab capslab 17M Dec 11 00:33 phase3_final.pt
+-rw-rw-r-- 1 capslab capslab 20M Dec 11 00:33 phase4_best.pt
+-rw-rw-r-- 1 capslab capslab 20M Dec 11 00:33 phase4_final.pt
+== load phase4_final
+/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/cutworld/bnb_wm/training/checkpoint.py:94: UserWarning: checkpoint has a non-zero dynamics.h_cons_proj, which this model does not implement; dynamics outputs differ from the training code
+  warnings.warn(
+[load_weights_only] {'var_dynamics': 'converted W_h/W_z/W_a/out to net.0/net.3 (exact)', 'h_cons_proj_dropped_max_abs': 0.15307259559631348}
+loaded; report: {'var_dynamics': 'converted W_h/W_z/W_a/out to net.0/net.3 (exact)', 'h_cons_proj_dropped_max_abs': 0.15307259559631348}
+== unit tests
+/home/capslab/miniconda3/envs/varun/bin/python: No module named pytest
+== done

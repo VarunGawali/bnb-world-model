@@ -1,0 +1,11 @@
+== plan: joint Phase 4, 1 epoch x 300 files, configs (batch,path): 8,4  16,4  16,8
+== bs8_pl4: 387 s, allocator OOM warnings 0
+[Phase4] joint with dynamics loss; trainable params 1,494,406
+[Phase4] Epoch 01 | TotalLoss=4.3696 | ValAcc=0.365
+== bs16_pl4: 389 s, allocator OOM warnings 0
+[Phase4] joint with dynamics loss; trainable params 1,494,406
+[Phase4] Epoch 01 | TotalLoss=6.2505 | ValAcc=0.373
+== bs16_pl8: 377 s, allocator OOM warnings 0
+[Phase4] joint with dynamics loss; trainable params 1,494,406
+[Phase4] Epoch 01 | TotalLoss=6.2796 | ValAcc=0.342
+== done

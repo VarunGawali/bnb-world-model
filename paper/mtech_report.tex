@@ -1,0 +1,1015 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{times}
+\usepackage{microtype}
+\setlength{\emergencystretch}{1em}
+\usepackage[round]{natbib}
+\usepackage{setspace}
+\onehalfspacing
+
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={CutWorld: A Latent Dynamics Model for Unified Branch-and-Cut Control},
+            pdfauthor={Varun Gawali},pdfsubject={M.Tech. Project Report, IIT Delhi}}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{subcaption}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\newcommand{\pending}[1]{\textcolor{red}{[#1]}}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\urlstyle{rm}
+
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\CutWorld}{\textup{\textsc{CutWorld}}}
+\newcommand{\BnC}{B\&C}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\softmax}{\operatorname{softmax}}
+\newcommand{\SGM}{\operatorname{SGM}}
+\newcommand{\fracset}{\mathcal{F}}
+\newcommand{\R}{\mathbb{R}}
+
+% -----------------------------------------------------------------------
+\title{\textbf{CutWorld: A Latent Dynamics Model for Unified Branch-and-Cut Control}\\[1.5em]
+\large M.Tech Project Report}
+
+% Fill in your details below.
+\author{Varun Gawali \\ 2022CH71505 \\[1em]
+Supervisor: Prof. Hariprasad Kodamana \\[1em]
+Department of Chemical Engineering \\ IIT Delhi}
+
+\date{\today}
+% -----------------------------------------------------------------------
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+\vspace*{1cm}
+{\large\bfseries M.Tech. Project Entitled\par}
+\vspace{1.2cm}
+{\LARGE\bfseries CutWorld: A Latent Dynamics Model for\\[0.3em] Unified Branch-and-Cut Control\par}
+\vspace{2cm}
+{\normalsize Submitted by\par}
+\vspace{0.3cm}
+{\Large\bfseries Varun Gawali\par}
+\vspace{0.2cm}
+{\normalsize (2022CH71505)\par}
+\vspace{1.2cm}
+% IIT Delhi logo: put the image file (e.g. iitd_logo.png) next to this .tex file.
+\IfFileExists{iitd_logo.png}{\includegraphics[width=3.2cm]{iitd_logo}}{\fbox{\parbox[c][3.2cm][c]{3.2cm}{\centering IIT Delhi logo}}}\par
+\vspace{1.5cm}
+{\bfseries Department of Chemical Engineering\\[0.3em]
+Indian Institute of Technology Delhi\\[0.3em]
+New Delhi - 110016\\[0.3em]
+November 2026\par}
+\vfill
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|p{0.55\textwidth}|p{0.3\textwidth}|}
+\hline
+\centering\textbf{Supervisor's signature} & \centering\textbf{Date}\tabularnewline
+\hline
+\rule{0pt}{1.8cm} & \\
+\centering(Prof. Hariprasad Kodamana) & \tabularnewline
+\hline
+\end{tabular}
+\vspace*{1cm}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\begin{abstract}
+Branch-and-Cut solvers repeatedly choose a branching variable, a cutting plane and an open node, and these choices shape an exponentially large search tree. We present \CutWorld{}, a learned model of Branch-and-Cut on Set Cover: a bipartite GATv2 encoder represents each search node, a policy head imitates strong branching, and a causal Transformer predicts how the global latent and every variable embedding evolve under a candidate action. All learned components only choose among valid branches, cuts and fixings, so pruning and optimality remain certified by the solver. A first evaluation on medium and hard instances left the learned policy behind pseudocost branching. An audit traced this to training labels that were anti-correlated with strong branching and to an encoder that did not see a node's fixings. After correcting both and retraining on exact product-rule strong-branching labels, the policy selects the strong-branching winner in about half of unseen nodes (most-fractional branching: 5\%). In the solver it builds five times smaller trees than pseudocost branching, and a hybrid rule that calls the network only in the top four levels of the tree proves optimality about twice as fast as pseudocost branching on $200\times400$ instances (time ratio 0.48, faster on 29 of 30 fresh instances). It also proves optimality on these instances in under half of SCIP's time (faster on 30 of 30). On $500\times1000$ instances, where no method closes an instance within 300\,s, the hybrid solver combined with periodic primal diving proves a higher lower bound and a smaller optimality gap than default SCIP on all 30 test instances and has a lower primal integral on 28; its final solutions are better than SCIP's on 20 of 30 instances, a promising but not statistically conclusive advantage. A learned diving heuristic trained on completion costs improves on classical LP diving as a stand-alone heuristic, but not detectably inside the solver. Zero-half cuts reduce tree size by about 30\% but not solving time, and latent imagination did not improve diving decisions in our tests. Every reported solution passed an independent feasibility check, and all comparisons use paired statistical tests on instances disjoint from training.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+% -----------------------------------------------------------------------
+\section{Introduction}
+
+A modern optimization solver makes millions of discrete sequential choices to solve a single instance, like which variable
+to branch on, which cutting planes to add, which open node to explore next,
+each one steering an enormous combinatorial search, and each governed today by a
+hand-engineered heuristic. Model-based planning agents such as MuZero and
+Dreamer \citep{schrittwieser2020mastering,hafner2020dream} have shown that
+learning a model of environment dynamics, and planning by imagining the
+consequences of actions, transforms sequential decision making, from Atari and
+Go to continuous control. We bring this idea inside an optimization solver:
+\emph{CutWorld}, a latent dynamics model for unified Branch-and-Cut control.
+
+Mixed-Integer Programming (MIP) is a cornerstone of combinatorial optimization,
+and modern solvers attack it with Branch-and-Cut. Starting from a linear
+programming (LP) relaxation, B\&C repeatedly executes two core operations at
+each search tree node: adding cutting planes, valid inequalities that tighten
+the relaxation without removing integer solutions, and branching on a fractional
+variable to partition the search space.
+
+Unfortunately, making high-quality decisions at every node is computationally
+expensive. The gold standard for branching, \emph{strong branching}, tentatively
+solves the child LPs of each candidate variable to measure its bound
+improvement; cut selection faces an analogous trade-off when choosing among
+large pools of valid inequalities. To amortize these costs, recent machine
+learning approaches learn to imitate strong branching in a single forward pass,
+e.g., with graph neural networks \citep{gasse2019exact,khalil2016learning}, or
+use reinforcement learning to select cuts \citep{tang2020reinforcement}. These
+methods are effective, but they share a structural limitation: each scores a
+candidate \emph{from the current node alone}, discarding the lookahead
+signal.
+
+CutWorld closes this gap with a learned latent dynamics model. We encode each
+search node as a bipartite graph with a GATv2 network and attention readout,
+and train a causal Transformer to predict how the latent and per-variable
+embeddings evolve under a candidate action, so the branching policy can be
+re-applied to imagined states for a k-step rollout. Candidates are scored by a
+MuZero-style return combining predicted rewards, a value estimate, and a
+cost-to-go penalty; Gomory cuts are selected via cross-attention over the same
+encoder representations. A single unified model drives variable branching, cut
+selection, and node ordering while preserving the solver's exactness guarantee.
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item We formulate learned \BnC{} control as latent decision dynamics and introduce a per-variable transition model that supports policy reapplication in imagined states, within a search whose pruning and optimality remain certified.
+  \item We identify why the first learned policy trailed classical branching (training labels anti-correlated with strong branching, and an encoder blind to a node's fixings), and retrain on exact product-rule strong-branching labels with solver-identical features (Section~\ref{sec:v3}).
+  \item We show that the corrected policy, used selectively in the top levels of the tree, proves optimality about twice as fast as pseudocost branching on easy Set Cover instances (replicated on fresh instances) and proves tighter lower bounds on every medium instance.
+  \item We combine selective neural branching with periodic primal diving and compare the complete solver with default SCIP: it proves tighter bounds and gaps on every medium instance and a lower primal integral on 28 of 30, with final solutions competitive with SCIP's (Section~\ref{sec:vs-scip}).
+  \item We introduce completion-cost labels for learned diving, which remain valid after a dive leaves any reference solution, and an original-row zero-half separator; and we report, with the same paired protocol, where latent imagination does not yet help.
+  \item We provide an evaluation harness with independent solution checks, equal-time comparisons, disjoint instance seeds and paired statistical tests.
+\end{itemize}
+
+% -----------------------------------------------------------------------
+\section{Related Work}
+
+\paragraph{Learning to branch.}
+Early work learned branching scores from hand-crafted MIP features \citep{khalil2016learning}. Gasse et al.~\citep{gasse2019exact} introduced a bipartite graph representation of variables and constraints and trained a graph convolutional policy to imitate strong branching. This representation is the starting point for our encoder, while our central difference is a learned transition model that is used after training for prospective lookahead. Tree-structured returns \citep{scavuzzo2022learning} and neural diving and branching \citep{nair2020solving} demonstrate the value of longer-horizon objectives, but do not model the solver transition explicitly. The broader methodological landscape is surveyed by \citet{bengio2021machine}.
+
+\paragraph{Learning to cut and optimize.}
+Cut selection has been formulated as reinforcement learning
+\citep{tang2020reinforcement}, imitation from cut lookahead
+\citep{paulus2022learning}, and hierarchical sequence prediction \citep{wang2023hierarchical}. These approaches motivate our use of candidate-level cut features, but our deployment restricts the learner to selecting from a pool of validity-certified Gomory cuts. Learned large neighborhood search provides another example of learned solver control \citep{sonnerat2021learning}. We focus instead on exact tree search, where learned decisions must remain separate from pruning and feasibility logic.
+
+\paragraph{Sequence models and model-based planning.}
+Mamba-Branching models realized branching histories with a state-space model \citep{zhang2026mambabranchin}. Such retrospective history modeling complements our prospective model: we predict the consequences of an unrealized action before committing to it. \CutWorld{} follows the latent planning principle of MuZero and Dreamer
+\citep{schrittwieser2020mastering,hafner2020dream}, but the state is a constraint--variable relaxation and the action space is solver-specific.
+
+
+\section{Background and Problem Formulation}
+\label{sec:background}
+
+\subsection{Mixed-Integer Programming and Branch-and-Cut}
+
+We study binary MIPs of the form
+\begin{equation}
+  \min_{x\in\{0,1\}^{n}} c^\top x
+  \quad\text{s.t.}\quad
+  Ax\ge b,
+  \qquad
+  A\in\R^{m\times n},\ c\in\R^n,\ b\in\R^m .
+  \label{eq:mip}
+\end{equation}
+Set Cover is the special case $A\in\{0,1\}^{m\times n}$ and
+$b=\mathbf{1}$. At a search node $u$, the integer restrictions are relaxed
+and the solver obtains
+\begin{equation}
+  \ell(u)=\min_{x\in[0,1]^n} c^\top x
+  \quad\text{s.t.}\quad A_u x\ge b_u .
+  \label{eq:lp}
+\end{equation}
+If $x_u^\star$ is fractional, branching on $j$ creates two descendants with $x_j\le 0$ and $x_j\ge 1$ (equivalently, $x_j=0$ and $x_j=1$ for binary variables). A valid cut $\alpha^\top x\ge\beta$ tightens the LP relaxation without removing any integer-feasible point.
+
+For a node with incumbent objective $U$ and dual bound $\ell(u)$, the relative primal--dual gap is
+\begin{equation}
+  g(u)=\frac{|U-\ell(u)|}{\max\{1,|U|\}} .
+  \label{eq:gap}
+\end{equation}
+The learned policy never computes $g(u)$ and never changes the bound, integrality, or feasibility tests. It only selects actions and open-node orderings.
+
+\subsection{A Latent Decision Process}
+
+We represent a search state $s_t$ by the current relaxation graph, its LP
+solution, and its root-to-node decision history. The action is
+$a_t=(v_t,d_t)$, where $v_t$ is a fractional variable and
+$d_t\in\{-1,+1\}$ is the branch direction. Cuts are treated as a
+validity-certified auxiliary action at the root. The solver induces a
+transition $P(s_{t+1}\mid s_t,a_t)$ by solving the child relaxation.
+
+The objective is to reduce search effort while preserving correctness. We use
+dual-bound progress as a dense auxiliary reward,
+\begin{equation}
+  r_t=\operatorname{norm}\!\left(\ell(s_{t+1})-\ell(s_t)\right),
+  \qquad
+  J=\mathbb{E}\!\left[\sum_{t=0}^{T-1}\gamma^t r_t
+      -\eta\,\log(1+N_{\mathrm{tree}})\right],
+  \label{eq:mdp-return}
+\end{equation}
+where $N_{\mathrm{tree}}$ is the number of search-tree nodes processed and
+$\eta$ controls the search-cost auxiliary. The true transition is expensive;
+\CutWorld{} learns a latent approximation $\widehat P$.
+
+\begin{proposition}[Correctness under admissible control]
+\label{prop:correctness}
+Assume that (i) every branching variable is selected from the current fractional binary variables, (ii) every added cut is globally valid for the original integer-feasible set, and (iii) pruning is performed only from certified infeasibility, integrality, or valid bound comparisons. Then, replacing the baseline branching rule, cut ordering, or open-node ordering by any \CutWorld{} policy preserves the set of optimal integer solutions returned by Branch-and-Cut.
+\end{proposition}
+
+
+
+
+\section{CutWorld}
+\label{sec:method}
+
+\begin{figure*}[t]
+\centering
+\resizebox{\linewidth}{!}{
+\begin{tikzpicture}[
+  node distance=3mm and 4mm,
+  box/.style={draw, rounded corners, align=center, minimum height=7mm,
+              inner sep=2pt, font=\footnotesize},
+  small/.style={draw, rounded corners, align=center, minimum height=6mm,
+              inner sep=2pt, font=\scriptsize},
+  lat/.style={align=center, font=\footnotesize},
+  panel/.style={draw, dashed, rounded corners, inner xsep=4pt, inner ysep=5mm},
+  ptitle/.style={font=\scriptsize\bfseries, anchor=south west},
+  arr/.style={-{Latex[length=1.8mm]}, thick},
+  thinarr/.style={-{Latex[length=1.4mm]}},
+  feed/.style={thinarr, dashed, blue!55!black},
+  reuse/.style={thinarr, dashed, red!60!black},
+  loop/.style={thinarr, dashed, black!55, line width=0.6pt},
+]
+
+% ---------- Panel (a): core architecture ----------
+\node[box] (inp) {B\&C node\\{\scriptsize bipartite graph}};
+\node[box, right=of inp] (enc) {GATv2 Encoder\\{\scriptsize +CrossAttnPool}};
+\node[lat, right=8mm of enc] (z) {$z,\{h_i\}$};
+\node[box, above right=3mm and 6mm of z, minimum width=28mm] (heads)
+  {$\pi,V,S,C$ (heads)\\$\iota(\text{depth},n_{\text{frac}})$\ \ $\hat b,\hat r$};
+\node[box, below right=3mm and 6mm of z, minimum width=28mm] (dyn)
+  {Dynamics (Causal TF)\\{\scriptsize step$(z,a,\text{dir})\to z',h_i'$}};
+
+\draw[arr] (inp) -- (enc);
+\draw[arr] (enc) -- (z);
+\draw[arr] (z) -- (heads);
+\draw[arr] (z) -- (dyn);
+\draw[thinarr, dashed] (heads.south) -- (dyn.north);
+
+\node[panel, fit=(inp)(enc)(z)(heads)(dyn)] (panelA) {};
+\node[ptitle] at (panelA.north west) {(a) Encoder, heads, dynamics};
+
+% ---------- Panel (b): cut decision ----------
+\node[small, below=30mm of inp] (pool) {Gomory pool\\{\scriptsize root, valid}};
+\node[small, right=7mm of pool] (viol) {Violated\\cuts};
+\node[small, right=7mm of viol] (attn) {Attention\\{\scriptsize param-free}};
+\node[small, right=7mm of attn] (commit) {Commit\\{\scriptsize re-solve, re-encode}};
+
+\draw[arr] (pool) -- (viol);
+\draw[arr] (viol) -- (attn);
+\draw[arr] (attn) -- (commit);
+
+\node[panel, fit=(pool)(viol)(attn)(commit)] (panelB) {};
+\node[ptitle] at (panelB.north west) {(b) Cut decision\ {\normalfont\scriptsize(gated by $\iota$, budget, gain)}};
+
+% ---------- Panel (c): branch selection ----------
+\node[small, below=18mm of pool] (pscore) {$\pi(h_i,z)$\\{\scriptsize +Katz/mf blend}};
+\node[small, right=5mm of pscore] (leafchk) {$\iota$ leaf?\\{\scriptsize yes: argmax $\pi$}};
+\node[small, right=5mm of leafchk] (confchk) {$\pi$ confident?\\{\scriptsize yes: argmax $\pi$}};
+\node[small, right=5mm of confchk] (topk) {Top-$K$\\candidates};
+\node[small, right=4mm of topk, minimum width=26mm] (roll)
+  {Rollout:\\$\sum\gamma^{j-1}\hat r_j + \gamma^{K-1}V$\\$- w_cC$};
+\node[small, right=5mm of roll] (argmax) {$\arg\max$\\$\to$ branch var};
+
+\draw[arr] (pscore) -- (leafchk);
+\draw[arr] (leafchk) -- (confchk);
+\draw[arr] (confchk) -- (topk);
+\draw[arr] (topk) -- (roll);
+\draw[arr] (roll) -- (argmax);
+
+\node[panel, fit=(pscore)(leafchk)(confchk)(topk)(roll)(argmax)] (panelC) {};
+\node[ptitle] at (panelC.north west) {(c) Branch selection};
+
+% ---------- Cross-panel interconnections ----------
+\coordinate (rbus) at ($(panelC.east)+(4mm,0)$);
+\draw[reuse] (dyn.east) -| (rbus |- panelC.south) -- ++(0,-4mm) -| (roll.south);
+\node[font=\scriptsize, red!60!black, anchor=south east] at (dyn.east -| rbus) {dyn.\ reused};
+
+% Keep the shared-latent path clear of the node labels and horizontal arrows.
+\coordinate (lbus) at ($(panelA.west)+(-5mm,0)$);
+\coordinate (split) at ($(z.south)+(0,-7mm)$);
+\draw[feed] (z.south) -- (split) -- (split -| lbus)
+            -- (pscore.west -| lbus) -- (pscore.west);
+\draw[feed] (split) |- ($(attn.north)+(0,3mm)$) -- (attn.north);
+\node[font=\scriptsize, blue!55!black, rotate=90, anchor=south]
+    at (panelB.west -| lbus) {$z,\{h_i\}$ feed};
+
+\coordinate (lbus2) at ($(panelA.west)+(-13mm,0)$);
+\coordinate (commitN) at ($(commit.north)+(0,12mm)$);
+\draw[loop] (commit.north) -- (commitN) -- (commitN -| lbus2)
+            -- ($(lbus2 |- enc.south)+(0,-3mm)$) -| (enc.south);
+\node[font=\scriptsize, black!65, anchor=center, fill=white, inner sep=1pt] at (commitN -| enc) {re-encode};
+
+\coordinate (fbus) at ($(panelA.west)+(-17mm,0)$);
+\coordinate (bbus) at ($(panelC.south)+(0,-8mm)$);
+\draw[loop] (argmax.south) -- (argmax.south |- bbus)
+            -- (fbus |- bbus) -- (fbus |- inp.west) -- (inp.west);
+\node[font=\scriptsize, black!65, anchor=north] at (bbus) {push children (next node)};
+
+\end{tikzpicture}
+}
+\caption{\textbf{CutWorld architecture and decision pipeline.}
+\textbf{(a)} A GATv2 encoder produces graph latent $z$ and per-variable embeddings $\{h_i\}$; a causal Transformer predicts their evolution under candidate actions.
+\textbf{(b)} Valid Gomory cuts are selected by attention, subject to integrality, budget, gain, and depth checks, then committed with an LP re-solve.
+\textbf{(c)} Fractional variables are scored by $\pi$; confident nodes exit early, while ambiguous nodes use latent rollout with repeated policy re-application and reward/cost-to-go scoring.
+Dashed links indicate shared representations ($z,\{h_i\}$) and dynamics reuse; gray loops denote cut re-solving and branch-node expansion. Learned components only select valid actions and do not alter LP bounds or feasibility tests.}
+\label{fig:arch}
+\end{figure*}
+
+We view Branch-and-Cut as a sequential decision process. At each node $t$ of the search, the solver observes a state $s_t$ (the current relaxation), takes an action $a_t$ (branch on a fractional variable, or add a cut), and transitions to the next node. We learn (i)~an encoder that maps $s_t$ to a latent state, (ii)~a dynamics model that predicts how that latent evolves under an action, and (iii)~heads that score decisions by rolling the dynamics forward (Figure~\ref{fig:arch}). Throughout, $d=128$ denotes the embedding dimension.
+
+\subsection{Bipartite Node Encoder}
+
+The relaxation is a bipartite graph
+$G_t=(\mathcal{V}_t,\mathcal{C}_t,\mathcal{E}_t)$ over variables and constraints. Each variable node contains objective, bound, LP solution, fractionality, reduced cost, and basis features; each constraint node contains normalized right-hand side, tightness, dual, and age features. Each edge contains its coefficient, a right-hand-side-normalized coefficient, and its sign. We use $19$ variable features, $5$ constraint features, and a three-dimensional edge feature.
+
+Let $h_v^{(0)}$ and $h_i^{(0)}$ denote initial variable and constraint embeddings. A GATv2 layer computes attention coefficients
+\begin{equation}
+  \alpha_{iv}^{(\ell)}
+  =
+  \frac{\exp\left(
+    a^\top \operatorname{LeakyReLU}
+    \left(W_c h_i^{(\ell)}+W_v h_v^{(\ell)}
+          +W_e e_{iv}\right)\right)}
+  {\sum_{k\in\mathcal{N}(v)}
+    \exp\left(
+    a^\top \operatorname{LeakyReLU}
+    \left(W_c h_k^{(\ell)}+W_v h_v^{(\ell)}
+          +W_e e_{kv}\right)\right)}
+  \label{eq:attention}
+\end{equation}
+and updates the two node types by normalized aggregation:
+\begin{align}
+  \widetilde h_v^{(\ell+1)}
+    &=\sum_{i\in\mathcal{N}(v)}
+       \alpha_{iv}^{(\ell)}W_c h_i^{(\ell)}, &
+  h_v^{(\ell+1)}
+    &=\operatorname{LN}\!\left(
+      h_v^{(\ell)}+\operatorname{MLP}_v(\widetilde h_v^{(\ell+1)})
+      \right), \\
+  \widetilde h_i^{(\ell+1)}
+    &=\sum_{v\in\mathcal{N}(i)}
+       \alpha_{vi}^{(\ell)}W_v h_v^{(\ell)}, &
+  h_i^{(\ell+1)}
+    &=\operatorname{LN}\!\left(
+      h_i^{(\ell)}+\operatorname{MLP}_c(\widetilde h_i^{(\ell+1)})
+      \right).
+  \label{eq:gnn-update}
+\end{align}
+The implementation uses three layers and four attention heads with $d=128$. A learned query $q$ pools the variable embeddings:
+\begin{align}
+  \omega_i&=
+  \softmax_i\!\left(\frac{(W_q q)^\top(W_k h_i)}{\sqrt d}\right), &
+  z_t&=\sum_{i=1}^{n}\omega_i W_v h_i, &
+  \operatorname{Enc}(s_t)&=(z_t,\{h_i\}_{i=1}^{n}).
+  \label{eq:pool}
+\end{align}
+Unlike a uniform mean, Eq.~\eqref{eq:pool} can emphasize variables that are fractional, expensive, or structurally connected to tight constraints.
+
+\subsection{Latent Dynamics}
+
+The action embedding concatenates the selected variable representation and a direction code:
+\begin{equation}
+  a_t=W_a\,[h_{v_t}\,\|\,\operatorname{onehot}(d_t)].
+  \label{eq:action}
+\end{equation}
+The causal Transformer receives tokens
+\begin{equation}
+  u_\tau=W_{\mathrm{in}}
+  [z_\tau\,\|\,a_\tau\,\|\,\operatorname{onehot}(d_\tau)]
+  +p_\tau ,
+  \qquad \tau\le t ,
+  \label{eq:token}
+\end{equation}
+where $p_\tau$ is a learned positional embedding. A four-layer, four-head Transformer predicts a residual successor:
+\begin{align}
+  \Delta z_{t+1}
+    &=W_z\,\operatorname{TF}_{\mathrm{causal}}(u_{0:t}), &
+  \widehat z_{t+1}
+    &=\operatorname{LN}(z_t+\Delta z_{t+1}).
+  \label{eq:latent-transition}
+\end{align}
+The per-variable transition is
+\begin{equation}
+  \widehat h_i^{\,t+1}
+  =
+  \operatorname{LN}\!\left(
+    h_i^t+
+    \operatorname{MLP}_h
+      [h_i^t\,\|\,\widehat z_{t+1}\,\|\,a_t]
+  \right).
+  \label{eq:variable-transition}
+\end{equation}
+This factorization is important: a graph-level prediction alone cannot re-score the candidate variables at the imagined state.
+
+Two grounding heads connect the latent to solver quantities:
+\begin{equation}
+  \widehat \ell_{t+1}=w_\ell^\top\widehat z_{t+1},
+  \qquad
+  \widehat r_t=w_r^\top\widehat z_{t+1}.
+  \label{eq:grounding}
+\end{equation}
+
+\subsection{Policy, Value, and Cost-to-Go Heads}
+
+Let $\bar h_{\mathrm{frac}}$ be the mean embedding of currently fractional variables. The value and cost-to-go heads use this state-dependent summary:
+\begin{align}
+  V(s_t)&=f_V([z_t\,\|\,\bar h_{\mathrm{frac}}]), &
+  C(s_t)&=\operatorname{softplus}
+       \left(f_C([z_t\,\|\,\bar h_{\mathrm{frac}}])\right).
+  \label{eq:value-cost}
+\end{align}
+The target for $C$ is $\log(1+T-t)$, where $T-t$ is the number of remaining transitions in a trajectory. The policy is a pointer scorer over $i\in\fracset_t$:
+\begin{align}
+  k_i&=W_kh_i, &
+  \ell_i&=
+  \frac{w_\pi^\top
+    \tanh(k_i+W_zz_t)}{\sqrt d}, &
+  \pi(i\mid s_t)&=\softmax_{i\in\fracset_t}(\ell_i).
+  \label{eq:policy}
+\end{align}
+An integrality head predicts whether the current node is close to terminal:
+\begin{equation}
+  p_{\mathrm{leaf}}(s_t)=
+  \sigma\!\left(
+    f_{\mathrm{int}}
+      [z_t\,\|\,\operatorname{depth}(t)/D\,\|\,\log(1+n_{\mathrm{frac}})]
+  \right).
+  \label{eq:integrality}
+\end{equation}
+It is used only as a computational gate; it cannot certify a node or trigger
+unsafe pruning.
+
+\subsection{Latent Rollout and Node Ordering}
+
+For a candidate $c$, the model takes $a_0=h_c$ and recursively predicts $K$ imagined states. At each imagined state, the policy chooses the next action from the predicted fractional set. A depth-$K$ score is
+\begin{equation}
+  R_K(c)=
+  \sum_{j=1}^{K}\gamma^{j-1}\widehat r_j
+  +\gamma^{K}V(\widehat s_K)
+  -w_C\sum_{j=1}^{K}\gamma^{j-1}\widehat C(\widehat s_j).
+  \label{eq:rollout}
+\end{equation}
+The terminal value is discounted once for each latent transition. For a candidate set $\mathcal{C}_t=\operatorname{TopK}_k(\pi,\fracset_t)$, we standardize policy logits and rollout scores within the candidate set and select
+\begin{equation}
+  c^\star=
+  \argmax_{c\in\mathcal{C}_t}
+    \left[
+      \operatorname{zscore}(\ell_c)
+      +\lambda\operatorname{zscore}(R_K(c))
+    \right].
+  \label{eq:anchored-policy}
+\end{equation}
+When the policy is sufficiently confident, the rollout is skipped. Open nodes are ordered by predicted cost-to-go, with certified lower bounds retained as a secondary key.
+
+\begin{algorithm}[t]
+\caption{Policy-anchored latent branching}
+\label{alg:branch}
+\begin{algorithmic}[1]
+\Require Encoded state $(z,\{h_i\})$, fractional set $\fracset$, horizon $K$,
+         candidate budget $k$, rollout weight $\lambda$
+\State $\ell_i\gets$ policy logits from Eq.~\eqref{eq:policy}
+\If{$\max_{i\in\fracset}\softmax(\ell)_i\ge\theta$}
+  \State \Return $\argmax_{i\in\fracset}\ell_i$
+\EndIf
+\State $\mathcal{C}\gets\operatorname{TopK}_k(\ell,\fracset)$
+\For{$c\in\mathcal{C}$}
+  \State $\widehat R(c)\gets$ latent rollout from Eq.~\eqref{eq:rollout}
+\EndFor
+\State Normalize $\ell_c$ and $\widehat R(c)$ over $\mathcal{C}$
+\State \Return $\argmax_{c\in\mathcal{C}}
+  [\operatorname{zscore}(\ell_c)+\lambda\operatorname{zscore}(\widehat R(c))]$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Root Gomory-Cut Selection}
+
+\CutWorld{} selects cuts from a validity-certified root pool. Let a basic tableau row of the root LP be
+\begin{equation}
+  x_B+\sum_{j\in\mathcal{N}} \bar a_j x_j=\bar b,
+  \qquad x_B\notin\mathbb{Z},\quad \bar b\notin\mathbb{Z}.
+  \label{eq:tableau}
+\end{equation}
+Writing $\operatorname{frac}(q)=q-\lfloor q\rfloor$, the Gomory fractional
+cut is
+\begin{equation}
+  \sum_{j\in\mathcal{N}}
+      \operatorname{frac}(\bar a_j)x_j
+  \ge
+      \operatorname{frac}(\bar b).
+  \label{eq:gomory}
+\end{equation}
+We express the cut in the original structural variables and retain it only when the generator's validity checks pass. A cut feature vector contains violation, efficacy, density, objective cutoff, support fraction, and parallelism. A parameter-free attention score is
+\begin{equation}
+  q_\ell=\frac{(W_c\phi_\ell)^\top(W_z z_t)}{\sqrt d},
+  \qquad
+  \rho_\ell=\softmax_\ell(q_\ell),
+  \label{eq:cut-score}
+\end{equation}
+and the highest-scoring cut is committed, subject to the cut budget. This is a root cut selection, not a claim that a new separator is learned at every descendant. The distinction matters for both validity and computational cost.
+
+\subsection{Training Objectives}
+\label{sec:training-anchor}
+\label{sec:objectives}
+
+The policy imitates strong branching with a hard-label cross-entropy and a soft target derived from normalized expert scores:
+\begin{equation}
+  \mathcal{L}_{\pi}
+  =
+  \operatorname{CE}(\pi,y_{\mathrm{SB}})
+  +\alpha\,
+    \operatorname{KL}\!\left(
+      \softmax(\widetilde q_{\mathrm{SB}})
+      \,\middle\|\,\pi
+    \right).
+  \label{eq:policy-loss}
+\end{equation}
+The value and cost-to-go losses use the Huber penalty
+\begin{equation}
+  \mathcal{H}_\delta(e)=
+  \begin{cases}
+    \frac12 e^2,& |e|\le\delta,\\
+    \delta\left(|e|-\frac12\delta\right),& |e|>\delta,
+  \end{cases}
+  \quad
+  \mathcal{L}_V=\mathcal{H}_\delta(V-\bar\ell),
+  \quad
+  \mathcal{L}_C=\mathcal{H}_\delta(C-\log(1+T-t)).
+  \label{eq:huber}
+\end{equation}
+The one-step dynamics objective combines latent, variable, grounding, and reward terms:
+\begin{align}
+  \mathcal{L}_{\mathrm{dyn}}
+  &=
+  \|\widehat z_{t+1}-z_{t+1}\|_2^2
+  +\beta_h\frac1n\sum_i
+    \|\widehat h_i^{\,t+1}-h_i^{t+1}\|_2^2 \nonumber\\
+  &\quad
+  +\beta_\ell\mathcal{H}_\delta(\widehat\ell_{t+1}-\ell_{t+1})
+  +\beta_r\mathcal{H}_\delta(\widehat r_t-r_t)
+  +\beta_{\cos}
+    \left(1-\cos(\widehat z_{t+1},z_{t+1})\right).
+  \label{eq:dynamics-loss}
+\end{align}
+We additionally train on model-generated multi-step predictions:
+\begin{equation}
+  \mathcal{L}_{\mathrm{over}}=
+  \sum_{k=1}^{K_{\max}}\frac1k
+  \left\|\widehat z_{t+k}-z_{t+k}\right\|_2^2 .
+  \label{eq:overshoot}
+\end{equation}
+The integrality and cut objectives are weighted binary cross-entropies,
+\begin{equation}
+  \mathcal{L}_{\mathrm{int}}=\operatorname{BCE}^{+}(p_{\mathrm{leaf}},y_{\mathrm{leaf}}),
+  \qquad
+  \mathcal{L}_{\mathrm{cut}}=\operatorname{BCE}^{+}(\rho,y_{\mathrm{cut}}).
+  \label{eq:bce}
+\end{equation}
+The joint objective used in the reported checkpoint is
+\begin{equation}
+  \mathcal{L}_{\mathrm{joint}}
+  =
+  \mathcal{L}_{\pi}
+  +0.5\mathcal{L}_{V}
+  +0.1\mathcal{L}_{\mathrm{int}}
+  +0.1\mathcal{L}_{\mathrm{cons}}
+  +0.3\mathcal{L}_{C}
+  +0.5\mathcal{L}_{\mathrm{dyn}},
+  \label{eq:joint-loss}
+\end{equation}
+where $\mathcal{L}_{\mathrm{cons}}$ aligns value predictions on real and imagined states. Training proceeds through policy, value, dynamics, joint, and cut-selection stages, warm-starting each stage from the previous checkpoint.
+
+
+
+
+\section{Experiments}
+\label{sec:experiments-anchor}
+\label{sec:experiments}
+
+\subsection{Benchmark and Protocol}
+
+We generate binary Set Cover instances with density $0.05$. The medium tier has $500$ constraints and $1{,}000$ variables with a 300\,s limit; the hard tier has $1{,}000$ constraints and $2{,}000$ variables with a 600\,s limit. The benchmark contains 30 medium and 15 hard instances drawn from generator seeds 0, 2, and 3 (10 medium and 5 hard instances per seed); none of these seeds was used during development or training. All methods in our harness use the same Python/HiGHS search code, a node limit of 100{,}000, and the same primal heuristic, invoked at the root and every 50 nodes. Runs execute four at a time on a shared server with an NVIDIA Quadro RTX 5000 GPU. The model checkpoint is \texttt{checkpoints/highs\_retrain/phase4\_final.pt}.
+
+\paragraph{Neural configurations.}
+All neural configurations order open nodes by their LP bound. \emph{Policy} branches on the argmax of the imitation policy. \emph{MF-blend} ranks candidates by $0.2\,\mathrm{rank}(\pi)+0.8\,\mathrm{rank}(\text{fractionality})$. \emph{Policy + cuts} adds attention-based selection from the root Gomory pool. \emph{Rollout} scores the policy's top-5 candidates with a depth-three latent rollout; \emph{Rollout + size} uses a depth-one rollout with the subtree-size penalty. \emph{Neural-Best} combines a depth-one rollout with the MF blend, the size penalty, and attention-based cut selection. The evaluated code loads the checkpoint without one constraint-context projection that the dynamics model used during training; this affects only configurations that use rollout.
+
+\paragraph{Baselines.}
+We compare pseudocost branching without strong-branching initialisation (PC-0) with strong-branching probe budgets 1, 4, and 8 (SB-1/4/8) in the same harness. PC-0 scores candidates with the product rule on per-variable pseudocosts; the pseudocosts start at one, so it branches like most-fractional until child LPs have been observed and then follows the observed bound gains. (An earlier version of this report called this rule most-fractional; the classical solver never branched on fractionality alone.) As external references we run SCIP with default settings, and SCIP with presolving and separation disabled and pseudocost branching, which isolates its branching from its other components. Both SCIP configurations run single-threaded. SCIP is a separate solver, so its node counts are not directly comparable with those of our harness.
+
+
+\subsection{Metrics and Timeout Semantics}
+
+We distinguish a completed search from an independently verified optimum. Let $N_{\mathrm{tree}}$ be the number of main search-tree LP nodes processed by the harness and let $N_{\mathrm{LP}}$ include additional strong-branching probe LPs. The tables report $N_{\mathrm{tree}}$; the probe counts are retained in the raw results because SB can incur substantial computational cost without adding a main tree node.
+
+No run, including SCIP, closes a medium or hard instance within its budget. Every method therefore uses its full time limit, and we compare methods at equal time. Node counts are the number of nodes processed within the budget: they measure search throughput, not tree size.
+
+For positive measurements $y_1,\ldots,y_n$, the shifted geometric mean is
+\begin{equation}
+  \SGM_\delta(y)=
+  \exp\!\left(\frac1n\sum_{i=1}^{n}\log(y_i+\delta)\right)-\delta .
+  \label{eq:sgm}
+\end{equation}
+We use $\delta_N=10$ for tree nodes. For each instance, let $z^\star$ be the best objective found by any run, including SCIP. The \emph{primal gap} of a run with final incumbent $z$ is
+\begin{equation}
+  \Delta_{\mathrm{primal}}=
+  100\,
+  \frac{z-z^\star}{\max\{1,|z^\star|\}},
+  \label{eq:primal-gap}
+\end{equation}
+and its \emph{proven gap} is $100\,(z-\ell)/\max\{1,|z|\}$, where $\ell$ is the lower bound the run itself certified at the time limit (the smallest bound over its open nodes). The \emph{primal integral} is the time average of the primal gap over the run, counting a gap of 1 before the first incumbent, and summarises how early good solutions are found. Method pairs are compared with the Wilcoxon signed-rank test on per-instance values and a bootstrap 95\% confidence interval for the ratio of shifted geometric means. Every returned solution is independently checked for feasibility ($Ax\ge b$, $x$ binary), and the harness prunes a node only on certified infeasibility, integrality, or a bound comparison.
+
+
+\subsection{Training Details}
+\label{sec:training}
+
+Training uses AdamW with cosine LR schedule and mixed precision. The
+curriculum has four stages, each warm-started from the previous checkpoint and
+early-stopped on its own validation metric: (1)~\emph{policy imitation},
+(2)~\emph{value}, (3)~\emph{dynamics} with a latent-overshooting horizon
+ramped from 1 to 3 steps, and (4)~\emph{joint fine-tuning} under
+\begin{equation}
+  L = L_{\pi} + 0.5\,L_V + 0.1\,L_{\mathrm{int}} + 0.1\,L_{\mathrm{consist}}
+      + 0.3\,L_S + 0.5\,L_C.
+\end{equation}
+
+\subsection{Ablation}
+
+To isolate the contribution of the cut-selection rule, we fix policy branching and the certified root Gomory pool, with the same cut gates and cut budget, and vary only the rule that chooses which violated cuts to commit: uniformly random selection, highest violation, and the attention score of Eq.~\eqref{eq:cut-score}. The ablation runs on the 10 medium instances of seed 0 and is compared with the policy without cuts on the same instances.
+
+\subsection{Results}
+\label{sec:results}
+
+Tables~\ref{tab:main} and~\ref{tab:hard} report the medium and hard tiers. Figures from the preliminary benchmark, which preceded the correction described in the discussion below, are shown in Figures~\ref{fig:prelim_overview} and~\ref{fig:prelim_profiles}. Every result passed the integrity checks: all returned solutions are feasible, and no node was pruned without a certificate.
+
+\begin{table*}[t]
+\caption{Medium tier ($500\times1000$ Set Cover, 30 instances from seeds 0, 2, 3, $300$\,s limit). No run closes an instance: all runs reached the 300\,s time limit, so methods are compared at equal time. \emph{SGM nodes}: nodes processed within the budget (shift $\delta_N{=}10$), a measure of throughput rather than tree size. \emph{Primal gap}: mean distance to the best solution found by any run on the instance, Eq.~\eqref{eq:primal-gap}. \emph{Proven gap}: mean distance between a run's solution and its own certified lower bound. \emph{Primal integral}: time-average of the primal gap (lower is better). $^\ast$Presolving and separation disabled, pseudocost branching.}
+\label{tab:main}
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+Method & Complete & SGM nodes & Primal gap & Proven gap & Primal integral \\
+\midrule
+\multicolumn{6}{l}{\emph{SCIP (external reference)}} \\
+SCIP default                 & 0\% & 2{,}260 & \textbf{0.73\%} & 17.61\% & --- \\
+SCIP, branching only$^\ast$  & 0\% & 5{,}289 & 1.00\% & \textbf{17.05\%} & --- \\
+\midrule
+\multicolumn{6}{l}{\emph{Classical (same harness)}} \\
+Pseudocost (PC-0)      & 0\% & 4{,}645 & 3.20\% & 17.87\% & \textbf{0.043} \\
+SB-1                   & 0\% & 4{,}660 & 3.51\% & 18.04\% & 0.047 \\
+SB-4                   & 0\% & 3{,}492 & 3.48\% & 17.59\% & 0.053 \\
+SB-8                   & 0\% & 3{,}140 & 3.81\% & 17.76\% & 0.056 \\
+\midrule
+\multicolumn{6}{l}{\emph{Neural}} \\
+Policy (imitation)     & 0\% & 2{,}711 & 6.11\% & 23.25\% & 0.066 \\
+\quad + MF-blend       & 0\% & 1{,}960 & 4.47\% & 18.72\% & 0.054 \\
+\quad + Cuts (attn)    & 0\% & 2{,}201 & 6.44\% & 23.62\% & 0.070 \\
+\quad + Rollout ($K{=}3$)      & 0\% & 1{,}209 & 6.70\% & 24.01\% & 0.073 \\
+\quad + Rollout+Size ($K{=}1$) & 0\% & 1{,}867 & 6.12\% & 23.13\% & 0.069 \\
+\textbf{Neural-Best}   & 0\% & 1{,}612 & 4.41\% & 19.05\% & 0.056 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table*}
+
+\begin{table}[t]
+\caption{Hard tier ($1000\times2000$ Set Cover, 15 instances from seeds 0, 2, 3, $600$\,s limit). Columns as in Table~\ref{tab:main}. No run closes an instance: all runs reached the 600\,s time limit. $^\ast$Presolving and separation disabled, pseudocost branching.}
+\label{tab:hard}
+\begin{center}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Method & Complete & SGM nodes & Primal gap & Proven gap & Primal integral \\
+\midrule
+\multicolumn{6}{l}{\emph{SCIP (external reference)}} \\
+SCIP default                 & 0\% & 1{,}343 & 2.82\% & 34.31\% & --- \\
+SCIP, branching only$^\ast$  & 0\% & 970     & 2.07\% & 34.09\% & --- \\
+\midrule
+\multicolumn{6}{l}{\emph{Classical (same harness)}} \\
+Pseudocost (PC-0)    & 0\% & 2{,}307 & \textbf{0.81\%} & \textbf{31.64\%} & \textbf{0.019} \\
+SB-1                 & 0\% & 1{,}830 & 1.79\% & 32.46\% & 0.028 \\
+SB-4                 & 0\% & 588     & 2.49\% & 33.79\% & 0.034 \\
+SB-8                 & 0\% & 465     & 2.86\% & 34.09\% & 0.043 \\
+\midrule
+\multicolumn{6}{l}{\emph{Neural}} \\
+Policy               & 0\% & 2{,}711 & 3.38\% & 35.47\% & 0.039 \\
+MF-Blend-20          & 0\% & 1{,}566 & 1.95\% & 31.91\% & 0.029 \\
+Policy+Cuts          & 0\% & 2{,}297 & 3.36\% & 35.53\% & 0.038 \\
+Rollout ($K{=}3$)    & 0\% & 1{,}675 & 3.49\% & 35.58\% & 0.040 \\
+Rollout+Size ($K{=}1$) & 0\% & 2{,}191 & 3.82\% & 35.70\% & 0.042 \\
+\textbf{Neural-Best} & 0\% & 1{,}509 & 1.69\% & 31.73\% & 0.028 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+% Figures from the corrected benchmark. Generate the image files with
+%   python paper/make_report_plots.py results/rebuttal/medium.jsonl \
+%     results/rebuttal/medium_ref.jsonl results/rebuttal/hard.jsonl \
+%     results/rebuttal/hard_ref.jsonl --out paper/
+% then uncomment the three figures below and the sentence referring to them.
+% \begin{figure*}[t]
+% \centering
+% \includegraphics[width=\textwidth]{plot1_gap_vs_nodes}
+% \caption{Proven gap at the time limit against the number of nodes explored, one point per run, on the medium (left) and hard (right) tiers. All runs reached the time limit, so the horizontal axis measures search throughput rather than tree size. Neural configurations explore fewer nodes because model inference adds to the cost of every node; the configurations that blend the policy with fractionality (MF-blend, Neural-Best) come close to the gaps of the classical rules despite this. SCIP node counts come from a different solver and are not directly comparable.}
+% \label{fig:gap_nodes}
+% \end{figure*}
+%
+% \begin{figure*}[t]
+% \centering
+% \includegraphics[width=\textwidth]{plot2_gap_by_method}
+% \caption{Mean gap at the time limit per method on the medium (left) and hard (right) tiers. Light bars: proven gap, against each run's own certified lower bound. Dark bars: primal gap, against the best solution found by any run on the instance. Lower is better. The values match Tables~\ref{tab:main} and~\ref{tab:hard}.}
+% \label{fig:gap_methods}
+% \end{figure*}
+%
+% \begin{figure*}[t]
+% \centering
+% \includegraphics[width=\textwidth]{plot3_anytime_gap}
+% \caption{Mean primal gap over time on the medium (left) and hard (right) tiers, computed from the anytime trace of every run (incumbent recorded every 5\,s and at each improvement). Before a run's first solution its gap is counted at the 10\% cap. SCIP records no trace and is not shown. The area under each curve corresponds to the primal integral in Tables~\ref{tab:main} and~\ref{tab:hard}.}
+% \label{fig:anytime}
+% \end{figure*}
+
+\paragraph{Pseudocost branching (PC-0) is the strongest rule in the harness.}
+On the hard tier, PC-0 has the smallest primal gap (0.81\%), proven gap (31.64\%), and primal integral of all methods, including SCIP. On the medium tier, SCIP finds the best solutions (primal gap 0.73\%), while PC-0 has the best primal integral among the methods for which we record it and a proven gap within 0.3 percentage points of the best strong-branching rule. Spending LP solves on strong-branching probes reduces throughput on these instances without improving the final gaps.
+
+\paragraph{Blending lifts the learned policy toward classical performance.}
+The imitation policy on its own trails the classical rules. Combining it with fractionality ranking closes most of that difference. Relative to the policy, Neural-Best reduces the proven gap on 29 of 30 medium instances and on all 15 hard instances (Wilcoxon $p\le 10^{-4}$ on both tiers), and its primal gap on 24 of 30 medium ($p=10^{-4}$) and 13 of 15 hard instances ($p=0.0015$). MF-blend shows the same pattern (proven gap better on 30 of 30 and 15 of 15 instances). On the hard tier, Neural-Best's proven gap of 31.73\% is within 0.1 percentage points of PC-0, and its primal integral (0.028) matches SB-1.
+
+\paragraph{Inference cost shapes node throughput.}
+Neural configurations process fewer nodes within the budget because model inference adds to every node: encoding the relaxation takes about 45--65\,ms per node and the policy about 10\,ms, against roughly 40--70\,ms for the LP solve itself on the medium tier. Latent rollout adds a further 40--120\,ms per node. The lower neural node counts in Tables~\ref{tab:main} and~\ref{tab:hard} therefore reflect throughput, not smaller search trees.
+
+\paragraph{Latent rollout at its current cost.}
+At equal time, the rollout configurations do not change the final gaps relative to the policy they refine: neither Rollout nor Rollout+Size differs significantly from the policy on the hard tier or in primal gap on the medium tier, and Rollout's medium-tier proven gap is slightly higher (24.01\% versus 23.25\%, $p=0.009$). With rollout reducing node throughput by about half, its per-decision benefit would need to be large to show up at equal time; measuring decision quality at equal node counts, and with faster inference, is the natural next step.
+
+\subsection{Cut Selection}
+
+Table~\ref{tab:cuts} isolates the cut-selection rule. On this pool, the three rules are statistically indistinguishable from each other and from branching without cuts: no comparison reaches significance in either primal or proven gap, and all ratios to the policy lie within a few percent of one. Adding the attention-selected cut pool to the policy likewise leaves the main-table gaps unchanged on both tiers (Tables~\ref{tab:main} and~\ref{tab:hard}). The root LP of these Set Cover instances is already relatively tight, and a small number of root cuts moves the bound only slightly, so on this benchmark the choice of rule matters less than whether the pool contains cuts that tighten the relaxation substantially.
+
+\begin{table}[t]
+\caption{Cut-selection ablation: 10 medium instances (seed 0), 300\,s limit. All runs reached the 300\,s time limit. Policy branching with the same certified root Gomory pool, cut gates, and budget; only the selection rule changes. \emph{Ratio}: proven gap relative to the policy without cuts (ratio of shifted geometric means; above 1 is worse), with a bootstrap 95\% confidence interval. \emph{W/L}: instances where the rule's proven gap is lower/higher than the policy's. $p$: Wilcoxon signed-rank test on proven and primal gap.}
+\label{tab:cuts}
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccc}
+\toprule
+Selection rule & SGM nodes & Primal gap & Proven gap & Ratio [95\% CI] & W/L & $p_{\text{proven}}$ & $p_{\text{primal}}$ \\
+\midrule
+No cuts (Policy)   & 2{,}667 & 6.59\% & 22.69\% & ---                  & ---  & ---   & ---   \\
+Random             & 2{,}092 & 6.43\% & 22.74\% & 1.002 [0.986, 1.015] & 3/7  & 0.432 & 0.820 \\
+Highest violation  & 2{,}031 & 7.23\% & 23.36\% & 1.030 [0.983, 1.082] & 5/5  & 0.432 & 0.496 \\
+Attention (ours)   & 2{,}035 & 7.39\% & 23.43\% & 1.033 [0.997, 1.071] & 4/6  & 0.232 & 0.496 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\subsection{Discussion}
+
+\textbf{Evaluation protocol.}
+A preliminary version of this benchmark reported that neural configurations exhausted their search trees within the budget. Auditing those runs showed that node LPs could stop at the LP solver's cumulative time limit and were then treated as infeasible, which emptied the open-node queue early. The harness now prunes only on certified infeasibility, integrality, or bounds; reports a run as optimal only when no open node remains; and checks every returned solution independently. On the original 10 medium instances, the corrected harness also closes no instance (proven gap 24.4\% for the policy, 19.7\% for Neural-Best, and 18.2\% for SCIP). All results in this report use the corrected harness and the larger, three-seed benchmark.
+Figures~\ref{fig:prelim_overview} and~\ref{fig:prelim_profiles} show the preliminary benchmark: the early finishing times of the neural configurations in those figures are the effect of this issue.
+
+\begin{figure*}[t]
+\centering
+\begin{subfigure}[t]{0.56\textwidth}
+  \includegraphics[width=\textwidth]{plot1_nodes_vs_time}
+  \caption{Preliminary benchmark: B\&B nodes against wall time. The neural finishing times reflect the early termination described above, not completed searches.}
+  \label{fig:prelim_nodes_time}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.41\textwidth}
+  \includegraphics[width=\textwidth]{plot2_neural_ablation}
+  \caption{Preliminary benchmark: node counts of the neural configurations at termination, which was affected in the same way.}
+  \label{fig:prelim_ablation}
+\end{subfigure}
+\caption{Preliminary benchmark overview (superseded; see the evaluation-protocol discussion).}
+\label{fig:prelim_overview}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{plot3_performance_profiles}
+\caption{Preliminary benchmark: performance profiles over wall-clock time. The ``solved'' fractions of the neural configurations reflect the early termination described in the evaluation-protocol discussion; under the corrected harness no method solves any of these instances within the budget.}
+\label{fig:prelim_profiles}
+\end{figure*}
+
+\textbf{Where the learned components help.}
+The learned policy is most useful as a ranking signal combined with a simple structural prior. Blending it with fractionality improves significantly over imitation alone on both tiers and reaches PC-0 on the hard tier in proven gap. The shared representation therefore carries information that is useful for branching, even though the imitation policy alone is not yet competitive with the classical rules.
+
+\textbf{Why lookahead does not yet pay off.}
+Two factors limit latent planning in the current system. First, inference cost: at 40--120\,ms per node, rollout roughly halves the number of nodes that fit in the budget, so its decisions must be markedly better to break even at equal time. Second, dynamics fidelity: the evaluated checkpoint omits one constraint-context projection used in training, and the per-variable transition is trained on a fixed set of 1{,}000 instances. Both point to clear engineering directions, discussed below.
+
+\textbf{Limitations.}
+The study covers one problem family and two instance sizes, all of which are too large for any method to close within the budget, so tree-size and time-to-optimality comparisons are not possible on this benchmark. Wall-clock times were measured with four concurrent runs on a shared server. The neural results use a single trained checkpoint.
+
+% -----------------------------------------------------------------------
+\section{Corrected Supervision and Selective Neural Branching}
+\label{sec:v3}
+
+The experiments of Section~\ref{sec:experiments-anchor} left the learned policy behind the strongest classical rule. A systematic audit of the training pipeline located the cause and led to a retrained model, \emph{v3}, which is the first configuration that outperforms classical branching in our harness. This section describes the diagnosis, the corrected training data, and the resulting branching, cutting-plane, diving and dynamics results.
+
+\subsection{Diagnosis}
+
+\paragraph{The training labels were not strong branching.}
+On fresh nodes with full product-rule strong-branching labels \citep{gasse2019exact,khalil2016learning}, every earlier checkpoint ranked candidates \emph{against} strong branching (within-node Spearman correlation between $-0.15$ and $-0.47$) and almost never selected its best variable. The variables the policies chose had fractionality $0.02$--$0.05$, whereas the strong-branching winner had fractionality $0.39$ on average. An audit of the stored training scores showed why: within each node they were \emph{anti-correlated} with fractionality (Spearman $-0.31$, $-0.15$ and $-0.28$ on the easy, medium and hard data), while true product-rule scores are strongly positively correlated with it ($+0.70$). The policy, trained to match the whole score vector, learned to prefer nearly integral variables. This also explains why the deployed configurations needed the fractionality blend of Section~\ref{sec:experiments-anchor}. Used on its own in the solver, the old policy solved only 60--67\% of $200\times400$ instances within 300\,s, against 100\% for pseudocost branching.
+
+\paragraph{The encoder did not see a node's fixings.}
+The variable features reserved for local bounds were constant at inference, so a variable fixed to zero was indistinguishable from a free variable at zero in the LP solution. New models carry a flag that writes each node's local bounds into these features; models trained before the change keep the old layout and produce identical results.
+
+\paragraph{Baseline naming.}
+The classical rule labelled ``most-fractional'' in earlier versions of this report is pseudocost branching without strong-branching initialisation (PC-0, Section~\ref{sec:experiments-anchor}). We now also report genuine most-fractional branching (MF).
+
+\subsection{Corrected training data and model}
+
+We wrote a new collector that runs an exact best-bound search branching by product-rule strong branching, and records every expanded node with features captured from the solver's own encoding routine, so that training and inference inputs are identical by construction. It produced 920 trajectories (800 easy instances with up to 150 nodes each, 120 medium instances with 100 nodes each). The labels behave as expected: the strong-branching winner has mean fractionality $0.38$ (easy) and $0.35$ (medium), and no winner has fractionality below $0.1$. The v3 model is trained from scratch on these data with the curriculum of Section~\ref{sec:training-anchor}; all evaluation instances use generator seeds disjoint from training.
+
+\subsection{Imitation quality on fresh nodes}
+
+Table~\ref{tab:v3-sb} evaluates the policies on 373 fresh nodes from 70 unseen instances, against labels computed with full product-rule strong branching over all fractional candidates. The v3 policy selects the strong-branching winner in 45--55\% of nodes, against 5\% for most-fractional, and its choice loses only 9--16\% of the best strong-branching score. All differences from MF are significant (instance-level sign-flip tests with Holm correction, $p\le0.0008$).
+
+\begin{table}[t]
+\caption{Fresh-node imitation quality (instance means). acc@$k$: the strong-branching winner is among the policy's top $k$. SB loss: $1-\mathrm{SB}(\text{choice})/\max\mathrm{SB}$, lower is better.}
+\label{tab:v3-sb}
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{Easy (50 inst., 293 nodes)} & \multicolumn{3}{c}{Medium (20 inst., 80 nodes)} \\
+Method & acc@1 & acc@5 & SB loss & acc@1 & acc@5 & SB loss \\
+\midrule
+Random & 0.01 & 0.07 & 0.81 & 0.01 & 0.03 & 0.83 \\
+Most-fractional & 0.05 & 0.22 & 0.66 & 0.05 & 0.24 & 0.58 \\
+Previous checkpoint & 0.00 & 0.00 & 0.95 & 0.00 & 0.00 & 0.97 \\
+\textbf{v3 policy} & \textbf{0.45} & \textbf{0.90} & \textbf{0.16} & \textbf{0.55} & \textbf{0.95} & \textbf{0.09} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\subsection{Solver results: selective neural branching}
+
+The v3 policy builds much smaller search trees, but evaluating the encoder at every node still costs time. We therefore also test a \emph{hybrid} rule: the neural policy branches at nodes of depth at most $d$, and PC-0 branches below, without any neural computation. Because the network is called only near the root, where branching decisions shape the largest subtrees, inference cost becomes negligible (0.3\,s per easy instance for $d=3$).
+
+Table~\ref{tab:v3-easy} reports time to proven optimality on easy instances, on the original evaluation seeds and on 30 fresh instances never used before. Every run reached the optimum, every returned solution passed the independent feasibility check, and all methods found identical objective values. The v3 policy builds about five times fewer nodes than PC-0 and two times fewer than SB-4. The hybrid with $d=3$ proves optimality about twice as fast as PC-0 on both instance sets (time ratio $0.49$ and $0.48$), and is faster on 27 and 29 of 30 instances ($p\le3\times10^{-8}$).
+
+\begin{table*}[t]
+\caption{Easy tier ($200\times400$, 300\,s limit, CPU inference): shifted geometric mean nodes and time to proven optimality (all runs solved). Ratio: geometric-mean time relative to PC-0 with 95\% instance-bootstrap interval. Faster: instances solved faster than PC-0.}
+\label{tab:v3-easy}
+\begin{center}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lccccccc}
+\toprule
+ & \multicolumn{4}{c}{Evaluation seeds 0, 2, 3 (30 inst.)} & \multicolumn{3}{c}{Fresh seeds 50--52 (30 inst.)} \\
+Method & Nodes & Time (s) & Ratio & Faster & Time (s) & Ratio & Faster \\
+\midrule
+Most-fractional & 1{,}868 & 9.9 & 1.30 [1.16, 1.46] & 7 & 11.8 & 1.36 & 5 \\
+PC-0 & 1{,}455 & 7.4 & 1 & -- & 8.4 & 1 & -- \\
+SB-4 & 607 & 7.9 & 1.06 [0.87, 1.29] & 14 & 9.0 & 1.06 & 14 \\
+v3 policy (every node) & \textbf{279} & 6.3 & 0.87 [0.75, 1.00] & 16 & 7.5 & 0.90 & 16 \\
+Hybrid, $d\le0$ & 1{,}124 & 5.9 & 0.82 [0.72, 0.93] & 21 & 7.5 & 0.90 & 18 \\
+\textbf{Hybrid, $d\le3$} & 493 & \textbf{3.1} & \textbf{0.49 [0.41, 0.58]} & \textbf{27} & \textbf{3.5} & \textbf{0.48} & \textbf{29} \\
+Hybrid, $d\le6$ & 343 & 3.6 & 0.55 [0.45, 0.68] & 24 & 4.2 & 0.56 & 27 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table*}
+
+On the medium tier (Table~\ref{tab:v3-medium}) no method closes an instance in 300\,s. The v3 policy proves a higher lower bound than PC-0 on all 15 instances and reduces the mean proven gap from 17.07\% to 15.55\% ($p=6\times10^{-5}$); the hybrid with $d=6$ reaches 15.29\%. Primal gaps remain comparable across methods.
+
+\begin{table}[t]
+\caption{Medium tier ($500\times1000$, 15 instances, 300\,s, GPU inference). Higher LB: instances on which the method proves a higher lower bound than PC-0.}
+\label{tab:v3-medium}
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+Method & Nodes & Primal gap & Proven gap & Higher LB \\
+\midrule
+Most-fractional & 6{,}988 & 1.60\% & 17.55\% & -- \\
+PC-0 & 6{,}599 & 1.15\% & 17.07\% & -- \\
+SB-4 & 3{,}978 & 1.23\% & 16.73\% & 14/15 \\
+v3 policy & 4{,}015 & 1.37\% & 15.55\% & \textbf{15/15} \\
+Hybrid, $d\le3$ & 6{,}716 & \textbf{1.13\%} & 15.99\% & 14/15 \\
+\textbf{Hybrid, $d\le6$} & 7{,}544 & 1.32\% & \textbf{15.29\%} & \textbf{15/15} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\subsection{Cutting planes}
+
+The root Gomory pool used in Section~\ref{sec:experiments-anchor} closes only 2.6\% of the easy root gap, which leaves little room for cut selection. We therefore implemented an original-row zero-half $\{0,\tfrac12\}$-Chv\'atal--Gomory separator, vectorised so that one call costs about 0.03\,s on medium instances. Ten root rounds close 13.2\% of the easy root gap; SCIP's own zero-half separator, measured in SCIP's root cut loop, closes 6.8\%. In the solver, root zero-half cuts reduce the easy search tree by 25--31\% (shifted geometric mean nodes, $p<0.001$), but they do not reduce the time to optimality overall (time ratio $1.06$ [1.00, 1.14] on 130 instances). Their benefit grows with instance difficulty: on instances that take PC-0 more than 10\,s, root cuts reduce time to 0.96 of PC-0. A learned per-instance choice between cut modes did not improve on never cutting, although an oracle choice would save 17\%. On medium instances, zero-half cuts close only about 0.3\% of the root gap. Combining zero-half cuts with the v3 hybrid requires porting the separator to the neural solver and is left to future work (Section~\ref{sec:future}).
+
+\subsection{Learned diving}
+
+Diving constructs a feasible cover by repeatedly fixing a fractional column to one and re-solving the LP; an exact repair completes and prunes the final cover. Following Neural Diving \citep{nair2020solving}, a small head on frozen v3 embeddings chooses which column to fix. A first head trained to imitate membership in a SCIP solution was worse than classical LP diving on medium instances. Its labels become misleading as soon as a dive leaves the reference solution, because the best next fixing then depends on the state actually reached. We therefore relabelled every visited state by \emph{completion cost}: each of the top eight candidates is fixed and the dive is completed with LP diving and repair; the head is trained with a cost-weighted pairwise ranking loss within each state.
+
+With completion-cost labels the learned dive (real embeddings refreshed every two fixings) achieves a 1.61\% gap to the optimum on easy instances, against 2.78\% for LP diving ($-1.16$ points, 95\% CI $[-1.86,-0.45]$, $p=0.004$), and on medium instances it finds better covers than SCIP's 120\,s incumbent on 9 of 15 instances (LP diving: 4). An independent validation on 30 further medium instances confirmed the improvement over a single LP dive (better on 20/30, $p=0.003$). However, on CPU the learned dive costs several seconds per instance, and four randomised LP dives obtain comparable covers in less time. With GPU inference, however, the learned dive wins at equal time: given the same wall-clock budget per instance on the same machine, it found cheaper covers than repeated LP dives on 20 of 30 fresh medium instances and worse on 9 (mean cost $-1.35\%$, $p=0.002$), and on 18 of 30 fresh easy instances (worse on 9, $p=0.01$, encoder refreshed every four fixings). Four LP dives, at about three times the learned dive's time, remain slightly better. Inside the solver, however, the learned dive did not outperform LP diving (Section~\ref{sec:vs-scip}).
+
+\subsection{The complete solver against SCIP}
+\label{sec:vs-scip}
+
+We finally compare the complete solver against default SCIP (single thread, default presolving, cuts and heuristics) on identical instances and budgets. The complete solver is the hybrid rule with the v3 policy, extended with primal diving. A dive runs once at the root after the rounding heuristic and, in the periodic variant, again from the current node every 200 nodes, for as long as dives have used less than 10\% of the elapsed time. The rounding heuristic is retained, and every dive cover passes an independent feasibility check before it can become the incumbent. Either LP diving (four dives at the root, one randomised dive per periodic call) or the learned completion-cost dive is used. No dive cover was rejected, and all returned solutions passed the feasibility check.
+
+\paragraph{Easy instances.} On the 30 easy instances of Table~\ref{tab:v3-easy}, SCIP solves every instance, in 7.7\,s (shifted geometric mean), with the same optimal objectives as our solver. The hybrid with $d=3$ proves optimality in 0.47 times SCIP's time and is faster on all 30 instances ($p=2\times10^{-9}$), while PC-0 in our harness is on par with SCIP (0.96). SCIP and our solver were run separately on the same type of cloud machine.
+
+\paragraph{Medium instances.} Table~\ref{tab:vs-scip} reports one batch on the GPU machine in which all configurations ran under the same load, on the 15 standard medium instances and on 15 fresh ones (generator seeds 740100--740114, never used in training). The primal integral is normalised to $[0,1]$ over the 300\,s budget. No method closes an instance, so all comparisons are at equal time.
+
+\begin{table*}[t]
+\caption{Complete solver against default SCIP, medium tier ($500\times1000$, 300\,s, one batch, GPU inference). Primal gap: distance to the best solution found by any configuration in the batch. LB: mean certified lower bound. PI: primal integral (lower is better). Root dive times: four LP dives 5.6\,s, one learned dive 1.7\,s per instance.}
+\label{tab:vs-scip}
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+Method & Primal gap & Proven gap & LB & PI & Nodes \\
+\midrule
+\multicolumn{6}{l}{\emph{Standard instances (seeds 0, 2, 3; 15 instances)}} \\
+Hybrid $d\le6$, no dive & 3.69\% & 15.18\% & 54.24 & 0.047 & 7{,}566 \\
+\quad + root LP dives & 1.86\% & 13.67\% & 54.24 & 0.022 & 7{,}515 \\
+\quad + root learned dive & 1.41\% & 13.32\% & 54.23 & 0.016 & 7{,}422 \\
+\quad + root and periodic LP dives & 0.98\% & 13.03\% & 54.17 & 0.017 & 6{,}888 \\
+\quad + root and periodic learned dives & \textbf{0.61\%} & \textbf{12.67\%} & 54.21 & \textbf{0.012} & 7{,}239 \\
+SCIP default & 1.68\% & 17.57\% & 51.72 & 0.036 & 2{,}084 \\
+\midrule
+\multicolumn{6}{l}{\emph{Pooled standard and fresh instances (30 instances)}} \\
+Hybrid + periodic LP dives & 0.81\% & 13.07\% & 54.26 & 0.013 & 6{,}723 \\
+Hybrid + periodic learned dives & 0.83\% & 13.06\% & 54.28 & 0.013 & 6{,}888 \\
+SCIP default & 1.60\% & 17.65\% & 51.82 & 0.037 & 2{,}159 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table*}
+
+\begin{figure}[t]
+\begin{center}
+\includegraphics[width=0.75\linewidth]{fig_primal_vs_scip.pdf}
+\end{center}
+\caption{Mean primal gap over time on 30 medium instances (log scale), complete solver with periodic dives against default SCIP. The gap is measured to the best solution found by any of the three configurations.}
+\label{fig:primal-vs-scip}
+\end{figure}
+
+On the pooled 30 instances, both complete-solver configurations prove a higher lower bound and a smaller proven gap than SCIP on every instance ($p=2\times10^{-9}$), and reach a lower primal integral on 28 (learned dives, $p=4\times10^{-7}$) and 26 (LP dives, $p=2\times10^{-6}$) of 30 instances. Figure~\ref{fig:primal-vs-scip} shows that the dives find good solutions within the first seconds, whereas SCIP's incumbent improves more slowly. The final solutions are better than SCIP's on 20 of 30 instances with learned dives (raw $p=0.026$) and on 16 of 30 with LP dives ($p=0.043$); after Holm correction for the two comparisons both adjusted $p$-values are $0.052$, so the advantage in final solution quality is promising but not statistically conclusive.
+
+\paragraph{Which component does what.} The comparison separates the contributions. Without any dive, the hybrid already proves a higher lower bound than SCIP on all 15 standard instances, but its final solutions are worse on 14 of them: the bound progress comes from neural branching. Diving leaves the lower bound essentially unchanged and lowers the primal gap from 3.69\% to 0.61--1.86\%; periodic dives improve on root-only dives (better final solutions on 11 of 15 instances for learned dives, $p=0.003$, and 9 of 15 for LP dives, $p=0.008$, never worse). The learned dive head, which beat LP diving as a stand-alone heuristic, showed no detectable additional benefit inside the solver: pooled over 30 instances, periodic learned and LP dives give better final solutions on 13 and 12 instances respectively ($p=0.95$). This does not establish that the two are equivalent; it means that an advantage, if there is one, is too small to detect at this sample size.
+
+\subsection{What the latent dynamics model contributes}
+
+We tested the dynamics model in three roles.
+
+\paragraph{Transition accuracy.} Training the encoder jointly with the dynamics loss is essential for a consistent model: on held-out paths the joint model predicts the next latent with 0.64 times the error of copying the current state, whereas a model whose encoder was fine-tuned without the dynamics loss has 12 times the copy error.
+
+\paragraph{Imagined diving.} Along a dive, the predicted \emph{global} latent beats copying at every horizon (0.14--0.93 of the copy error), but the predicted \emph{per-variable} embeddings, which determine the choice of the next column, do not, and agreement with the decision made on the real state is lower than that of the copied state from the first step. Accordingly, replacing re-encoding by imagined states never improved a dive: with the completion-cost head, imagined embeddings are 2.1 points worse than reusing the last real embeddings on medium instances (95\% CI $[+1.08,+3.21]$). Retraining the dynamics model on dive transitions made its predictions markedly more accurate (along medium dives, the per-variable error fell to 0.37--0.70 of the copy error, and the global error to 0.02--0.11) and halved the damage of fully imagined dives, but agreement with the decisions made on real states stayed at the level of the copied state, and imagined embeddings were still 1.5 points worse than copied ones on medium ($p=0.004$, no significant difference on easy). More accurate embeddings did not translate into better decisions; we expect the transition model to need decision-aware training that preserves the scorer's ranking.
+
+\paragraph{Training auxiliary.} Two training runs from scratch on the corrected data, identical except for the dynamics loss, produced policies of the same quality: validation accuracy 0.311 with and 0.314 without the dynamics loss, and indistinguishable fresh-node strong-branching loss (difference $0.003$, 95\% CI $[-0.005, 0.017]$). Learning the dynamics did not improve the policy.
+
+In summary, the current evidence does not support a contribution of latent imagination at inference time; the gains of this section come from correct supervision, a representation that sees the node's fixings, selective use of the network, and periodic primal diving.
+
+
+% -----------------------------------------------------------------------
+\section{Conclusion}
+
+We have presented CutWorld, a learned model of Branch-and-Cut that represents each search node as a bipartite graph, imitates strong branching, and predicts how the node state evolves under a candidate action, while keeping every pruning and feasibility decision certified by the solver.
+
+The project's main result came from getting the supervision right. The first evaluation left the learned policy behind pseudocost branching; a careful audit showed that its training labels ranked candidates against strong branching and that the encoder did not see a node's fixings. After correcting both, the retrained policy ranks candidates like strong branching on unseen nodes, builds five times smaller trees than pseudocost branching, and, used selectively in the top levels of the tree, proves optimality about twice as fast as pseudocost branching on easy Set Cover instances, a result that replicated on fresh instances. On medium instances, combined with periodic primal diving, it proves tighter lower bounds and optimality gaps than default SCIP on every one of 30 instances and keeps a lower primal integral on 28, while its final solutions are better than SCIP's on 20 of 30, an advantage that is promising but not significant after correction for multiple comparisons. Neural branching drives the bound progress and diving the solution quality. Learned diving with completion-cost labels improves on classical LP diving as a stand-alone heuristic, but inside the solver it showed no detectable advantage over LP diving.
+
+Two components did not yet earn their place. Zero-half cuts reduce tree size substantially but not solving time, and the latent dynamics model, although it predicts the global state well, loses the per-variable information that drives decisions, so imagined states did not improve diving. These negative results are reported with the same paired protocol as the positive ones and identify concrete next steps: decision-aware training of the transition model and exact combinatorial state updates. The evaluation infrastructure developed here, with certified search, independent solution checks and disjoint instance seeds, provides a sound basis for measuring that progress.
+
+% -----------------------------------------------------------------------
+\section{Future Scope}
+\label{sec:future}
+
+The following steps would extend this work.
+
+\begin{itemize}
+  \item \textbf{Larger instances and other problems.} Evaluate the v3 hybrid on the hard tier, then on combinatorial auctions, facility location, independent set and a MIPLIB subset.
+  \item \textbf{Standard baselines.} Compare with a GCNN imitation baseline \citep{gasse2019exact} trained on the same corrected labels and with tuned SCIP.
+  \item \textbf{Choosing the neural depth.} Learn when to call the network instead of a fixed depth, using depth, pseudocost reliability and the policy's confidence.
+  \item \textbf{Cheaper inference.} Incremental re-encoding and GPU batching, so that learned diving and deeper neural branching pay off at equal time.
+  \item \textbf{Decision-aware dynamics.} Train the transition model to preserve the decisions of the policy and diving heads, add exact coverage updates for the parts of the next state that are known, and use Bellman-consistent completion-cost targets.
+  \item \textbf{Cuts.} Combine zero-half cuts with the v3 hybrid, and learn when to add a separation round from tree progress rather than root features.
+  \item \textbf{Robustness and artifacts.} Train several seeds, report variance, and release checkpoints, raw results, instance hashes and exact commands.
+\end{itemize}
+
+
+
+% -----------------------------------------------------------------------
+\bibliography{references}
+\bibliographystyle{plainnat}
+
+% -----------------------------------------------------------------------
+
+
+
+
+\end{document}

@@ -1,0 +1,38 @@
+Stage 3B offline report — reporting instances 1645-1649, mean of 3 training seeds
+
+F: selected hp 0.3 (selection regret by hp: 0.1: 0.1733, 0.3: 0.1725, 1.0: 0.1729)
+G: selected hp 0.3 (selection regret by hp: 0.1: 0.1749, 0.3: 0.1731, 1.0: 0.1736)
+
+Product regret over A-3's top-3 (exact SB3 rule; log units; SB3 = 0)
+arm   params  regret   vs A-3 recovered agree SB3  per-instance regret
+A-3           0.1815                               0.167 0.186 0.170 0.206 0.179
+B      54529  0.1727  -0.0088      4.9%     0.472  0.178 0.178 0.160 0.181 0.167   better than A-3 on 4/5
+C      54658  0.1708  -0.0108      5.9%     0.476  0.173 0.173 0.161 0.186 0.161   better than A-3 on 4/5
+D      57729  0.1700  -0.0115      6.3%     0.473  0.186 0.168 0.161 0.179 0.156   better than A-3 on 4/5
+E      57729  0.1734  -0.0081      4.5%     0.470  0.181 0.175 0.164 0.184 0.164   better than A-3 on 4/5
+F      57729  0.1696  -0.0119      6.6%     0.475  0.178 0.170 0.157 0.184 0.159   better than A-3 on 4/5
+G      57907  0.1673  -0.0142      7.8%     0.479  0.175 0.171 0.155 0.180 0.156   better than A-3 on 4/5
+
+Directional prediction (log(g + 1e-3) units)
+arm   dir MAE  swap MAE   m MAE   a MAE  dir acc always-up
+C       0.249     1.249   0.214   0.142    0.931     0.832
+D       0.263     1.244   0.213   0.174    0.910     0.832
+E       0.624     0.688   0.198   0.592    0.590     0.832
+F       0.247     1.235   0.203   0.164    0.918     0.832
+G       0.268     1.261   0.212   0.174    0.913     0.832
+G component MAE (training-s.d. units): own rows 0.617, other rows 1.222, R+ + R- 1.110
+
+Pre-registered comparisons (product regret; lower is better; wins = instances)
+  C vs B (directional outcomes): 0.1708 vs 0.1727, Δ -0.0019, C better on 3/5
+  D vs C (explicit transition): 0.1700 vs 0.1708, Δ -0.0007, D better on 3/5
+  D vs E (direction understanding): 0.1700 vs 0.1734, Δ -0.0034, D better on 4/5
+  F vs D (successor supervision): 0.1696 vs 0.1700, Δ -0.0004, F better on 2/5
+  G vs D (decomposition (theory)): 0.1673 vs 0.1700, Δ -0.0027, G better on 2/5
+  G vs C (structured vs direct): 0.1673 vs 0.1708, Δ -0.0034, G better on 4/5
+  D vs E directional error: 0.263 vs 0.624 (D lower on 5/5); swapped − correct child error: D +0.981, E +0.065
+
+Successor criterion: fractional-set turnover probe MAE (held-out query; |F_c \ F_p| + |F_p \ F_c|)
+  inputs-only reference 4.178   B 4.390  C 4.327  D 4.306  E 4.323  F 4.295  G 4.324
+  D vs C: +0.5% MAE reduction, lower on 3/5 -> FAIL (needs >= 5% and >= 4/5)
+  F vs C: +0.7% MAE reduction, lower on 5/5 -> FAIL (needs >= 5% and >= 4/5)
+  G vs C: +0.1% MAE reduction, lower on 3/5 -> FAIL (needs >= 5% and >= 4/5)

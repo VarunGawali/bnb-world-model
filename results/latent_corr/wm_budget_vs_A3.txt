@@ -1,0 +1,13 @@
+Incremental inference budget for a hypothetical world model (WM) vs corrected A-3 (parent basis), medium 750084-093, 300 s
+Units: pct initial gap closed (common L0 = root LP, U* = best of all arms incl. SCIP). A-3 LB@300 mean 55.23
+Model 1 (offset): WM(t) = A3(t) + d. Break-even overhead T solves A3(300-T) + d = A3(300).
+Model 2 (growing): WM(t) = A3(t) + d*t/300. T solves A3(300-T) + d*(300-T)/300 = A3(300).
+Per-node budget = T / A-3 nodes in 300 s (WM evaluated at every node). Current A-3 neural overhead shown for scale.
+
+A-3 neural overhead now: mean 33.4 s / 300 s; nodes mean 17611
+A-3 gain over last 60 s: mean 1.23 pts
+
+d (pts) | M1 T median    min    max ms/node med | M2 T median    min ms/node med
+   0.25 |        12.9   10.1   17.3        0.74 |        12.3    9.6        0.72
+   0.50 |        25.7   20.8   34.9        1.43 |        23.4   18.1        1.33
+   1.00 |        50.5   40.1   58.0        2.88 |        43.7   36.4        2.45

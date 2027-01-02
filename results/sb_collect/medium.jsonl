@@ -1,0 +1,6 @@
+{"file": "traj_medium_1100_0.npz", "nodes": 10, "seconds": 51.791836786000204, "checked": 3, "max_logit_error": 0.0, "stop": "node_limit"}
+{"file": "traj_medium_1100_1.npz", "nodes": 10, "seconds": 63.2893791839997, "checked": 3, "max_logit_error": 0.0, "stop": "node_limit"}
+{"file": "traj_medium_1100_2.npz", "nodes": 10, "seconds": 62.38112737800111, "checked": 3, "max_logit_error": 0.0, "stop": "node_limit"}
+{"file": "traj_medium_1100_3.npz", "nodes": 10, "seconds": 63.320030579998274, "checked": 3, "max_logit_error": 0.0, "stop": "node_limit"}
+{"file": "traj_medium_1100_4.npz", "nodes": 10, "seconds": 58.168372076001106, "checked": 3, "max_logit_error": 0.0, "stop": "node_limit"}
+{"tier": "medium", "new_nodes": 50, "skipped": 0, "worker_seconds": 298.9507460040004, "wall_seconds": 110.02177829500215, "nodes_per_worker_second": 0.1672516314755439}

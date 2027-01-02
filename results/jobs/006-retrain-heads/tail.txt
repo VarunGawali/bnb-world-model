@@ -1,0 +1,7 @@
+                                                      
+[Phase4] Epoch 15 | TotalLoss=1.3159 | ValAcc=0.380
+  Saved best Phase 4 model
+[Phase 4] Done. Best checkpoint: phase4_best.pt
+
+All selected phases complete.
+Checkpoints saved to: checkpoints/retrain_v2/heads

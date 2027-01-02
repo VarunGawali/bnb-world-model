@@ -1,0 +1,23 @@
+PHASE 3 — Dynamics Transformer (dynamics (encoder frozen))
+  Loaded checkpoints/v3dive/phase2_best.pt
+Trainable params (Phase 3): 1,038,594 | overshoot_depth=3
+[Phase3] Epoch 01 | TrainLoss=0.0323 | ValLoss=0.0298
+  Saved best Phase 3 model
+[Phase3] Epoch 02 | TrainLoss=0.0301 | ValLoss=0.0287
+  Saved best Phase 3 model
+[Phase3] Epoch 03 | TrainLoss=0.0302 | ValLoss=0.0338
+[Phase3] Epoch 04 | TrainLoss=0.0291 | ValLoss=0.0317
+[Phase3] Epoch 05 | TrainLoss=0.0281 | ValLoss=0.0310
+[Phase3] Epoch 06 | TrainLoss=0.0282 | ValLoss=0.0324
+  Early stop at epoch 6 (no val improvement for 4 epochs)
+[Phase3] k-step rollout drift (free-running):
+  depth |  latent_mse |  bound_mae |   n
+      1 |     0.00222 |    0.03737 | 3554
+      2 |     0.00335 |    0.06360 | 3553
+      3 |     0.00429 |    0.08824 | 3542
+      4 |     0.00509 |    0.10967 | 3500
+      5 |     0.00614 |    0.12773 | 3349
+      6 |     0.00693 |    0.14033 | 2954
+      7 |     0.00754 |    0.15230 | 2374
+      8 |     0.00897 |    0.15935 | 1728
+[Phase 3] Done. Best checkpoint: phase3_best.pt

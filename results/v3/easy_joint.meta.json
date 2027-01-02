@@ -1,0 +1,58 @@
+{
+  "args": {
+    "tier": "easy",
+    "seeds": [
+      0,
+      2,
+      3
+    ],
+    "n_instances": 10,
+    "first_instance": 0,
+    "group": null,
+    "rows_include": [
+      "paper_policy"
+    ],
+    "rows": "/home/user/bnb-world-model/configs/benchmark_rows.yaml",
+    "time_limit": 300.0,
+    "node_limit": 100000,
+    "checkpoint": "checkpoints/retrain_v2/joint/phase4_best.pt",
+    "device": "cpu",
+    "workers": 4,
+    "reference": null,
+    "save_solutions": false,
+    "out": "results/v3/easy_joint.jsonl",
+    "dry_run": false
+  },
+  "provenance": {
+    "commit": "50faa3b3155938bf63f948d14dd245b0b718c2fa",
+    "dirty": false,
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+    "cpu": "x86_64",
+    "n_cpu": 4,
+    "numpy": "2.5.3",
+    "torch": "2.15.0+cu132",
+    "highspy": "installed",
+    "pyscipopt": "6.3.0"
+  },
+  "rows": {
+    "paper_policy": [
+      "neural",
+      {
+        "exact": true,
+        "node_selection": "bound",
+        "primal_heuristic": true,
+        "primal_heuristic_every": 50,
+        "ors_cascade": false,
+        "katz_weight": 0.0,
+        "cut_pool_max": 200,
+        "cut_budget_cap": 200,
+        "branch_mode": "policy",
+        "cut_mode": "none",
+        "size_weight": 0.0,
+        "ctg_weight": 0.0,
+        "lookahead_k": 5
+      }
+    ]
+  }
+}

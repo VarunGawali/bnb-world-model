@@ -1,0 +1,37 @@
+== plan: Phase 4 (heads), all files, <= 15 epochs, patience 4 -> checkpoints/retrain_v2/heads
+cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead
+== exit 0 after 393 min
+Found 3251 trajectory files for TransitionDataset (from 3 dir(s))
+[Phase4] heads only (encoder + dynamics frozen); trainable params 216,068
+[Phase4] Epoch 01 | TotalLoss=1.5303 | ValAcc=0.352
+  Saved best Phase 4 model
+[Phase4] Epoch 02 | TotalLoss=1.4205 | ValAcc=0.363
+  Saved best Phase 4 model
+[Phase4] Epoch 03 | TotalLoss=1.3897 | ValAcc=0.366
+  Saved best Phase 4 model
+[Phase4] Epoch 04 | TotalLoss=1.3715 | ValAcc=0.369
+  Saved best Phase 4 model
+[Phase4] Epoch 05 | TotalLoss=1.3591 | ValAcc=0.370
+  Saved best Phase 4 model
+[Phase4] Epoch 06 | TotalLoss=1.3497 | ValAcc=0.371
+  Saved best Phase 4 model
+[Phase4] Epoch 07 | TotalLoss=1.3423 | ValAcc=0.372
+  Saved best Phase 4 model
+[Phase4] Epoch 08 | TotalLoss=1.3360 | ValAcc=0.374
+  Saved best Phase 4 model
+[Phase4] Epoch 09 | TotalLoss=1.3308 | ValAcc=0.375
+  Saved best Phase 4 model
+[Phase4] Epoch 10 | TotalLoss=1.3264 | ValAcc=0.377
+  Saved best Phase 4 model
+[Phase4] Epoch 11 | TotalLoss=1.3228 | ValAcc=0.378
+  Saved best Phase 4 model
+[Phase4] Epoch 12 | TotalLoss=1.3201 | ValAcc=0.379
+  Saved best Phase 4 model
+[Phase4] Epoch 13 | TotalLoss=1.3180 | ValAcc=0.379
+[Phase4] Epoch 14 | TotalLoss=1.3167 | ValAcc=0.379
+[Phase4] Epoch 15 | TotalLoss=1.3159 | ValAcc=0.380
+  Saved best Phase 4 model
+total 40028
+-rw-rw-r-- 1 capslab capslab 17588435 Dec 11 16:24 phase3_best.pt
+-rw-rw-r-- 1 capslab capslab 11697719 Dec 11 22:58 phase4_best.pt
+-rw-rw-r-- 1 capslab capslab 11697901 Dec 11 22:58 phase4_final.pt

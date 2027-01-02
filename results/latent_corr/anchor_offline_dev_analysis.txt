@@ -1,0 +1,131 @@
+instances 10; probed nodes 880; SB regret fresh 0.152, PC-0 0.485
+
+== anchor depth 0 (max 1 encodings) ==
+  A: recovery  79.3%  SB regret 0.220  top-1 agree 0.491  logit err 0.181
+  E: recovery  79.5%  SB regret 0.220  top-1 agree 0.491  logit err 0.192
+  B: recovery  81.9%  SB regret 0.212  top-1 agree 0.496  logit err 0.252
+  C: recovery  81.8%  SB regret 0.212  top-1 agree 0.499  logit err 0.432
+  R: recovery  78.3%  SB regret 0.224  top-1 agree 0.456  logit err 0.512
+  D: recovery  82.6%  SB regret 0.210  top-1 agree 0.508  logit err 0.223
+    C vs B: regret better by -0.000 (7/3, p 0.770); agreement +0.003 (5/5)
+    C vs D: regret better by -0.003 (3/7, p 0.432); agreement -0.010 (1/9)
+    C vs A: regret better by +0.008 (9/1, p 0.010); agreement +0.008 (6/4)
+    C vs R: regret better by +0.012 (8/2, p 0.020); agreement +0.043 (10/0)
+    D vs B: regret better by +0.002 (6/4, p 0.557); agreement +0.012 (10/0)
+  top-1 agreement by distance from anchor (1-2, 3-4, 5-8, 9-12, 13-16, 17-99):
+    A: 0.633 (n=60)  0.543 (n=240)  0.515 (n=2849)  0.481 (n=4899)  0.468 (n=1811)  0.457 (n=131)
+    E: 0.628 (n=60)  0.550 (n=240)  0.508 (n=2849)  0.485 (n=4899)  0.467 (n=1811)  0.460 (n=131)
+    B: 0.639 (n=60)  0.553 (n=240)  0.521 (n=2849)  0.487 (n=4899)  0.465 (n=1811)  0.536 (n=131)
+    C: 0.644 (n=60)  0.539 (n=240)  0.521 (n=2849)  0.494 (n=4899)  0.462 (n=1811)  0.519 (n=131)
+    R: 0.656 (n=60)  0.542 (n=240)  0.495 (n=2849)  0.445 (n=4899)  0.402 (n=1811)  0.523 (n=131)
+    D: 0.639 (n=60)  0.557 (n=240)  0.528 (n=2849)  0.503 (n=4899)  0.476 (n=1811)  0.517 (n=131)
+
+== anchor depth 2 (max 7 encodings) ==
+  A: recovery  80.8%  SB regret 0.216  top-1 agree 0.505  logit err 0.157
+  E: recovery  80.5%  SB regret 0.217  top-1 agree 0.502  logit err 0.159
+  B: recovery  81.4%  SB regret 0.213  top-1 agree 0.506  logit err 0.209
+  C: recovery  82.1%  SB regret 0.211  top-1 agree 0.510  logit err 0.325
+  R: recovery  79.1%  SB regret 0.221  top-1 agree 0.477  logit err 0.316
+  D: recovery  82.8%  SB regret 0.209  top-1 agree 0.516  logit err 0.181
+    C vs B: regret better by +0.002 (6/4, p 0.492); agreement +0.004 (7/3)
+    C vs D: regret better by -0.002 (4/6, p 0.375); agreement -0.006 (1/8)
+    C vs A: regret better by +0.004 (5/5, p 0.695); agreement +0.006 (7/3)
+    C vs R: regret better by +0.010 (7/3, p 0.064); agreement +0.034 (10/0)
+    D vs B: regret better by +0.005 (9/1, p 0.010); agreement +0.009 (10/0)
+  top-1 agreement by distance from anchor (1-2, 3-4, 5-8, 9-12, 13-16, 17-99):
+    A: 0.565 (n=240)  0.551 (n=860)  0.511 (n=4638)  0.485 (n=3548)  0.471 (n=622)  0.472 (n=22)
+    E: 0.553 (n=240)  0.549 (n=860)  0.506 (n=4638)  0.490 (n=3548)  0.450 (n=622)  0.389 (n=22)
+    B: 0.575 (n=240)  0.552 (n=860)  0.517 (n=4638)  0.479 (n=3548)  0.483 (n=622)  0.444 (n=22)
+    C: 0.546 (n=240)  0.543 (n=860)  0.520 (n=4638)  0.486 (n=3548)  0.500 (n=622)  0.463 (n=22)
+    R: 0.589 (n=240)  0.536 (n=860)  0.487 (n=4638)  0.447 (n=3548)  0.433 (n=622)  0.407 (n=22)
+    D: 0.582 (n=240)  0.556 (n=860)  0.522 (n=4638)  0.495 (n=3548)  0.510 (n=622)  0.491 (n=22)
+
+== anchor depth 3 (max 15 encodings) ==
+  A: recovery  80.3%  SB regret 0.217  top-1 agree 0.522  logit err 0.147
+  E: recovery  80.9%  SB regret 0.215  top-1 agree 0.515  logit err 0.143
+  B: recovery  81.4%  SB regret 0.214  top-1 agree 0.518  logit err 0.182
+  C: recovery  81.2%  SB regret 0.214  top-1 agree 0.518  logit err 0.275
+  R: recovery  80.5%  SB regret 0.217  top-1 agree 0.493  logit err 0.268
+  D: recovery  82.4%  SB regret 0.210  top-1 agree 0.525  logit err 0.167
+    C vs B: regret better by -0.000 (5/5, p 0.922); agreement -0.000 (4/5)
+    C vs D: regret better by -0.004 (3/7, p 0.232); agreement -0.007 (2/8)
+    C vs A: regret better by +0.003 (7/3, p 0.625); agreement -0.004 (4/6)
+    C vs R: regret better by +0.002 (6/4, p 0.557); agreement +0.025 (10/0)
+    D vs B: regret better by +0.004 (6/4, p 0.105); agreement +0.007 (10/0)
+  top-1 agreement by distance from anchor (1-2, 3-4, 5-8, 9-12, 13-16, 17-99):
+    A: 0.596 (n=468)  0.553 (n=1406)  0.522 (n=5005)  0.499 (n=2662)  0.471 (n=301)  0.667 (n=8)
+    E: 0.606 (n=468)  0.547 (n=1406)  0.515 (n=5005)  0.487 (n=2662)  0.468 (n=301)  0.667 (n=8)
+    B: 0.612 (n=468)  0.552 (n=1406)  0.515 (n=5005)  0.490 (n=2662)  0.488 (n=301)  0.361 (n=8)
+    C: 0.585 (n=468)  0.554 (n=1406)  0.515 (n=5005)  0.491 (n=2662)  0.525 (n=301)  0.361 (n=8)
+    R: 0.599 (n=468)  0.540 (n=1406)  0.495 (n=5005)  0.451 (n=2662)  0.447 (n=301)  0.222 (n=8)
+    D: 0.605 (n=468)  0.559 (n=1406)  0.520 (n=5005)  0.502 (n=2662)  0.510 (n=301)  0.417 (n=8)
+
+== anchor depth 4 (max 31 encodings) ==
+  A: recovery  82.4%  SB regret 0.210  top-1 agree 0.529  logit err 0.138
+  E: recovery  82.4%  SB regret 0.210  top-1 agree 0.524  logit err 0.138
+  B: recovery  83.4%  SB regret 0.207  top-1 agree 0.523  logit err 0.173
+  C: recovery  83.0%  SB regret 0.208  top-1 agree 0.526  logit err 0.244
+  R: recovery  82.6%  SB regret 0.209  top-1 agree 0.501  logit err 0.198
+  D: recovery  83.8%  SB regret 0.206  top-1 agree 0.531  logit err 0.154
+    C vs B: regret better by -0.001 (6/4, p 0.922); agreement +0.003 (6/4)
+    C vs D: regret better by -0.003 (5/5, p 0.432); agreement -0.005 (1/9)
+    C vs A: regret better by +0.002 (5/5, p 0.625); agreement -0.003 (2/8)
+    C vs R: regret better by +0.001 (8/2, p 0.105); agreement +0.025 (10/0)
+    D vs B: regret better by +0.001 (5/5, p 0.557); agreement +0.008 (9/1)
+  top-1 agreement by distance from anchor (1-2, 3-4, 5-8, 9-12, 13-16, 17-99):
+    A: 0.578 (n=860)  0.552 (n=1989)  0.525 (n=4899)  0.492 (n=1811)  0.505 (n=129)  0.500 (n=2)
+    E: 0.574 (n=860)  0.548 (n=1989)  0.521 (n=4899)  0.484 (n=1811)  0.479 (n=129)  0.500 (n=2)
+    B: 0.586 (n=860)  0.538 (n=1989)  0.521 (n=4899)  0.482 (n=1811)  0.503 (n=129)  0.500 (n=2)
+    C: 0.558 (n=860)  0.554 (n=1989)  0.523 (n=4899)  0.481 (n=1811)  0.562 (n=129)  0.500 (n=2)
+    R: 0.568 (n=860)  0.537 (n=1989)  0.497 (n=4899)  0.441 (n=1811)  0.455 (n=129)  0.333 (n=2)
+    D: 0.586 (n=860)  0.548 (n=1989)  0.526 (n=4899)  0.496 (n=1811)  0.529 (n=129)  0.500 (n=2)
+
+== anchor depth 6 (max 127 encodings) ==
+  A: recovery  86.0%  SB regret 0.198  top-1 agree 0.548  logit err 0.126
+  E: recovery  85.7%  SB regret 0.199  top-1 agree 0.545  logit err 0.122
+  B: recovery  86.7%  SB regret 0.196  top-1 agree 0.540  logit err 0.143
+  C: recovery  86.1%  SB regret 0.198  top-1 agree 0.537  logit err 0.183
+  R: recovery  85.8%  SB regret 0.199  top-1 agree 0.520  logit err 0.188
+  D: recovery  87.7%  SB regret 0.193  top-1 agree 0.544  logit err 0.127
+    C vs B: regret better by -0.002 (4/6, p 0.492); agreement -0.003 (3/7)
+    C vs D: regret better by -0.005 (4/6, p 0.275); agreement -0.007 (2/7)
+    C vs A: regret better by +0.000 (7/3, p 0.770); agreement -0.011 (1/9)
+    C vs R: regret better by +0.001 (5/5, p 1.000); agreement +0.017 (9/1)
+    D vs B: regret better by +0.003 (8/2, p 0.160); agreement +0.004 (8/2)
+  top-1 agreement by distance from anchor (1-2, 3-4, 5-8, 9-12, 13-16, 17-99):
+    A: 0.597 (n=1989)  0.554 (n=2649)  0.523 (n=3548)  0.524 (n=622)  0.519 (n=22)     -   
+    E: 0.605 (n=1989)  0.552 (n=2649)  0.515 (n=3548)  0.484 (n=622)  0.546 (n=22)     -   
+    B: 0.591 (n=1989)  0.548 (n=2649)  0.510 (n=3548)  0.497 (n=622)  0.481 (n=22)     -   
+    C: 0.570 (n=1989)  0.546 (n=2649)  0.513 (n=3548)  0.513 (n=622)  0.463 (n=22)     -   
+    R: 0.580 (n=1989)  0.529 (n=2649)  0.486 (n=3548)  0.482 (n=622)  0.407 (n=22)     -   
+    D: 0.591 (n=1989)  0.550 (n=2649)  0.517 (n=3548)  0.513 (n=622)  0.491 (n=22)     -   
+
+== SHALLOW decisions (nodes at depth d+1..6, exact product SB; seed-averaged; recovery = ratio of means) ==
+  d = 0: 1160 probed nodes; fresh v3 regret 0.141, PC-0 (hyb-0 fallback) 0.432
+    A: SB regret 0.192  recovery  82.7%  agree 0.539  (beats PC-0 on 10/10 instances)
+    E: SB regret 0.194  recovery  82.0%  agree 0.535  (beats PC-0 on 10/10 instances)
+    B: SB regret 0.192  recovery  82.6%  agree 0.540  (beats PC-0 on 10/10 instances)
+    C: SB regret 0.202  recovery  78.9%  agree 0.532  (beats PC-0 on 10/10 instances)
+    R: SB regret 0.196  recovery  81.3%  agree 0.528  (beats PC-0 on 10/10 instances)
+    D: SB regret 0.192  recovery  82.5%  agree 0.547  (beats PC-0 on 10/10 instances)
+  d = 2: 1100 probed nodes; fresh v3 regret 0.146, PC-0 (hyb-2 fallback) 0.389
+    A: SB regret 0.189  recovery  82.3%  agree 0.554  (beats PC-0 on 10/10 instances)
+    E: SB regret 0.186  recovery  83.4%  agree 0.550  (beats PC-0 on 10/10 instances)
+    B: SB regret 0.186  recovery  83.6%  agree 0.557  (beats PC-0 on 10/10 instances)
+    C: SB regret 0.195  recovery  80.1%  agree 0.544  (beats PC-0 on 10/10 instances)
+    R: SB regret 0.192  recovery  81.2%  agree 0.549  (beats PC-0 on 10/10 instances)
+    D: SB regret 0.186  recovery  83.7%  agree 0.562  (beats PC-0 on 10/10 instances)
+  d = 3: 1020 probed nodes; fresh v3 regret 0.143, PC-0 (hyb-3 fallback) 0.411
+    A: SB regret 0.187  recovery  83.7%  agree 0.567  (beats PC-0 on 10/10 instances)
+    E: SB regret 0.187  recovery  83.8%  agree 0.570  (beats PC-0 on 10/10 instances)
+    B: SB regret 0.182  recovery  85.5%  agree 0.582  (beats PC-0 on 10/10 instances)
+    C: SB regret 0.195  recovery  80.6%  agree 0.560  (beats PC-0 on 10/10 instances)
+    R: SB regret 0.185  recovery  84.3%  agree 0.571  (beats PC-0 on 10/10 instances)
+    D: SB regret 0.184  recovery  84.9%  agree 0.582  (beats PC-0 on 10/10 instances)
+  d = 4: 860 probed nodes; fresh v3 regret 0.149, PC-0 (hyb-4 fallback) 0.418
+    A: SB regret 0.188  recovery  85.2%  agree 0.578  (beats PC-0 on 10/10 instances)
+    E: SB regret 0.193  recovery  83.6%  agree 0.574  (beats PC-0 on 10/10 instances)
+    B: SB regret 0.191  recovery  84.2%  agree 0.586  (beats PC-0 on 10/10 instances)
+    C: SB regret 0.193  recovery  83.3%  agree 0.558  (beats PC-0 on 10/10 instances)
+    R: SB regret 0.192  recovery  83.9%  agree 0.568  (beats PC-0 on 10/10 instances)
+    D: SB regret 0.188  recovery  85.4%  agree 0.586  (beats PC-0 on 10/10 instances)

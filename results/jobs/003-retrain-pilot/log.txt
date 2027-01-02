@@ -1,0 +1,49 @@
+== plan: Phase 4, 1 epoch, 300 trajectory files, modes heads + joint, GPU 1
+== data (read-only): /media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/bnb-world-model/bnb-world-model/data/highs_trajectories
+   easy: 451 files
+   medium: 2000 files
+   hard: 800 files
+== heads: start 2026-12-11 15:00:29
+Device: cuda
+
+============================================================
+PHASE 4 — Joint fine-tune (heads only; encoder + dynamics frozen)
+============================================================
+[load_weights_only] {'var_dynamics': 'converted W_h/W_z/W_a/out to net.0/net.3 (exact)', 'h_cons_proj_dropped_max_abs': 0.15307259559631348}
+  Loaded checkpoints/retrain_v2_pilot/heads/phase3_best.pt
+Found 3251 trajectory files for TransitionDataset (from 3 dir(s))
+[Phase4] heads only (encoder + dynamics frozen); trainable params 216,068
+  Saved best Phase 4 model
+[Phase 4] Done. Best checkpoint: phase4_best.pt
+
+All selected phases complete.
+Checkpoints saved to: checkpoints/retrain_v2_pilot/heads
+== heads: 106 s
+== joint: start 2026-12-11 15:02:15
+    upd_v = self.conv_c2v[i](h, edge_c2v, edge_attr=attr_c2v)[var_mask]
+            ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/capslab/miniconda3/envs/varun/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/capslab/miniconda3/envs/varun/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/capslab/miniconda3/envs/varun/lib/python3.13/site-packages/torch_geometric/nn/conv/gatv2_conv.py", line 328, in forward
+    alpha = self.edge_updater(edge_index, x=(x_l, x_r),
+                              edge_attr=edge_attr)
+  File "/tmp/torch_geometric.nn.conv.gatv2_conv_GATv2Conv_edge_updater_rv9lvv6f.py", line 176, in edge_updater
+    out = self.edge_update(
+        x_j=kwargs.x_j,
+    ...<4 lines>...
+        dim_size=kwargs.dim_size,
+    )
+  File "/home/capslab/miniconda3/envs/varun/lib/python3.13/site-packages/torch_geometric/nn/conv/gatv2_conv.py", line 372, in edge_update
+    alpha = (x * self.att).sum(dim=-1)
+             ~~^~~~~~~~~~
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.52 GiB. GPU 0 has a total capacity of 15.55 GiB of which 877.44 MiB is free. Including non-PyTorch memory, this process has 14.69 GiB memory in use. Of the allocated memory 14.26 GiB is allocated by PyTorch, and 270.70 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+== joint: 10 s
+== seconds per mode (1 epoch, 300 files incl. val)
+heads 106
+joint 10
+== peak GPU memory (MiB)
+13909, 0
+== done

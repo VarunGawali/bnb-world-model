@@ -1,0 +1,17 @@
+Legacy vs corrected warm start, medium 750084-093, 300 s; common L0 (root LP) and U* (best of all arms, both runs)
+arm   LB%gc legacy   parent    diff   W/L       p |  nodes L  nodes P |  LP s L  LP s P | enc s L enc s P
+pc0          42.97    46.36   +3.40 10/0   0.0020 |    10650    19852 |   272.9   240.0 |     0.0     0.0
+hyb6         49.61    52.70   +3.08 10/0   0.0020 |     9591    17877 |   245.5   210.4 |    30.4    34.1
+A3           51.81    55.23   +3.42 10/0   0.0020 |     9552    17611 |   254.5   212.2 |     8.8    13.3
+
+== Break-even inference budget (legacy) ==
+t_X = first time arm X's LB reaches pc0's LB @300 s; budget = 300 - t_X + encode_X
+(extra-free encoder time X could spend and still tie pc0 at 300 s, assuming LB(t) unchanged otherwise)
+  hyb6  t_X median  108.6 s (range 70.0-171.2) | encode now  30.4 s | total budget median  224.5 s, min  158.0 s | per call (median) 1.80 s
+  A3    t_X median   63.6 s (range 42.1-116.9) | encode now   8.8 s | total budget median  244.9 s, min  192.6 s | per call (median) 16.33 s
+
+== Break-even inference budget (parent) ==
+t_X = first time arm X's LB reaches pc0's LB @300 s; budget = 300 - t_X + encode_X
+(extra-free encoder time X could spend and still tie pc0 at 300 s, assuming LB(t) unchanged otherwise)
+  hyb6  t_X median  110.8 s (range 77.9-158.3) | encode now  34.1 s | total budget median  221.8 s, min  172.3 s | per call (median) 1.77 s
+  A3    t_X median   62.0 s (range 40.7-93.7) | encode now  13.3 s | total budget median  251.4 s, min  220.2 s | per call (median) 16.76 s

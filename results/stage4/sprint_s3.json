@@ -1,0 +1,96 @@
+{
+ "rows": [
+  {
+   "seed": 750460,
+   "nodes": 1000,
+   "deep": 985,
+   "build_ms": 33.91863500019099,
+   "nP_median": 135.0,
+   "entity_features": {
+    "median_ms": 0.8224009998230031,
+    "p90_ms": 0.89623699996082
+   },
+   "entity_inference": {
+    "median_ms": 0.20589499990819604,
+    "p90_ms": 0.26237920010316884
+   },
+   "entity_total": {
+    "median_ms": 1.030772999911278,
+    "p90_ms": 1.1294466001345427
+   },
+   "structcache": {
+    "median_ms": 0.13349900018511107,
+    "p90_ms": 0.1825932001338515
+   },
+   "combined": {
+    "median_ms": 1.173025999833044,
+    "p90_ms": 1.2841071999901033
+   }
+  },
+  {
+   "seed": 750461,
+   "nodes": 1000,
+   "deep": 985,
+   "build_ms": 32.48466900004132,
+   "nP_median": 140.0,
+   "entity_features": {
+    "median_ms": 0.8520749997842358,
+    "p90_ms": 0.9454339998228534
+   },
+   "entity_inference": {
+    "median_ms": 0.23892699982752674,
+    "p90_ms": 0.2974519999042968
+   },
+   "entity_total": {
+    "median_ms": 1.0879989999921236,
+    "p90_ms": 1.2005735999991884
+   },
+   "structcache": {
+    "median_ms": 0.1388980003866891,
+    "p90_ms": 0.18803619987011191
+   },
+   "combined": {
+    "median_ms": 1.2364590002107434,
+    "p90_ms": 1.3667142001395405
+   }
+  }
+ ],
+ "up_pressure": true,
+ "threads": {
+  "env": {
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1",
+   "MKL_NUM_THREADS": "1",
+   "NUMEXPR_NUM_THREADS": "1",
+   "VECLIB_MAXIMUM_THREADS": "1",
+   "BLIS_NUM_THREADS": "1",
+   "BNB_THREADS": null
+  },
+  "n_cpu": 4,
+  "threadpools": [
+   {
+    "api": "openblas",
+    "lib": "libscipy_openblas-5f890258.so",
+    "threads": 1
+   },
+   {
+    "api": "openblas",
+    "lib": "libscipy_openblas64_-f48b354e.so",
+    "threads": 1
+   },
+   {
+    "api": "openmp",
+    "lib": "libgomp.so.1",
+    "threads": 1
+   }
+  ],
+  "torch": {
+   "intra": 1,
+   "interop": 1
+  },
+  "os_threads": 1
+ },
+ "thread_violations": [],
+ "load1": 0.7021484375,
+ "note": "untrained weights; timing only; trajectory = A-3; structcache timed warm after the entity pass"
+}

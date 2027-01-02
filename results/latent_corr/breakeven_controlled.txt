@@ -1,0 +1,10 @@
+T = 60 s: break-even extra ms per deep node (median over instances; mean) | measured extra
+  P2:   7.7 (  7.6), range 5.7-12.4 | profiled deep-path   1.7 | effective (time to 2,000 nodes vs hybrid)   6.1
+  P3:   7.3 (  7.8), range 5.6-13.4 | profiled deep-path   3.5 | effective (time to 2,000 nodes vs hybrid)   7.3
+  P4:   7.0 (  7.3), range 5.0-12.1 | profiled deep-path  17.9 | effective (time to 2,000 nodes vs hybrid)  19.3
+  P5:   8.2 (  8.4), range 6.3-12.8 | profiled deep-path   5.3 | effective (time to 2,000 nodes vs hybrid)   9.9
+T = 120 s: break-even extra ms per deep node (median over instances; mean) | measured extra
+  P2:   9.0 (  9.9), range 6.6-17.5 | profiled deep-path   1.7 | effective (time to 2,000 nodes vs hybrid)   6.1
+  P3:   9.1 ( 10.0), range 7.0-19.2 | profiled deep-path   3.5 | effective (time to 2,000 nodes vs hybrid)   7.3
+  P4:   8.5 (  9.8), range 6.4-18.4 | profiled deep-path  17.9 | effective (time to 2,000 nodes vs hybrid)  19.3
+  P5:   8.9 ( 10.5), range 7.7-19.0 | profiled deep-path   5.3 | effective (time to 2,000 nodes vs hybrid)   9.9

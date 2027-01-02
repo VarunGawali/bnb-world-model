@@ -1,0 +1,30 @@
+{"seed": 0, "idx": 1, "seen": 23, "off": 11, "visited": 23, "probe": {"depth": 12, "delta": 0.5273964025731956, "marked": 399, "unmarked": 201}}
+{"seed": 0, "idx": 0, "seen": 25, "off": 12, "visited": 25, "probe": {"depth": 13, "delta": 0.26010264521690374, "marked": 32, "unmarked": 5}}
+{"seed": 0, "idx": 2, "seen": 20, "off": 0, "visited": 20, "probe": null}
+{"seed": 0, "idx": 3, "seen": 28, "off": 17, "visited": 28, "probe": {"depth": 12, "delta": 0.3268324486813583, "marked": 29, "unmarked": 2}}
+{"seed": 0, "idx": 6, "seen": 22, "off": 11, "visited": 22, "probe": {"depth": 12, "delta": 0.8041588157557271, "marked": 95, "unmarked": 121}}
+{"seed": 0, "idx": 8, "seen": 21, "off": 0, "visited": 21, "probe": null}
+{"seed": 0, "idx": 7, "seen": 24, "off": 0, "visited": 24, "probe": null}
+{"seed": 2, "idx": 0, "seen": 23, "off": 0, "visited": 23, "probe": null}
+{"seed": 0, "idx": 9, "seen": 22, "off": 17, "visited": 22, "probe": {"depth": 12, "delta": 0.522167156325807, "marked": 0, "unmarked": 59}}
+{"seed": 0, "idx": 4, "seen": 29, "off": 15, "visited": 30, "probe": {"depth": 14, "delta": 0.2935915901892372, "marked": 91, "unmarked": 53}}
+{"seed": 2, "idx": 1, "seen": 21, "off": 2, "visited": 21, "probe": {"depth": 19, "delta": 0.0}}
+{"seed": 2, "idx": 2, "seen": 20, "off": 16, "visited": 20, "probe": {"depth": 12, "delta": 0.6318167068445888, "marked": 13, "unmarked": 54}}
+{"seed": 2, "idx": 5, "seen": 28, "off": 13, "visited": 28, "probe": {"depth": 15, "delta": 0.0}}
+{"seed": 2, "idx": 4, "seen": 25, "off": 21, "visited": 25, "probe": {"depth": 12, "delta": 0.03385404142873938, "marked": 188, "unmarked": 12}}
+{"seed": 0, "idx": 5, "seen": 26, "off": 18, "visited": 26, "probe": {"depth": 12, "delta": 0.44157315577722045, "marked": 5, "unmarked": 6}}
+{"seed": 2, "idx": 7, "seen": 24, "off": 2, "visited": 24, "probe": {"depth": 22, "delta": 0.4789775014488953, "marked": 386, "unmarked": 19}}
+{"seed": 2, "idx": 6, "seen": 26, "off": 21, "visited": 26, "probe": {"depth": 12, "delta": 0.044025606768741454, "marked": 4, "unmarked": 44}}
+{"seed": 2, "idx": 8, "seen": 27, "off": 7, "visited": 27, "probe": {"depth": 20, "delta": 0.5716849356360001, "marked": 34, "unmarked": 111}}
+{"seed": 3, "idx": 1, "seen": 26, "off": 19, "visited": 26, "probe": {"depth": 12, "delta": 0.12145330047732017, "marked": 311, "unmarked": 22}}
+{"seed": 3, "idx": 0, "seen": 27, "off": 20, "visited": 27, "probe": {"depth": 12, "delta": 0.0}}
+{"seed": 3, "idx": 2, "seen": 25, "off": 13, "visited": 25, "probe": {"depth": 12, "delta": 0.493520883026477, "marked": 6, "unmarked": 31}}
+{"seed": 3, "idx": 4, "seen": 23, "off": 8, "visited": 23, "probe": {"depth": 15, "delta": 0.09275706306308962, "marked": 142, "unmarked": 48}}
+{"seed": 3, "idx": 5, "seen": 24, "off": 0, "visited": 24, "probe": null}
+{"seed": 2, "idx": 3, "seen": 30, "off": 16, "visited": 30, "probe": {"depth": 14, "delta": 0.08959899954828643, "marked": 313, "unmarked": 107}}
+{"seed": 3, "idx": 6, "seen": 29, "off": 28, "visited": 29, "probe": {"depth": 12, "delta": 0.1804910776015518, "marked": 21, "unmarked": 46}}
+{"seed": 3, "idx": 7, "seen": 18, "off": 14, "visited": 18, "probe": {"depth": 12, "delta": 1.8036788053561423, "marked": 27, "unmarked": 19}}
+{"seed": 3, "idx": 9, "seen": 26, "off": 24, "visited": 26, "probe": {"depth": 12, "delta": 0.0}}
+{"seed": 3, "idx": 8, "seen": 25, "off": 19, "visited": 25, "probe": {"depth": 12, "delta": 0.7237727371437472, "marked": 190, "unmarked": 50}}
+{"seed": 2, "idx": 9, "seen": 30, "off": 25, "visited": 30, "probe": {"depth": 12, "delta": 1.397373905219851, "marked": 42, "unmarked": 64}}
+{"seed": 3, "idx": 3, "seen": 27, "off": 22, "visited": 27, "probe": {"depth": 12, "delta": 1.0074460485860044, "marked": 42, "unmarked": 82}}

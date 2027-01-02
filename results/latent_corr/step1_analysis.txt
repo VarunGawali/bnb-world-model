@@ -1,0 +1,28 @@
+dev instances 10; SB nodes per instance [89, 86, 96, 87, 84, 87, 87, 94, 81, 89]
+references: fresh SB regret 0.151 | PC-0 0.485
+
+ arm                 SBregret  recovery [per training seed]      top1(d>=7)  logitErr  head ms
+ copy (uncorrected)   0.328     +0.47                              0.220       0.472
+ dyn (uncorrected)    0.320     +0.49                              0.182       0.437
+ G-copy-rec           0.187     +0.89 [+0.89, +0.89, +0.90]   0.616       0.063     0.33  (T=1.0, lam=1.0, val 0.595)
+ G-copy-kl            0.182     +0.91 [+0.91, +0.91, +0.91]   0.631       0.063     0.29  (T=1.0, lam=0.1, val 0.622)
+ G-dyn-rec            0.191     +0.88 [+0.88, +0.88, +0.88]   0.592       0.069     0.29  (T=1.0, lam=1.0, val 0.584)
+ G-dyn-kl             0.180     +0.91 [+0.92, +0.92, +0.91]   0.628       0.058     0.27  (T=2.0, lam=0.1, val 0.615)
+ lp-kl                0.265     +0.66 [+0.66, +0.65, +0.67]   0.345       0.302     0.09  (T=1.0, lam=0.0, val 0.350)
+ direct-kl            0.182     +0.91 [+0.91, +0.91, +0.91]   0.632       0.127     0.13  (T=1.0, lam=0.0, val 0.619)
+
+ diagnostic: corrected arms with predicted z instead of parent z
+  G-copy-rec           SB regret 0.187 recovery +0.89 top1 0.617
+  G-copy-kl            SB regret 0.181 recovery +0.91 top1 0.632
+  G-dyn-rec            SB regret 0.191 recovery +0.88 top1 0.591
+  G-dyn-kl             SB regret 0.179 recovery +0.92 top1 0.627
+
+== Screen ==
+ 1. G-dyn-kl recovery +0.91 -> True
+ 2. vs G-copy-kl: regret diff (copy+G - dyn+G) mean +0.0019, dyn+G better on 7/10, worse 3; per-instance [-0.013, 0.001, 0.005, 0.002, 0.016, 0.003, -0.004, -0.001, 0.006, 0.005] -> False
+ 3. vs direct-kl: 0.182 vs 0.180 (dyn+G better on 5/10) -> True
+ 4. head 0.27 ms -> True
+ SCREEN PASSED: False
+  G-copy-kl recovery +0.91 (≥ 0.5: True)
+  G-copy-rec recovery +0.89 (≥ 0.5: True)
+  direct-kl recovery +0.91 (≥ 0.5: True)

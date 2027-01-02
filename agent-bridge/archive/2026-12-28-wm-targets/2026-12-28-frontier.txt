@@ -1,0 +1,46 @@
+pairs 20 runs 140
+mean wall_time 104.66883298854955
+mean lp_time 65.10360044405252
+mean model_time 34.37234164019492
+fraction 0.1 mean first recorded N | geometric N ratio [sampling bounds] | strict W/L | geometric recorded time ratio
+tbm_2step 26.4 0.961 [0.959, 1.026] 8/7 6.278
+tbm_lds 25.4 0.922 [0.920, 0.984] 10/6 8.417
+tbm_rtop5a 32.2 1.184 [1.114, 1.263] 2/14 1.160
+tbm_rtop5b 32.6 1.184 [1.121, 1.263] 1/14 1.226
+tbm_sb 23.9 0.887 [0.881, 0.947] 10/4 2.523
+tbm_sbmin 25.6 0.926 [0.926, 0.988] 9/7 2.692
+tbm_v3 27.6 1.000 [1.000, 1.000] 0/0 1.000
+fraction 0.15 mean first recorded N | geometric N ratio [sampling bounds] | strict W/L | geometric recorded time ratio
+tbm_2step 92.8 0.976 [0.953, 1.038] 6/3 6.955
+tbm_lds 92.5 0.974 [0.950, 1.036] 7/6 9.451
+tbm_rtop5a 110.4 1.164 [1.125, 1.238] 0/18 1.152
+tbm_rtop5b 112.9 1.163 [1.121, 1.236] 0/18 1.155
+tbm_sb 84.7 0.875 [0.838, 0.930] 13/1 2.361
+tbm_sbmin 92.7 0.957 [0.936, 1.018] 7/4 3.104
+tbm_v3 95.8 1.000 [1.000, 1.000] 0/0 1.000
+fraction 0.2 mean first recorded N | geometric N ratio [sampling bounds] | strict W/L | geometric recorded time ratio
+tbm_2step 396.4 1.072 [1.027, 1.120] 2/13 5.662
+tbm_lds 394.2 1.056 [1.023, 1.104] 3/13 7.826
+tbm_rtop5a 445.6 1.238 [1.201, 1.294] 1/17 1.155
+tbm_rtop5b 440.3 1.193 [1.157, 1.247] 0/19 1.129
+tbm_sb 341.1 0.910 [0.880, 0.951] 14/2 2.215
+tbm_sbmin 397.4 1.043 [1.008, 1.089] 2/11 2.755
+tbm_v3 366.8 1.000 [1.000, 1.000] 0/0 1.000
+tbm_2step mean probes, ordinary LP iterations, rerank seconds 3795 670662.3 191.77516547560316
+tbm_lds mean probes, ordinary LP iterations, rerank seconds 5020.6 669662.25 271.824188235757
+tbm_rtop5a mean probes, ordinary LP iterations, rerank seconds 0 668464.4 0.03241478569862011
+tbm_rtop5b mean probes, ordinary LP iterations, rerank seconds 0 667161.8 0.033528895346898936
+tbm_sb mean probes, ordinary LP iterations, rerank seconds 1213.5 661792.45 61.280229475694796
+tbm_sbmin mean probes, ordinary LP iterations, rerank seconds 1267 670466.5 65.51137505179949
+tbm_v3 mean probes, ordinary LP iterations, rerank seconds 0 660941.5 0
+historical medium mean gap, percentage points
+none 16.71765858318134
+zh_root 16.740184276070444
+zh_tree 17.2639155525568
+best per instance 16.231716445026905
+easy all-pairs primal disagreements 0
+easy top1_same interventions with a history disagreement 9 of 200 affected instances 7
+easy sb_same interventions with a history disagreement 1 of 200 affected instances 1
+medium all-pairs primal disagreements 0
+medium top1_same interventions with a history disagreement 1 of 200 affected instances 1
+medium sb_same interventions with a history disagreement 0 of 200 affected instances 0

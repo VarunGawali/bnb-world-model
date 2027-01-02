@@ -1,0 +1,6811 @@
+{
+  "tier": "medium",
+  "checkpoints": {
+    "v3/phase1_best": {
+      "path": "checkpoints/v3/phase1_best.pt",
+      "sha256": "5bbb7772b9fd2e0ab3404458aa9547cd280442c85d4dee708177ec38c9628a20"
+    },
+    "joint/phase4_best": {
+      "path": "checkpoints/v3/joint/phase4_best.pt",
+      "sha256": "4dc792201ce10ac6a62e8624dd793c69d9822015d3dd830ce5792c90566e4988"
+    },
+    "nodyn/phase4_best": {
+      "path": "checkpoints/v3/nodyn/phase4_best.pt",
+      "sha256": "b8ee9e48642d8211440dc96df334e93957c2a08ae5431e82b8dc19989da2a7e4"
+    },
+    "checkpoints/retrain_v2/joint/phase4_best.pt": {
+      "path": "checkpoints/retrain_v2/joint/phase4_best.pt",
+      "sha256": "499099c1153e23dafc6d31539ffa499f6cc55596d3bf06e956050b79af5d072e"
+    }
+  },
+  "metric_order": [
+    "acc1",
+    "acc5",
+    "spearman",
+    "loss"
+  ],
+  "summary": {
+    "random": {
+      "acc1": {
+        "mean": 0.006637508355375009,
+        "ci": [
+          0.0065259058381959105,
+          0.006747999757016639
+        ],
+        "n": 20,
+        "nodes": 80
+      },
+      "acc5": {
+        "mean": 0.03318754177687503,
+        "ci": [
+          0.03262952919097955,
+          0.03373999878508318
+        ],
+        "n": 20,
+        "nodes": 80
+      },
+      "spearman": {
+        "mean": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "n": 20,
+        "nodes": 80
+      },
+      "loss": {
+        "mean": 0.8251851788544595,
+        "ci": [
+          0.8122862258255442,
+          0.8390955058107525
+        ],
+        "n": 20,
+        "nodes": 80
+      }
+    },
+    "MF": {
+      "acc1": {
+        "mean": 0.05,
+        "ci": [
+          0.0125,
+          0.1
+        ],
+        "n": 20,
+        "nodes": 80
+      },
+      "acc5": {
+        "mean": 0.2375,
+        "ci": [
+          0.1375,
+          0.35
+        ],
+        "n": 20,
+        "nodes": 80
+      },
+      "spearman": {
+        "mean": 0.8688373226177062,
+        "ci": [
+          0.8607453251726099,
+          0.8770426520652188
+        ],
+        "n": 20,
+        "nodes": 80
+      },
+      "loss": {
+        "mean": 0.5763580303692734,
+        "ci": [
+          0.5255861693135513,
+          0.6292248321155767
+        ],
+        "n": 20,
+        "nodes": 80
+      }
+    },
+    "v3/phase1_best": {
+      "acc1": {
+        "mean": 0.55,
+        "ci": [
+          0.425,
+          0.6875
+        ],
+        "n": 20,
+        "nodes": 80
+      },
+      "acc5": {
+        "mean": 0.95,
+        "ci": [
+          0.9,
+          0.9875
+        ],
+        "n": 20,
+        "nodes": 80
+      },
+      "spearman": {
+        "mean": 0.9541208770738443,
+        "ci": [
+          0.9516104278872645,
+          0.956493420097808
+        ],
+        "n": 20,
+        "nodes": 80
+      },
+      "loss": {
+        "mean": 0.09432594841929134,
+        "ci": [
+          0.061222281049620075,
+          0.13032697394528778
+        ],
+        "n": 20,
+        "nodes": 80
+      }
+    },
+    "joint/phase4_best": {
+      "acc1": {
+        "mean": 0.55,
+        "ci": [
+          0.425,
+          0.6875
+        ],
+        "n": 20,
+        "nodes": 80
+      },
+      "acc5": {
+        "mean": 0.95,
+        "ci": [
+          0.9,
+          0.9875
+        ],
+        "n": 20,
+        "nodes": 80
+      },
+      "spearman": {
+        "mean": 0.943739722460459,
+        "ci": [
+          0.9411776377981838,
+          0.9461586838064067
+        ],
+        "n": 20,
+        "nodes": 80
+      },
+      "loss": {
+        "mean": 0.09555119791366735,
+        "ci": [
+          0.06524649008949943,
+          0.127284432295516
+        ],
+        "n": 20,
+        "nodes": 80
+      }
+    },
+    "nodyn/phase4_best": {
+      "acc1": {
+        "mean": 0.55,
+        "ci": [
+          0.425,
+          0.6875
+        ],
+        "n": 20,
+        "nodes": 80
+      },
+      "acc5": {
+        "mean": 0.95,
+        "ci": [
+          0.9,
+          0.9875
+        ],
+        "n": 20,
+        "nodes": 80
+      },
+      "spearman": {
+        "mean": 0.9485357478326282,
+        "ci": [
+          0.9459264222340147,
+          0.9509458424748294
+        ],
+        "n": 20,
+        "nodes": 80
+      },
+      "loss": {
+        "mean": 0.09829740769603452,
+        "ci": [
+          0.06697218297779235,
+          0.13067872460409907
+        ],
+        "n": 20,
+        "nodes": 80
+      }
+    },
+    "checkpoints/retrain_v2/joint/phase4_best.pt": {
+      "acc1": {
+        "mean": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "n": 20,
+        "nodes": 80
+      },
+      "acc5": {
+        "mean": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "n": 20,
+        "nodes": 80
+      },
+      "spearman": {
+        "mean": -0.3950090862698824,
+        "ci": [
+          -0.41796068805448,
+          -0.3748334266764634
+        ],
+        "n": 20,
+        "nodes": 80
+      },
+      "loss": {
+        "mean": 0.9712944814661743,
+        "ci": [
+          0.9604227128915926,
+          0.9805861683437014
+        ],
+        "n": 20,
+        "nodes": 80
+      }
+    }
+  },
+  "paired": [
+    {
+      "metric": "acc1",
+      "a": "v3/phase1_best",
+      "b": "MF",
+      "mean": 0.5,
+      "ci": [
+        0.375,
+        0.625
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "acc1",
+      "a": "joint/phase4_best",
+      "b": "MF",
+      "mean": 0.5,
+      "ci": [
+        0.375,
+        0.625
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "acc1",
+      "a": "nodyn/phase4_best",
+      "b": "MF",
+      "mean": 0.5,
+      "ci": [
+        0.375,
+        0.625
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "acc1",
+      "a": "checkpoints/retrain_v2/joint/phase4_best.pt",
+      "b": "MF",
+      "mean": -0.05,
+      "ci": [
+        -0.1,
+        -0.0125
+      ],
+      "n": 20,
+      "p": 0.125,
+      "holm": 1.0
+    },
+    {
+      "metric": "acc1",
+      "a": "joint/phase4_best",
+      "b": "v3/phase1_best",
+      "mean": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "n": 20,
+      "p": 1.0,
+      "holm": 1.0
+    },
+    {
+      "metric": "acc1",
+      "a": "nodyn/phase4_best",
+      "b": "v3/phase1_best",
+      "mean": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "n": 20,
+      "p": 1.0,
+      "holm": 1.0
+    },
+    {
+      "metric": "acc1",
+      "a": "checkpoints/retrain_v2/joint/phase4_best.pt",
+      "b": "v3/phase1_best",
+      "mean": -0.55,
+      "ci": [
+        -0.6875,
+        -0.425
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "acc1",
+      "a": "nodyn/phase4_best",
+      "b": "joint/phase4_best",
+      "mean": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "n": 20,
+      "p": 1.0,
+      "holm": 1.0
+    },
+    {
+      "metric": "acc1",
+      "a": "checkpoints/retrain_v2/joint/phase4_best.pt",
+      "b": "joint/phase4_best",
+      "mean": -0.55,
+      "ci": [
+        -0.6875,
+        -0.425
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "acc1",
+      "a": "checkpoints/retrain_v2/joint/phase4_best.pt",
+      "b": "nodyn/phase4_best",
+      "mean": -0.55,
+      "ci": [
+        -0.6875,
+        -0.425
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "acc5",
+      "a": "v3/phase1_best",
+      "b": "MF",
+      "mean": 0.7125,
+      "ci": [
+        0.6,
+        0.8
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "acc5",
+      "a": "joint/phase4_best",
+      "b": "MF",
+      "mean": 0.7125,
+      "ci": [
+        0.6,
+        0.8
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "acc5",
+      "a": "nodyn/phase4_best",
+      "b": "MF",
+      "mean": 0.7125,
+      "ci": [
+        0.6,
+        0.8
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "acc5",
+      "a": "checkpoints/retrain_v2/joint/phase4_best.pt",
+      "b": "MF",
+      "mean": -0.2375,
+      "ci": [
+        -0.35,
+        -0.1375
+      ],
+      "n": 20,
+      "p": 0.000244140625,
+      "holm": 0.002685546875
+    },
+    {
+      "metric": "acc5",
+      "a": "joint/phase4_best",
+      "b": "v3/phase1_best",
+      "mean": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "n": 20,
+      "p": 1.0,
+      "holm": 1.0
+    },
+    {
+      "metric": "acc5",
+      "a": "nodyn/phase4_best",
+      "b": "v3/phase1_best",
+      "mean": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "n": 20,
+      "p": 1.0,
+      "holm": 1.0
+    },
+    {
+      "metric": "acc5",
+      "a": "checkpoints/retrain_v2/joint/phase4_best.pt",
+      "b": "v3/phase1_best",
+      "mean": -0.95,
+      "ci": [
+        -0.9875,
+        -0.9
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "acc5",
+      "a": "nodyn/phase4_best",
+      "b": "joint/phase4_best",
+      "mean": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "n": 20,
+      "p": 1.0,
+      "holm": 1.0
+    },
+    {
+      "metric": "acc5",
+      "a": "checkpoints/retrain_v2/joint/phase4_best.pt",
+      "b": "joint/phase4_best",
+      "mean": -0.95,
+      "ci": [
+        -0.9875,
+        -0.9
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "acc5",
+      "a": "checkpoints/retrain_v2/joint/phase4_best.pt",
+      "b": "nodyn/phase4_best",
+      "mean": -0.95,
+      "ci": [
+        -0.9875,
+        -0.9
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "spearman",
+      "a": "v3/phase1_best",
+      "b": "MF",
+      "mean": 0.08528355445613837,
+      "ci": [
+        0.07814801972306072,
+        0.09206547079078944
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "spearman",
+      "a": "joint/phase4_best",
+      "b": "MF",
+      "mean": 0.07490239984275279,
+      "ci": [
+        0.06784616729885706,
+        0.08164492171098729
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "spearman",
+      "a": "nodyn/phase4_best",
+      "b": "MF",
+      "mean": 0.07969842521492204,
+      "ci": [
+        0.07258809334315165,
+        0.08649895924153003
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "spearman",
+      "a": "checkpoints/retrain_v2/joint/phase4_best.pt",
+      "b": "MF",
+      "mean": -1.2638464088875883,
+      "ci": [
+        -1.2934558746580858,
+        -1.2383562499942111
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "spearman",
+      "a": "joint/phase4_best",
+      "b": "v3/phase1_best",
+      "mean": -0.010381154613385587,
+      "ci": [
+        -0.011211203100206742,
+        -0.009634595041382345
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "spearman",
+      "a": "nodyn/phase4_best",
+      "b": "v3/phase1_best",
+      "mean": -0.005585129241216348,
+      "ci": [
+        -0.006358151136105735,
+        -0.004828430193005399
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "spearman",
+      "a": "checkpoints/retrain_v2/joint/phase4_best.pt",
+      "b": "v3/phase1_best",
+      "mean": -1.3491299633437266,
+      "ci": [
+        -1.3729137981171056,
+        -1.328151871622922
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "spearman",
+      "a": "nodyn/phase4_best",
+      "b": "joint/phase4_best",
+      "mean": 0.00479602537216924,
+      "ci": [
+        0.004149506200017638,
+        0.005442225869656422
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "spearman",
+      "a": "checkpoints/retrain_v2/joint/phase4_best.pt",
+      "b": "joint/phase4_best",
+      "mean": -1.3387488087303412,
+      "ci": [
+        -1.3625181192627667,
+        -1.3176300699890435
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "spearman",
+      "a": "checkpoints/retrain_v2/joint/phase4_best.pt",
+      "b": "nodyn/phase4_best",
+      "mean": -1.3435448341025102,
+      "ci": [
+        -1.3672971662926514,
+        -1.3223952382245312
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "loss",
+      "a": "v3/phase1_best",
+      "b": "MF",
+      "mean": -0.48203208194998204,
+      "ci": [
+        -0.546696706216868,
+        -0.4215551724197586
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "loss",
+      "a": "joint/phase4_best",
+      "b": "MF",
+      "mean": -0.48080683245560607,
+      "ci": [
+        -0.5465387515148756,
+        -0.4197552397412764
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "loss",
+      "a": "nodyn/phase4_best",
+      "b": "MF",
+      "mean": -0.4780606226732389,
+      "ci": [
+        -0.5453489523021594,
+        -0.4147668897928935
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "loss",
+      "a": "checkpoints/retrain_v2/joint/phase4_best.pt",
+      "b": "MF",
+      "mean": 0.394936451096901,
+      "ci": [
+        0.3407754256230418,
+        0.4467102951526224
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "loss",
+      "a": "joint/phase4_best",
+      "b": "v3/phase1_best",
+      "mean": 0.0012252494943760018,
+      "ci": [
+        -0.009953738964067498,
+        0.013629487447195504
+      ],
+      "n": 20,
+      "p": 1.0,
+      "holm": 1.0
+    },
+    {
+      "metric": "loss",
+      "a": "nodyn/phase4_best",
+      "b": "v3/phase1_best",
+      "mean": 0.003971459276743171,
+      "ci": [
+        -0.009953738964067498,
+        0.02186811679429701
+      ],
+      "n": 20,
+      "p": 1.0,
+      "holm": 1.0
+    },
+    {
+      "metric": "loss",
+      "a": "checkpoints/retrain_v2/joint/phase4_best.pt",
+      "b": "v3/phase1_best",
+      "mean": 0.8769685330468832,
+      "ci": [
+        0.8405710093040629,
+        0.9120609897820255
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "loss",
+      "a": "nodyn/phase4_best",
+      "b": "joint/phase4_best",
+      "mean": 0.002746209782367169,
+      "ci": [
+        0.0,
+        0.008238629347101508
+      ],
+      "n": 20,
+      "p": 1.0,
+      "holm": 1.0
+    },
+    {
+      "metric": "loss",
+      "a": "checkpoints/retrain_v2/joint/phase4_best.pt",
+      "b": "joint/phase4_best",
+      "mean": 0.8757432835525071,
+      "ci": [
+        0.8427581947902716,
+        0.9084615814348246
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    },
+    {
+      "metric": "loss",
+      "a": "checkpoints/retrain_v2/joint/phase4_best.pt",
+      "b": "nodyn/phase4_best",
+      "mean": 0.87299707377014,
+      "ci": [
+        0.8392425326807961,
+        0.9065253597874936
+      ],
+      "n": 20,
+      "p": 1.999960000799984e-05,
+      "holm": 0.0007999840003199936
+    }
+  ],
+  "instances": [
+    {
+      "seed": 100,
+      "idx": 0,
+      "hash": "0b045125a193548a",
+      "cache": "nodes_medium_100_00.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 156,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.00641025641025641,
+              0.03205128205128205,
+              0.0,
+              0.8046291649242742
+            ],
+            "MF": [
+              0,
+              0,
+              0.8820533893885033,
+              0.13695242857606105
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9610216370849204,
+              0.36564644307698435
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9543898468492674,
+              0.36564644307698435
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.954996759969022,
+              0.36564644307698435
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.35982361587457123,
+              0.960617833708669
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4984528721644451,
+            "SB_fraction": 0.21448738733634976,
+            "highest_cost_loss": 0.6029879656479278,
+            "uniform_loss": 0.5074420607498511,
+            "v3/phase1_best": {
+              "fraction": 0.2667972041323154,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.13695242857606105
+            },
+            "joint/phase4_best": {
+              "fraction": 0.2667972041323154,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.13695242857606105
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.2667972041323154,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.13695242857606105
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.03643456240377639,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.13695242857606105
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 154,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006493506493506494,
+              0.03246753246753242,
+              0.0,
+              0.8194686806208136
+            ],
+            "MF": [
+              0,
+              0,
+              0.8867525895988895,
+              0.7047742473201606
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9586748482384156,
+              0.3904567103645521
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9554120768542022,
+              0.3904567103645521
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.959259715616452,
+              0.3904567103645521
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.37702095500956984,
+              0.9689783267937052
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.480783765041367,
+            "SB_fraction": 0.25704167977514414,
+            "highest_cost_loss": 0.1335169768623905,
+            "uniform_loss": 0.5469043877532732,
+            "v3/phase1_best": {
+              "fraction": 0.27490931739760366,
+              "shortlist_rho": 0.09999999999999999,
+              "reranked_loss": 0.6006646985830941
+            },
+            "joint/phase4_best": {
+              "fraction": 0.27490931739760366,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.1335169768623905
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.27490931739760366,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.1335169768623905
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.021602887854862262,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.1335169768623905
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 144,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006944444444444444,
+              0.03472222222222221,
+              0.0,
+              0.7534300176857622
+            ],
+            "MF": [
+              0,
+              1,
+              0.900687243790692,
+              0.6333914931693788
+            ],
+            "v3/phase1_best": [
+              0,
+              0,
+              0.960650269270959,
+              0.2695812596331556
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              0.9448195482678242,
+              0.2695812596331556
+            ],
+            "nodyn/phase4_best": [
+              0,
+              0,
+              0.9576842697532354,
+              0.2695812596331556
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.4078731613214372,
+              0.9997883891998244
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4728747635333317,
+            "SB_fraction": 0.4569153386128597,
+            "highest_cost_loss": 0.0,
+            "uniform_loss": 0.35438762546321945,
+            "v3/phase1_best": {
+              "fraction": 0.4636719992673639,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.2695812596331556
+            },
+            "joint/phase4_best": {
+              "fraction": 0.4636719992673639,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.2695812596331556
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.4636719992673639,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.2695812596331556
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.0017789913746646293,
+              "shortlist_rho": 0.49999999999999994,
+              "reranked_loss": 0.2695812596331556
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 154,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006493506493506494,
+              0.03246753246753242,
+              0.0,
+              0.8284617088900489
+            ],
+            "MF": [
+              0,
+              0,
+              0.8546111699811891,
+              0.7670626396863048
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9338344135308083,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9273055849905946,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9304073535572588,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.34057517435126544,
+              0.9811172936998415
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.48824217876401904,
+            "SB_fraction": 0.38295499388508586,
+            "highest_cost_loss": 0.41301188615158524,
+            "uniform_loss": 0.5802258376060825,
+            "v3/phase1_best": {
+              "fraction": 0.38295499388508586,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.41301188615158524
+            },
+            "joint/phase4_best": {
+              "fraction": 0.38295499388508586,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.41301188615158524
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.38295499388508586,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.41301188615158524
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.018762483124673785,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.5480053303429114
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 100,
+      "idx": 1,
+      "hash": "febe0d31e9db6c3a",
+      "cache": "nodes_medium_100_01.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 162,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006172839506172839,
+              0.030864197530864224,
+              0.0,
+              0.8799393417891327
+            ],
+            "MF": [
+              0,
+              0,
+              0.8691291222632914,
+              0.8955001775498644
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9538021426525027,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9458451707051334,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.948120204188489,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.42370805054187294,
+              0.9738479019168077
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49972634766294555,
+            "SB_fraction": 0.3148718679332308,
+            "highest_cost_loss": 0.42426259608052774,
+            "uniform_loss": 0.7429633410318239,
+            "v3/phase1_best": {
+              "fraction": 0.3148718679332308,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.42426259608052774
+            },
+            "joint/phase4_best": {
+              "fraction": 0.3148718679332308,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.42426259608052774
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.3148718679332308,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.42426259608052774
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.021203756882993093,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.42426259608052774
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 152,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006578947368421052,
+              0.03289473684210531,
+              0.0,
+              0.8803674388122753
+            ],
+            "MF": [
+              0,
+              0,
+              0.8827698385035435,
+              0.9004718076670984
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9472351505956164,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9337645828634694,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9418564916381331,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.4281569720952166,
+              0.9970635043170142
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4821998605094331,
+            "SB_fraction": 0.2913419583659862,
+            "highest_cost_loss": 0.2882521865077329,
+            "uniform_loss": 0.6165356224054481,
+            "v3/phase1_best": {
+              "fraction": 0.2913419583659862,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.2882521865077329
+            },
+            "joint/phase4_best": {
+              "fraction": 0.2913419583659862,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.2882521865077329
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.2913419583659862,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.2882521865077329
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.010836260076417319,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.2882521865077329
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 146,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.00684931506849315,
+              0.03424657534246578,
+              0.0,
+              0.832009769375063
+            ],
+            "MF": [
+              0,
+              0,
+              0.8474514835702158,
+              0.14621242918352484
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9561528154010779,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9507234920420696,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9506656512392393,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.44017429361919547,
+              0.9784341148508947
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4983948535406709,
+            "SB_fraction": 0.32653107967040157,
+            "highest_cost_loss": 0.14621242918352484,
+            "uniform_loss": 0.684508568331683,
+            "v3/phase1_best": {
+              "fraction": 0.32653107967040157,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.14621242918352484
+            },
+            "joint/phase4_best": {
+              "fraction": 0.32653107967040157,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.14621242918352484
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.32653107967040157,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.14621242918352484
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.035618068134159485,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.14621242918352484
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 150,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006666666666666667,
+              0.033333333333333326,
+              0.0,
+              0.7924125115163453
+            ],
+            "MF": [
+              0,
+              1,
+              0.8631868083025913,
+              0.5355108973973761
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9573385483799282,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9441504066847417,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9504084625983377,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.38011467176318947,
+              0.9623118249359953
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49168713957699595,
+            "SB_fraction": 0.42403553252024434,
+            "highest_cost_loss": 0.0,
+            "uniform_loss": 0.3773773522182371,
+            "v3/phase1_best": {
+              "fraction": 0.42403553252024434,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.0
+            },
+            "joint/phase4_best": {
+              "fraction": 0.42403553252024434,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.0
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.42403553252024434,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.0
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.03776470356826017,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 100,
+      "idx": 2,
+      "hash": "95b8e13141ed22cf",
+      "cache": "nodes_medium_100_02.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 163,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006134969325153374,
+              0.030674846625766916,
+              0.0,
+              0.8458012666121733
+            ],
+            "MF": [
+              0,
+              0,
+              0.8887725073569754,
+              0.4222807888415312
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9544172333338876,
+              0.2560603704517024
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9444278185113141,
+              0.2560603704517024
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9491024767098386,
+              0.2560603704517024
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.39455279010867816,
+              0.9964735355750344
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.45319672502627195,
+            "SB_fraction": 0.2863945891937444,
+            "highest_cost_loss": 0.2560603704517024,
+            "uniform_loss": 0.5448387184661021,
+            "v3/phase1_best": {
+              "fraction": 0.43500011712123626,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.2560603704517024
+            },
+            "joint/phase4_best": {
+              "fraction": 0.43500011712123626,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.2560603704517024
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.43500011712123626,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.2560603704517024
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.01623224463612661,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.4222807888415312
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 3,
+          "candidates": 152,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006578947368421052,
+              0.03289473684210531,
+              0.0,
+              0.856977611461886
+            ],
+            "MF": [
+              0,
+              0,
+              0.8600455169868575,
+              0.2300380338530017
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9646286538316965,
+              0.2300380338530017
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9558464724335185,
+              0.2300380338530017
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9597728251286571,
+              0.2300380338530017
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.29178712265666107,
+              0.9764272785767061
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49974967789699254,
+            "SB_fraction": 0.2731505707528768,
+            "highest_cost_loss": 0.2300380338530017,
+            "uniform_loss": 0.6070525496535446,
+            "v3/phase1_best": {
+              "fraction": 0.49974967789699254,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.2300380338530017
+            },
+            "joint/phase4_best": {
+              "fraction": 0.49974967789699254,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.2300380338530017
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.49974967789699254,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.2300380338530017
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.037890729529081006,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.2300380338530017
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 160,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.00625,
+              0.03125,
+              0.0,
+              0.8645616105382461
+            ],
+            "MF": [
+              0,
+              0,
+              0.8778008906597915,
+              0.6641029245511278
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.950339857025665,
+              0.2704728460661948
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9319670690261338,
+              0.2704728460661948
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9383100902378998,
+              0.2704728460661948
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.3667994843548576,
+              0.9686099028363653
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4837209141292575,
+            "SB_fraction": 0.26556893772542794,
+            "highest_cost_loss": 0.6641029245511278,
+            "uniform_loss": 0.5303392351597864,
+            "v3/phase1_best": {
+              "fraction": 0.38417968710497025,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.09214209313005606
+            },
+            "joint/phase4_best": {
+              "fraction": 0.38417968710497025,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.09214209313005606
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.38417968710497025,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.09214209313005606
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.035505298786481336,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.09214209313005606
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 134,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.007462686567164179,
+              0.03731343283582089,
+              0.0,
+              0.855625578774895
+            ],
+            "MF": [
+              0,
+              1,
+              0.8986521028940512,
+              0.8244808807849922
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9639696255564284,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9553410890410104,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9525330739784786,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.3278220426688613,
+              0.9995541521610062
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4963381537343916,
+            "SB_fraction": 0.48526293135331966,
+            "highest_cost_loss": 0.0,
+            "uniform_loss": 0.606721293561606,
+            "v3/phase1_best": {
+              "fraction": 0.48526293135331966,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.0
+            },
+            "joint/phase4_best": {
+              "fraction": 0.48526293135331966,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.0
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.48526293135331966,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.0
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.005128891898077869,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 100,
+      "idx": 3,
+      "hash": "18a5f959605c5890",
+      "cache": "nodes_medium_100_03.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 150,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006666666666666667,
+              0.033333333333333326,
+              0.0,
+              0.7774621585359348
+            ],
+            "MF": [
+              0,
+              1,
+              0.8868038579492423,
+              0.7080042748533851
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9615094004177963,
+              0.044914585350998126
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9559447086537181,
+              0.044914585350998126
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9567554113516158,
+              0.044914585350998126
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.4024978887950576,
+              0.9063495907213669
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49543069663145967,
+            "SB_fraction": 0.48036881494723294,
+            "highest_cost_loss": 0.0,
+            "uniform_loss": 0.537189933622827,
+            "v3/phase1_best": {
+              "fraction": 0.41105134319975684,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "joint/phase4_best": {
+              "fraction": 0.41105134319975684,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.41105134319975684,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.04258128314868001,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 159,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006289308176100629,
+              0.03144654088050314,
+              0.0,
+              0.8311419063954707
+            ],
+            "MF": [
+              0,
+              0,
+              0.900809051827084,
+              0.4591718662521065
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9628373537138764,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9517255791736328,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.958848817769286,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.4765733221877239,
+              0.9813715903097259
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49470474004432663,
+            "SB_fraction": 0.40780559587101495,
+            "highest_cost_loss": 0.4591718662521065,
+            "uniform_loss": 0.6203520262661752,
+            "v3/phase1_best": {
+              "fraction": 0.40780559587101495,
+              "shortlist_rho": 0.49999999999999994,
+              "reranked_loss": 0.568191342972669
+            },
+            "joint/phase4_best": {
+              "fraction": 0.40780559587101495,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.568191342972669
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.40780559587101495,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.568191342972669
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.02114365088266483,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.568191342972669
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 147,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006802721088435374,
+              0.03401360544217691,
+              0.0,
+              0.7194860961624384
+            ],
+            "MF": [
+              0,
+              0,
+              0.8904222925749344,
+              0.5238415241649934
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9609630597888915,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9547710976282405,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9561160265661244,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.43296511496120105,
+              0.994639208341394
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4847640004501529,
+            "SB_fraction": 0.39182145013122865,
+            "highest_cost_loss": 0.1639607936335361,
+            "uniform_loss": 0.35243471771012946,
+            "v3/phase1_best": {
+              "fraction": 0.39182145013122865,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.1639607936335361
+            },
+            "joint/phase4_best": {
+              "fraction": 0.39182145013122865,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.1639607936335361
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.39182145013122865,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.1639607936335361
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.015643923804379522,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.1639607936335361
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 158,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006329113924050633,
+              0.03164556962025311,
+              0.0,
+              0.8519725482794462
+            ],
+            "MF": [
+              0,
+              0,
+              0.8821435471333015,
+              0.010148502752595268
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9348088335293195,
+              0.010148502752595268
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9125348553834358,
+              0.010148502752595268
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9232352489279069,
+              0.010148502752595268
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.4384499185376635,
+              0.9515092576024347
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49030772085828944,
+            "SB_fraction": 0.3696192901958924,
+            "highest_cost_loss": 0.36394416003433505,
+            "uniform_loss": 0.4137443586263786,
+            "v3/phase1_best": {
+              "fraction": 0.49030772085828944,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.010148502752595268
+            },
+            "joint/phase4_best": {
+              "fraction": 0.49030772085828944,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.010148502752595268
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.49030772085828944,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.010148502752595268
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.04727976285350454,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.36394416003433505
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 100,
+      "idx": 4,
+      "hash": "3d911154de36e9e9",
+      "cache": "nodes_medium_100_04.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 160,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.00625,
+              0.03125,
+              0.0,
+              0.8665714976165244
+            ],
+            "MF": [
+              0,
+              0,
+              0.8719500761748505,
+              0.9172143175571073
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9612826672916911,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.952036212352045,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9549337864760342,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.3539610922301652,
+              0.947452637804185
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.46786594555945377,
+            "SB_fraction": 0.4438229363384993,
+            "highest_cost_loss": 0.7862085241733429,
+            "uniform_loss": 0.7861992912406953,
+            "v3/phase1_best": {
+              "fraction": 0.4438229363384993,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.6021220277613075
+            },
+            "joint/phase4_best": {
+              "fraction": 0.4438229363384993,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.6021220277613075
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.4438229363384993,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.6021220277613075
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.03711511771078789,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.6021220277613075
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 151,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006622516556291391,
+              0.0331125827814569,
+              0.0,
+              0.8588378427725988
+            ],
+            "MF": [
+              1,
+              1,
+              0.880400836528407,
+              0.0
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9583373997908677,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.951568490763332,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9556883931683513,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.40832345765074934,
+              0.9935024024312823
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4898810284995907,
+            "SB_fraction": 0.4898810284995907,
+            "highest_cost_loss": 0.0,
+            "uniform_loss": 0.5171783822238727,
+            "v3/phase1_best": {
+              "fraction": 0.4898810284995907,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.0
+            },
+            "joint/phase4_best": {
+              "fraction": 0.4898810284995907,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.0
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.4898810284995907,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.0
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.007515151549023176,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.5562863529076921
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 151,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006622516556291391,
+              0.0331125827814569,
+              0.0,
+              0.8759179160325267
+            ],
+            "MF": [
+              0,
+              0,
+              0.856887417218543,
+              0.7786448894915777
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9625897525270128,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9536388985709304,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9562844196584175,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.3104844893691181,
+              0.9989033155259879
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.48780737704939947,
+            "SB_fraction": 0.2854938149933785,
+            "highest_cost_loss": 0.16400301262482775,
+            "uniform_loss": 0.6456738855518851,
+            "v3/phase1_best": {
+              "fraction": 0.2854938149933785,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.16400301262482775
+            },
+            "joint/phase4_best": {
+              "fraction": 0.2854938149933785,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.16400301262482775
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.2854938149933785,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.16400301262482775
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.015695426416168244,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.16400301262482775
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 148,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006756756756756757,
+              0.03378378378378377,
+              0.0,
+              0.8466927141366496
+            ],
+            "MF": [
+              0,
+              0,
+              0.8875348434312962,
+              0.8410111267197216
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9658469591355499,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9550117162772964,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9586061887116538,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.31593968986107057,
+              0.9998473844741962
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49058775532172055,
+            "SB_fraction": 0.36642797102729946,
+            "highest_cost_loss": 0.49325636662307637,
+            "uniform_loss": 0.7318816849493168,
+            "v3/phase1_best": {
+              "fraction": 0.36642797102729946,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.49325636662307637
+            },
+            "joint/phase4_best": {
+              "fraction": 0.36642797102729946,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.49325636662307637
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.36642797102729946,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.49325636662307637
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.0019361222756258852,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.7047751779510982
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 100,
+      "idx": 5,
+      "hash": "1bd4af5a5f3af1cd",
+      "cache": "nodes_medium_100_05.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 161,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006211180124223602,
+              0.03105590062111796,
+              0.0,
+              0.8739274211515401
+            ],
+            "MF": [
+              1,
+              1,
+              0.9027461467678861,
+              0.0
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9587387853692202,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9478318380492295,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.951403266620658,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.44573556475730397,
+              0.8906121193676113
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4768107756281072,
+            "SB_fraction": 0.4768107756281072,
+            "highest_cost_loss": 0.4862989561609513,
+            "uniform_loss": 0.40676934593258307,
+            "v3/phase1_best": {
+              "fraction": 0.4768107756281072,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.0
+            },
+            "joint/phase4_best": {
+              "fraction": 0.4768107756281072,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.0
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.4768107756281072,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.0
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.0414131541934999,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.0
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 153,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006535947712418301,
+              0.0326797385620915,
+              0.0,
+              0.8414692734931342
+            ],
+            "MF": [
+              0,
+              1,
+              0.8756986048007719,
+              0.34007384187164635
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9508932759706753,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9407844477503919,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9489666680069155,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.44249996649377454,
+              0.9977311066778417
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49230302474193777,
+            "SB_fraction": 0.48726474894206884,
+            "highest_cost_loss": 0.5506696045597916,
+            "uniform_loss": 0.37755670915542117,
+            "v3/phase1_best": {
+              "fraction": 0.48726474894206884,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.0
+            },
+            "joint/phase4_best": {
+              "fraction": 0.48726474894206884,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.0
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.48726474894206884,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.0
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.01187341062809616,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.0
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 144,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006944444444444444,
+              0.03472222222222221,
+              0.0,
+              0.8322329326114973
+            ],
+            "MF": [
+              0,
+              1,
+              0.8475243147656941,
+              0.8152173924070483
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9551241861586689,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9486295313881521,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9527128044369424,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.4100434048709911,
+              0.995165350894981
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49871018233288833,
+            "SB_fraction": 0.46126806617982735,
+            "highest_cost_loss": 0.0,
+            "uniform_loss": 0.5396082535815709,
+            "v3/phase1_best": {
+              "fraction": 0.46126806617982735,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "joint/phase4_best": {
+              "fraction": 0.46126806617982735,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.46126806617982735,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.009248172135311983,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.0
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 148,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006756756756756757,
+              0.03378378378378377,
+              0.0,
+              0.8446804819395777
+            ],
+            "MF": [
+              0,
+              1,
+              0.8118473219144362,
+              0.5834244004227636
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9328525896119378,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9198036551823705,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9258746487893181,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.3667324357640753,
+              0.9676807140307155
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.42474597346443915,
+            "SB_fraction": 0.40591837260930136,
+            "highest_cost_loss": 0.0,
+            "uniform_loss": 0.3272842651157939,
+            "v3/phase1_best": {
+              "fraction": 0.40591837260930136,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "joint/phase4_best": {
+              "fraction": 0.40591837260930136,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.40591837260930136,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.0366917218046193,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 100,
+      "idx": 6,
+      "hash": "68997a4c512207aa",
+      "cache": "nodes_medium_100_06.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 161,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006211180124223602,
+              0.03105590062111796,
+              0.0,
+              0.8186627330338895
+            ],
+            "MF": [
+              0,
+              0,
+              0.9180613066482631,
+              0.4436369606531929
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9620312859443294,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9581981826547046,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9583764665286405,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.5178398895790202,
+              0.9970490545529154
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.48174948117293465,
+            "SB_fraction": 0.33621415291645235,
+            "highest_cost_loss": 0.5549761825399404,
+            "uniform_loss": 0.623801973089966,
+            "v3/phase1_best": {
+              "fraction": 0.33621415291645235,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.5549761825399404
+            },
+            "joint/phase4_best": {
+              "fraction": 0.33621415291645235,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.5549761825399404
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.33621415291645235,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.5549761825399404
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.010093182671533094,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.4436369606531929
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 158,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006329113924050633,
+              0.03164556962025311,
+              0.0,
+              0.8670599253063682
+            ],
+            "MF": [
+              0,
+              0,
+              0.9167091345824732,
+              0.7959266214957464
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.95714670370376,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9458499845594264,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9502311522318855,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.5172652994786715,
+              0.9784209394824427
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4755652007223252,
+            "SB_fraction": 0.35497468839537827,
+            "highest_cost_loss": 0.7203192995141054,
+            "uniform_loss": 0.7726229751892574,
+            "v3/phase1_best": {
+              "fraction": 0.35497468839537827,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.7203192995141054
+            },
+            "joint/phase4_best": {
+              "fraction": 0.35497468839537827,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.7203192995141054
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.35497468839537827,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.7203192995141054
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.05195349213527203,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.6075205325757583
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 148,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006756756756756757,
+              0.03378378378378377,
+              0.0,
+              0.7712883070419454
+            ],
+            "MF": [
+              0,
+              0,
+              0.8993288590604027,
+              0.5504626744594777
+            ],
+            "v3/phase1_best": [
+              0,
+              0,
+              0.9591170406127262,
+              0.11180910541498568
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              0.9509841302746385,
+              0.11180910541498568
+            ],
+            "nodyn/phase4_best": [
+              0,
+              0,
+              0.9578288053839349,
+              0.11180910541498568
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.5455231974886817,
+              0.9953824376883454
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4975174215357133,
+            "SB_fraction": 0.38534202692484054,
+            "highest_cost_loss": 0.22316147887813853,
+            "uniform_loss": 0.40727614459417516,
+            "v3/phase1_best": {
+              "fraction": 0.2838799550432736,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.15281230154528724
+            },
+            "joint/phase4_best": {
+              "fraction": 0.2838799550432736,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.15281230154528724
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.2838799550432736,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.15281230154528724
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.011366713876922223,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.3095957761435951
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 137,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.0072992700729927005,
+              0.03649635036496346,
+              0.0,
+              0.768491079426822
+            ],
+            "MF": [
+              0,
+              0,
+              0.9218782085985773,
+              0.13118608419460398
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9566990871245356,
+              0.30364471430732265
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9366400955812346,
+              0.30364471430732265
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9422732279201746,
+              0.30364471430732265
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.5868725147945564,
+              0.9900975383432825
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4887901673430803,
+            "SB_fraction": 0.33523258889438684,
+            "highest_cost_loss": 0.30364471430732265,
+            "uniform_loss": 0.3608095459114382,
+            "v3/phase1_best": {
+              "fraction": 0.4455185800055025,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.30364471430732265
+            },
+            "joint/phase4_best": {
+              "fraction": 0.4455185800055025,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.30364471430732265
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.4455185800055025,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.30364471430732265
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.013449056674440418,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.30364471430732265
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 100,
+      "idx": 7,
+      "hash": "6a44d6d8e17c05a3",
+      "cache": "nodes_medium_100_07.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 147,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006802721088435374,
+              0.03401360544217691,
+              0.0,
+              0.8515025390767075
+            ],
+            "MF": [
+              0,
+              0,
+              0.8341128380267322,
+              0.69742256483566
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9544159759423948,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9502187398469198,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.953150382700285,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.35837822726276736,
+              0.9653323637143442
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.46887114912130584,
+            "SB_fraction": 0.36544982380002955,
+            "highest_cost_loss": 0.5116695818418127,
+            "uniform_loss": 0.5901435499145147,
+            "v3/phase1_best": {
+              "fraction": 0.36544982380002955,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.30316016921340705
+            },
+            "joint/phase4_best": {
+              "fraction": 0.36544982380002955,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.30316016921340705
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.36544982380002955,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.30316016921340705
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.036196242417681726,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.30316016921340705
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 148,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006756756756756757,
+              0.03378378378378377,
+              0.0,
+              0.797799271139235
+            ],
+            "MF": [
+              0,
+              0,
+              0.8047479656140569,
+              0.607222376892953
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9270333201301563,
+              0.15376822809868929
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9148987365670013,
+              0.15376822809868929
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9184784016998783,
+              0.15376822809868929
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.3779415629847078,
+              0.76201221217487
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4748375985521266,
+            "SB_fraction": 0.39584429455793774,
+            "highest_cost_loss": 0.15376822809868929,
+            "uniform_loss": 0.5335647604526667,
+            "v3/phase1_best": {
+              "fraction": 0.46243232597851835,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.15376822809868929
+            },
+            "joint/phase4_best": {
+              "fraction": 0.46243232597851835,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.15376822809868929
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.46243232597851835,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.15376822809868929
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.05189628484791485,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.15376822809868929
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 132,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.007575757575757576,
+              0.037878787878787845,
+              0.0,
+              0.7725772239216985
+            ],
+            "MF": [
+              0,
+              1,
+              0.8884598727909292,
+              0.6584026829440577
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9581117957976132,
+              0.07012572531777495
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9453334933447427,
+              0.07012572531777495
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9511721705373773,
+              0.07012572531777495
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.5149045410194465,
+              0.9942308520088015
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49836556715652647,
+            "SB_fraction": 0.4553496642366657,
+            "highest_cost_loss": 0.0,
+            "uniform_loss": 0.4711821294882531,
+            "v3/phase1_best": {
+              "fraction": 0.32069768175459923,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.0
+            },
+            "joint/phase4_best": {
+              "fraction": 0.32069768175459923,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.0
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.32069768175459923,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.0
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.014572846732415915,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 130,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.007692307692307693,
+              0.038461538461538436,
+              0.0,
+              0.8506619257723192
+            ],
+            "MF": [
+              0,
+              1,
+              0.8591432356033812,
+              0.8150883011560699
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9652214286689699,
+              0.20465872812357966
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9429515629054064,
+              0.20465872812357966
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9505878818500866,
+              0.20465872812357966
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.40215488399404603,
+              0.9986431796256391
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4925989429690114,
+            "SB_fraction": 0.4745699723109296,
+            "highest_cost_loss": 0.0,
+            "uniform_loss": 0.613597185811957,
+            "v3/phase1_best": {
+              "fraction": 0.39075236372172073,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "joint/phase4_best": {
+              "fraction": 0.39075236372172073,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.39075236372172073,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.013862454519736266,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 100,
+      "idx": 8,
+      "hash": "441e4fba79755d8a",
+      "cache": "nodes_medium_100_08.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 157,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006369426751592357,
+              0.031847133757961776,
+              0.0,
+              0.8399334654120232
+            ],
+            "MF": [
+              0,
+              0,
+              0.899000862074312,
+              0.6265755041151739
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.953733277929037,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9385694527998808,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9455063601237914,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.36070367590967445,
+              0.9386394354213178
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4816027366369916,
+            "SB_fraction": 0.24381133904794813,
+            "highest_cost_loss": 0.576351635667858,
+            "uniform_loss": 0.6618952367690643,
+            "v3/phase1_best": {
+              "fraction": 0.24381133904794813,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.5448144481641635
+            },
+            "joint/phase4_best": {
+              "fraction": 0.24381133904794813,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.5448144481641635
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.24381133904794813,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.5448144481641635
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.056008380861630416,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.5448144481641635
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 151,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006622516556291391,
+              0.0331125827814569,
+              0.0,
+              0.8134565572049407
+            ],
+            "MF": [
+              0,
+              0,
+              0.8702683861972812,
+              0.3457144556454632
+            ],
+            "v3/phase1_best": [
+              0,
+              0,
+              0.95074590449634,
+              0.2075709084293914
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              0.9477448588358311,
+              0.2075709084293914
+            ],
+            "nodyn/phase4_best": [
+              0,
+              0,
+              0.9488044614848378,
+              0.2075709084293914
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.3675845242244684,
+              0.9670243514075537
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4993786222706901,
+            "SB_fraction": 0.3194320015805805,
+            "highest_cost_loss": 0.4640629191911084,
+            "uniform_loss": 0.4869869296232828,
+            "v3/phase1_best": {
+              "fraction": 0.2010377658553229,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.5080937801752659
+            },
+            "joint/phase4_best": {
+              "fraction": 0.2010377658553229,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.5080937801752659
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.2010377658553229,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.5080937801752659
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.019099591360347667,
+              "shortlist_rho": 0.39999999999999997,
+              "reranked_loss": 0.3457144556454632
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 157,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006369426751592357,
+              0.031847133757961776,
+              0.0,
+              0.7927947509310915
+            ],
+            "MF": [
+              0,
+              0,
+              0.9146150393324458,
+              0.610018540639923
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9708445227271317,
+              0.07991172598440699
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9635603048890157,
+              0.07991172598440699
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.968031927759413,
+              0.07991172598440699
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.4579227110066423,
+              0.9832538701317686
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4964092571297297,
+            "SB_fraction": 0.3086771002189713,
+            "highest_cost_loss": 0.1370112240836212,
+            "uniform_loss": 0.35903742956720186,
+            "v3/phase1_best": {
+              "fraction": 0.22143036139472616,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.1370112240836212
+            },
+            "joint/phase4_best": {
+              "fraction": 0.22143036139472616,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.1370112240836212
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.22143036139472616,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.1370112240836212
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.023426378973471905,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.1370112240836212
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 143,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006993006993006993,
+              0.034965034965035,
+              0.0,
+              0.8561044533049993
+            ],
+            "MF": [
+              0,
+              0,
+              0.9067024524771004,
+              0.7954405992232364
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9618585639712399,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9511884828786237,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9547342329032469,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.45233756853475154,
+              0.9373319691567287
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4745002032219178,
+            "SB_fraction": 0.27013889350116366,
+            "highest_cost_loss": 0.771548656655857,
+            "uniform_loss": 0.7626649607963568,
+            "v3/phase1_best": {
+              "fraction": 0.27013889350116366,
+              "shortlist_rho": -0.19999999999999998,
+              "reranked_loss": 0.7603607465812429
+            },
+            "joint/phase4_best": {
+              "fraction": 0.27013889350116366,
+              "shortlist_rho": -0.19999999999999998,
+              "reranked_loss": 0.7603607465812429
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.27013889350116366,
+              "shortlist_rho": -0.09999999999999999,
+              "reranked_loss": 0.7603607465812429
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.029170484046650458,
+              "shortlist_rho": -0.09999999999999999,
+              "reranked_loss": 0.7471338837929031
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 100,
+      "idx": 9,
+      "hash": "b17fad185f59031b",
+      "cache": "nodes_medium_100_09.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 149,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006711409395973154,
+              0.03355704697986572,
+              0.0,
+              0.7934201016804028
+            ],
+            "MF": [
+              0,
+              0,
+              0.8858987846907311,
+              0.713959592336
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9649410484309813,
+              0.29192645449886356
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9556393977870489,
+              0.29192645449886356
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9593832758933432,
+              0.29192645449886356
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.35844367857790677,
+              0.9971439997907078
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49899882207185353,
+            "SB_fraction": 0.4414750085748001,
+            "highest_cost_loss": 0.29192645449886356,
+            "uniform_loss": 0.5135873712904468,
+            "v3/phase1_best": {
+              "fraction": 0.48469470807135717,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.29192645449886356
+            },
+            "joint/phase4_best": {
+              "fraction": 0.48469470807135717,
+              "shortlist_rho": 0.49999999999999994,
+              "reranked_loss": 0.29192645449886356
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.48469470807135717,
+              "shortlist_rho": 0.49999999999999994,
+              "reranked_loss": 0.29192645449886356
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.01680786788355834,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.29192645449886356
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 158,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006329113924050633,
+              0.03164556962025311,
+              0.0,
+              0.854684612777461
+            ],
+            "MF": [
+              0,
+              1,
+              0.8918764328167712,
+              0.469976802126966
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9485273648037069,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9380277747775568,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9422446486622986,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.4702924885792999,
+              0.949682535763728
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4979074429353437,
+            "SB_fraction": 0.4685305104128607,
+            "highest_cost_loss": 0.12211216716401374,
+            "uniform_loss": 0.36792844510133726,
+            "v3/phase1_best": {
+              "fraction": 0.4685305104128607,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.0
+            },
+            "joint/phase4_best": {
+              "fraction": 0.4685305104128607,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.0
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.4685305104128607,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.0
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.03316005425170393,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.0
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 142,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.007042253521126761,
+              0.035211267605633756,
+              0.0,
+              0.7908337002368304
+            ],
+            "MF": [
+              0,
+              0,
+              0.8607643480283577,
+              0.3574779581253511
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9671578047364683,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9486033894184928,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9570570274795628,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.37858006542453654,
+              0.9999006449023835
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4962639951798675,
+            "SB_fraction": 0.3526061334657653,
+            "highest_cost_loss": 0.5804387181960147,
+            "uniform_loss": 0.5254443895140029,
+            "v3/phase1_best": {
+              "fraction": 0.3526061334657653,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.3574779581253511
+            },
+            "joint/phase4_best": {
+              "fraction": 0.3526061334657653,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.33646754447067484
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.3526061334657653,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.33646754447067484
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.0035447520991890823,
+              "shortlist_rho": 0.19999999999999998,
+              "reranked_loss": 0.3574779581253511
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 138,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.007246376811594203,
+              0.036231884057971064,
+              0.0,
+              0.8402681614557871
+            ],
+            "MF": [
+              0,
+              1,
+              0.8448317195180699,
+              0.5652313968726954
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9623323873430609,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9496654025557718,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9510581315969122,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.3618150227517129,
+              0.9976960399466823
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.48675308308810367,
+            "SB_fraction": 0.469209016991169,
+            "highest_cost_loss": 0.0,
+            "uniform_loss": 0.5038818041683972,
+            "v3/phase1_best": {
+              "fraction": 0.469209016991169,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.0
+            },
+            "joint/phase4_best": {
+              "fraction": 0.469209016991169,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.469209016991169,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.009828743736121583,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 101,
+      "idx": 0,
+      "hash": "89473a7b532e9601",
+      "cache": "nodes_medium_101_00.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 159,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006289308176100629,
+              0.03144654088050314,
+              0.0,
+              0.8653242797351115
+            ],
+            "MF": [
+              0,
+              0,
+              0.8936917840936232,
+              0.5851438137336675
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.968390255552902,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9581770957726297,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9635299737282064,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.4727907809887748,
+              0.9572670894218569
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.48644454990095964,
+            "SB_fraction": 0.4217544479160974,
+            "highest_cost_loss": 0.7805310990027514,
+            "uniform_loss": 0.6952891700742294,
+            "v3/phase1_best": {
+              "fraction": 0.4217544479160974,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.4760873653922295
+            },
+            "joint/phase4_best": {
+              "fraction": 0.4217544479160974,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.4760873653922295
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.4217544479160974,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.4760873653922295
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.03568096612384062,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.4760873653922295
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 151,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006622516556291391,
+              0.0331125827814569,
+              0.0,
+              0.8579529419111422
+            ],
+            "MF": [
+              0,
+              0,
+              0.868326943185779,
+              0.831976477750636
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9532624607877308,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9390345067967932,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9519205298013244,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.4112338794004879,
+              0.9905925320846678
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.48931611732880664,
+            "SB_fraction": 0.40733565865699656,
+            "highest_cost_loss": 0.43071764080924946,
+            "uniform_loss": 0.7390728807535951,
+            "v3/phase1_best": {
+              "fraction": 0.40733565865699656,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.43071764080924946
+            },
+            "joint/phase4_best": {
+              "fraction": 0.40733565865699656,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.43071764080924946
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.40733565865699656,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.43071764080924946
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.02126452233950163,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.43071764080924946
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 139,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.007194244604316547,
+              0.03597122302158273,
+              0.0,
+              0.7896757414870326
+            ],
+            "MF": [
+              0,
+              0,
+              0.8779525447964609,
+              0.6467921041859914
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.958291255194602,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9467804638276954,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9535993565396129,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.4014522543455918,
+              0.9991946029796164
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49692485587189683,
+            "SB_fraction": 0.4347512766756727,
+            "highest_cost_loss": 0.7402144651920586,
+            "uniform_loss": 0.7130644781389872,
+            "v3/phase1_best": {
+              "fraction": 0.4347512766756727,
+              "shortlist_rho": 0.39999999999999997,
+              "reranked_loss": 0.7402144651920586
+            },
+            "joint/phase4_best": {
+              "fraction": 0.4347512766756727,
+              "shortlist_rho": 0.09999999999999999,
+              "reranked_loss": 0.6467921041859914
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.4347512766756727,
+              "shortlist_rho": 0.09999999999999999,
+              "reranked_loss": 0.6467921041859914
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.0036325081059812906,
+              "shortlist_rho": 0.0,
+              "reranked_loss": 0.6467921041859914
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 127,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.007874015748031496,
+              0.03937007874015752,
+              0.0,
+              0.7845822920346024
+            ],
+            "MF": [
+              0,
+              0,
+              0.8770036557930259,
+              0.17679983514325615
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.961356392950881,
+              0.4290932628044095
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.955439163854518,
+              0.4290932628044095
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9539276340457441,
+              0.4290932628044095
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.5163690476190476,
+              0.9999020159684776
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49255455268648585,
+            "SB_fraction": 0.40318696547175253,
+            "highest_cost_loss": 0.17679983514325615,
+            "uniform_loss": 0.5431678336074313,
+            "v3/phase1_best": {
+              "fraction": 0.24569200209320785,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.17679983514325615
+            },
+            "joint/phase4_best": {
+              "fraction": 0.24569200209320785,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.17679983514325615
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.24569200209320785,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.17679983514325615
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.004817777076281539,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.6650420561736629
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 101,
+      "idx": 1,
+      "hash": "012a4df5a5dc930e",
+      "cache": "nodes_medium_101_01.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 159,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006289308176100629,
+              0.03144654088050314,
+              0.0,
+              0.836117278286626
+            ],
+            "MF": [
+              0,
+              1,
+              0.8904376641987103,
+              0.5607362977776769
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9666079531884405,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9597175782182948,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9638494148555052,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.4163452352519704,
+              0.9872734079270725
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4577782155131003,
+            "SB_fraction": 0.43909127526484704,
+            "highest_cost_loss": 0.0,
+            "uniform_loss": 0.4853736052493225,
+            "v3/phase1_best": {
+              "fraction": 0.43909127526484704,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.0
+            },
+            "joint/phase4_best": {
+              "fraction": 0.43909127526484704,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.0
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.43909127526484704,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.0
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.024963721349142293,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 159,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006289308176100629,
+              0.03144654088050314,
+              0.0,
+              0.8631562123330283
+            ],
+            "MF": [
+              0,
+              0,
+              0.873020659183186,
+              0.9195207216241483
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9586876044900885,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9476176259851923,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9536720802483879,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.3971041318366373,
+              0.996226684997305
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.48871098683558123,
+            "SB_fraction": 0.38866379496197456,
+            "highest_cost_loss": 0.3129062654614345,
+            "uniform_loss": 0.6543790929711529,
+            "v3/phase1_best": {
+              "fraction": 0.38866379496197456,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.3129062654614345
+            },
+            "joint/phase4_best": {
+              "fraction": 0.38866379496197456,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.3129062654614345
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.38866379496197456,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.3129062654614345
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.010674164479498012,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.3129062654614345
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 155,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.0064516129032258064,
+              0.032258064516129004,
+              0.0,
+              0.8325492644551944
+            ],
+            "MF": [
+              0,
+              0,
+              0.8398698076117431,
+              0.6462050634020846
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9600689632947698,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9486062324772002,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9526956914053688,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.31740839805355936,
+              0.999904675290923
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4691064178828508,
+            "SB_fraction": 0.27369311952553455,
+            "highest_cost_loss": 0.07674998380436293,
+            "uniform_loss": 0.4856365813640686,
+            "v3/phase1_best": {
+              "fraction": 0.27369311952553455,
+              "shortlist_rho": 0.49999999999999994,
+              "reranked_loss": 0.07674998380436293
+            },
+            "joint/phase4_best": {
+              "fraction": 0.27369311952553455,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.07674998380436293
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.27369311952553455,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.07674998380436293
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.0032279393361877295,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.07674998380436293
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 149,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006711409395973154,
+              0.03355704697986572,
+              0.0,
+              0.8452000700921736
+            ],
+            "MF": [
+              0,
+              0,
+              0.8429820424451298,
+              0.927050397465152
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9630763649555596,
+              0.24505788619720348
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9430038091783057,
+              0.24505788619720348
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9488844549247234,
+              0.24505788619720348
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.3270052602938509,
+              0.9474205849191143
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4305053047966587,
+            "SB_fraction": 0.3560468341808596,
+            "highest_cost_loss": 0.5871993258657278,
+            "uniform_loss": 0.773740059098469,
+            "v3/phase1_best": {
+              "fraction": 0.3161031438445786,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.5871993258657278
+            },
+            "joint/phase4_best": {
+              "fraction": 0.3161031438445786,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.5871993258657278
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.3161031438445786,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.5871993258657278
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.03736750484852453,
+              "shortlist_rho": 0.49999999999999994,
+              "reranked_loss": 0.5871993258657278
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 101,
+      "idx": 2,
+      "hash": "669315fbf02902d3",
+      "cache": "nodes_medium_101_02.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 151,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006622516556291391,
+              0.0331125827814569,
+              0.0,
+              0.8106588638264502
+            ],
+            "MF": [
+              0,
+              0,
+              0.8462774485883582,
+              0.8099529440146949
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9529139072847681,
+              0.3360287351849385
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9478947368421052,
+              0.3360287351849385
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9496584175670965,
+              0.3360287351849385
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.2839735099337748,
+              0.9979117306072983
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4904853561086819,
+            "SB_fraction": 0.3365782207733146,
+            "highest_cost_loss": 0.5637290854609376,
+            "uniform_loss": 0.6050297862276053,
+            "v3/phase1_best": {
+              "fraction": 0.4648580332236246,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.29304132436574115
+            },
+            "joint/phase4_best": {
+              "fraction": 0.4648580332236246,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.29304132436574115
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.4648580332236246,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.29304132436574115
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.018131315761630535,
+              "shortlist_rho": 0.49999999999999994,
+              "reranked_loss": 0.5637290854609376
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 155,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.0064516129032258064,
+              0.032258064516129004,
+              0.0,
+              0.7377366034105917
+            ],
+            "MF": [
+              0,
+              0,
+              0.8658986175115208,
+              0.23845538603572147
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9583964422674099,
+              0.17284931675758008
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9518352615126808,
+              0.17284931675758008
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9563597692629952,
+              0.17284931675758008
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.4081692501047339,
+              0.9999560998687743
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4741006290435557,
+            "SB_fraction": 0.3141480244683646,
+            "highest_cost_loss": 0.23845538603572147,
+            "uniform_loss": 0.39957887768781364,
+            "v3/phase1_best": {
+              "fraction": 0.2546134035487068,
+              "shortlist_rho": 0.39999999999999997,
+              "reranked_loss": 0.3922105451127117
+            },
+            "joint/phase4_best": {
+              "fraction": 0.2546134035487068,
+              "shortlist_rho": 0.39999999999999997,
+              "reranked_loss": 0.3922105451127117
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.2546134035487068,
+              "shortlist_rho": 0.39999999999999997,
+              "reranked_loss": 0.3922105451127117
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.000369899605571888,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.3922105451127117
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 149,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006711409395973154,
+              0.03355704697986572,
+              0.0,
+              0.820586499592916
+            ],
+            "MF": [
+              0,
+              0,
+              0.8619844005078905,
+              0.5605446357286059
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9489606384908399,
+              0.3508529176947077
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9347687284600037,
+              0.08541987865290779
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9441973517141302,
+              0.08541987865290779
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.4014148376564484,
+              0.9992980466588222
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4853187885003513,
+            "SB_fraction": 0.2690533641156164,
+            "highest_cost_loss": 0.08541987865290779,
+            "uniform_loss": 0.5654152484989152,
+            "v3/phase1_best": {
+              "fraction": 0.4206046753982084,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.08541987865290779
+            },
+            "joint/phase4_best": {
+              "fraction": 0.48190765183381834,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.08541987865290779
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.48190765183381834,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.08541987865290779
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.0070890259553972376,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.08541987865290779
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 147,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006802721088435374,
+              0.03401360544217691,
+              0.0,
+              0.8073705655748534
+            ],
+            "MF": [
+              0,
+              0,
+              0.8277168697912337,
+              0.7408362911460125
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9567129332295674,
+              0.26252024618398284
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9416882636060718,
+              0.26252024618398284
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9497767266847502,
+              0.26252024618398284
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.38510302306779803,
+              0.9980618389947076
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.48358438350865274,
+            "SB_fraction": 0.3286506225494594,
+            "highest_cost_loss": 0.26252024618398284,
+            "uniform_loss": 0.6270518271634622,
+            "v3/phase1_best": {
+              "fraction": 0.4679711203230505,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.26252024618398284
+            },
+            "joint/phase4_best": {
+              "fraction": 0.4679711203230505,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.26252024618398284
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.4679711203230505,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.26252024618398284
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.017600881106551614,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.26252024618398284
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 101,
+      "idx": 3,
+      "hash": "dc35fbcf7ece95c1",
+      "cache": "nodes_medium_101_03.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 160,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.00625,
+              0.03125,
+              0.0,
+              0.7965901241004938
+            ],
+            "MF": [
+              0,
+              0,
+              0.8798927692487988,
+              0.6808135000911997
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9448288995663893,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9404459158560882,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.94064807219032,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.4268457752255947,
+              0.8820411823639336
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4990251371235721,
+            "SB_fraction": 0.3463822025680833,
+            "highest_cost_loss": 0.55507240829388,
+            "uniform_loss": 0.6004466433899134,
+            "v3/phase1_best": {
+              "fraction": 0.3463822025680833,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.5017762875947742
+            },
+            "joint/phase4_best": {
+              "fraction": 0.3463822025680833,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.5017762875947742
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.3463822025680833,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.5017762875947742
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.06274041309351891,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.55507240829388
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 153,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006535947712418301,
+              0.0326797385620915,
+              0.0,
+              0.8009189445869404
+            ],
+            "MF": [
+              0,
+              0,
+              0.8276037687802392,
+              0.4404542788800103
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9319555573425542,
+              0.0384293823806503
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.925033171163202,
+              0.4018823809725304
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9251068848592068,
+              0.4018823809725304
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.3628489673381314,
+              0.999667261528931
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4999682029699938,
+            "SB_fraction": 0.3906589191372419,
+            "highest_cost_loss": 0.7500887261499832,
+            "uniform_loss": 0.6874698396904579,
+            "v3/phase1_best": {
+              "fraction": 0.45223886748270703,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.4404542788800103
+            },
+            "joint/phase4_best": {
+              "fraction": 0.36011264954252425,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.4404542788800103
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.36011264954252425,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.4404542788800103
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.002926009454953715,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.4404542788800103
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 161,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006211180124223602,
+              0.03105590062111796,
+              0.0,
+              0.7898208219924729
+            ],
+            "MF": [
+              1,
+              1,
+              0.8347509776857603,
+              0.0
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9380003450655626,
+              0.06944274317810317
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9338221762134807,
+              0.06944274317810317
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9352053140096619,
+              0.2891395257674767
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.3558143547273983,
+              0.9998564592994169
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4949086444758236,
+            "SB_fraction": 0.4949086444758236,
+            "highest_cost_loss": 0.16126638646660874,
+            "uniform_loss": 0.33469244037939827,
+            "v3/phase1_best": {
+              "fraction": 0.28747743758571,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.0
+            },
+            "joint/phase4_best": {
+              "fraction": 0.28747743758571,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.0
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.15033912269505745,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.0
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.0022162110515692645,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.16126638646660874
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 144,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006944444444444444,
+              0.03472222222222221,
+              0.0,
+              0.7592309464731031
+            ],
+            "MF": [
+              0,
+              0,
+              0.8713045575114541,
+              0.47995753344114755
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.948798328108673,
+              0.022360446533826184
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.934908769391528,
+              0.022360446533826184
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.939136725343622,
+              0.022360446533826184
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.44035447311309384,
+              0.9995731233505188
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.48599347817048355,
+            "SB_fraction": 0.3090687948027466,
+            "highest_cost_loss": 0.5495277041829392,
+            "uniform_loss": 0.4679899317580206,
+            "v3/phase1_best": {
+              "fraction": 0.36551102079354386,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0779357728288308
+            },
+            "joint/phase4_best": {
+              "fraction": 0.36551102079354386,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0779357728288308
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.36551102079354386,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0779357728288308
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.005762447080181188,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0779357728288308
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 101,
+      "idx": 4,
+      "hash": "b4cf04efdd7d02c2",
+      "cache": "nodes_medium_101_04.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 158,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006329113924050633,
+              0.03164556962025311,
+              0.0,
+              0.9328800698631096
+            ],
+            "MF": [
+              0,
+              1,
+              0.8379789430128742,
+              0.7371475688161642
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9413745000829075,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9346901769048572,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9357215767944151,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.2421492669910962,
+              0.9983537898528122
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4989455113864901,
+            "SB_fraction": 0.4384790660044445,
+            "highest_cost_loss": 0.0,
+            "uniform_loss": 0.6799667131327043,
+            "v3/phase1_best": {
+              "fraction": 0.4384790660044445,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "joint/phase4_best": {
+              "fraction": 0.4384790660044445,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.4384790660044445,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.00801041150510566,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 162,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006172839506172839,
+              0.030864197530864224,
+              0.0,
+              0.8985777293598453
+            ],
+            "MF": [
+              0,
+              0,
+              0.8451791729999252,
+              0.8890906567099819
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9393474944288494,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9300977615194741,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9378261010696326,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.33836324607196844,
+              0.9755079375870556
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4779651292383391,
+            "SB_fraction": 0.3861820477758558,
+            "highest_cost_loss": 0.7011851289116475,
+            "uniform_loss": 0.8066718415042922,
+            "v3/phase1_best": {
+              "fraction": 0.3861820477758558,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.7011851289116475
+            },
+            "joint/phase4_best": {
+              "fraction": 0.3861820477758558,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.7011851289116475
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.3861820477758558,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.7011851289116475
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.023417695455099075,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.7011851289116475
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 160,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.00625,
+              0.03125,
+              0.0,
+              0.9170082674810476
+            ],
+            "MF": [
+              0,
+              1,
+              0.8441609047228408,
+              0.8557046411441157
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9473250908238602,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9309738661666471,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9435544357201453,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.28857670221493026,
+              0.9901525932563365
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49688001086516376,
+            "SB_fraction": 0.432029531695786,
+            "highest_cost_loss": 0.0,
+            "uniform_loss": 0.667791434797463,
+            "v3/phase1_best": {
+              "fraction": 0.432029531695786,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "joint/phase4_best": {
+              "fraction": 0.432029531695786,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.432029531695786,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.022645731345698566,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.0
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 157,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006369426751592357,
+              0.031847133757961776,
+              0.0,
+              0.881493933028418
+            ],
+            "MF": [
+              0,
+              0,
+              0.8835920589931717,
+              0.7806680505516581
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9538263075310565,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9251204733346151,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9351676703527062,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.41114122513783885,
+              0.9930343500619322
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49646041675233343,
+            "SB_fraction": 0.3218783567927448,
+            "highest_cost_loss": 0.7966074932141586,
+            "uniform_loss": 0.7769244271789596,
+            "v3/phase1_best": {
+              "fraction": 0.3218783567927448,
+              "shortlist_rho": 0.09999999999999999,
+              "reranked_loss": 0.6772868782397026
+            },
+            "joint/phase4_best": {
+              "fraction": 0.3218783567927448,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.6772868782397026
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.3218783567927448,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.6772868782397026
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.008919356753020094,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.6772868782397026
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 101,
+      "idx": 5,
+      "hash": "25a38c76d6524ea1",
+      "cache": "nodes_medium_101_05.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 152,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006578947368421052,
+              0.03289473684210531,
+              0.0,
+              0.8077985460089263
+            ],
+            "MF": [
+              0,
+              0,
+              0.8983137001295832,
+              0.6851605069153957
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9573021958870687,
+              0.16096871209700048
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9464696997655806,
+              0.16096871209700048
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9506010839330504,
+              0.16096871209700048
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.37527252099863995,
+              0.999142289744766
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4679367009405716,
+            "SB_fraction": 0.36710962357877974,
+            "highest_cost_loss": 0.5555025567813339,
+            "uniform_loss": 0.6385512767322004,
+            "v3/phase1_best": {
+              "fraction": 0.3770927308110786,
+              "shortlist_rho": 0.49999999999999994,
+              "reranked_loss": 0.5735095682746305
+            },
+            "joint/phase4_best": {
+              "fraction": 0.3770927308110786,
+              "shortlist_rho": 0.49999999999999994,
+              "reranked_loss": 0.5735095682746305
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.3770927308110786,
+              "shortlist_rho": 0.49999999999999994,
+              "reranked_loss": 0.5735095682746305
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.008262025852709748,
+              "shortlist_rho": 0.19999999999999998,
+              "reranked_loss": 0.5555025567813339
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 149,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006711409395973154,
+              0.03355704697986572,
+              0.0,
+              0.779876366292942
+            ],
+            "MF": [
+              0,
+              0,
+              0.8770397242880466,
+              0.45353844536806764
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.960279339742427,
+              0.34057817880014973
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9463268637765283,
+              0.34057817880014973
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.954344277163069,
+              0.34057817880014973
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.4249192816978052,
+              0.8501461610206191
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49711719849853137,
+            "SB_fraction": 0.35242770840362975,
+            "highest_cost_loss": 0.628760890095422,
+            "uniform_loss": 0.54338892550183,
+            "v3/phase1_best": {
+              "fraction": 0.33872100935490224,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.3700890980687346
+            },
+            "joint/phase4_best": {
+              "fraction": 0.33872100935490224,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.3700890980687346
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.33872100935490224,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.3700890980687346
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.06032840330874423,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.3700890980687346
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 151,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006622516556291391,
+              0.0331125827814569,
+              0.0,
+              0.8129143035045518
+            ],
+            "MF": [
+              0,
+              0,
+              0.8372115719762984,
+              0.5357270993025239
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9382432903450679,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9343987452073892,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.936754966887417,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.33348553502962697,
+              0.9978916153537906
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.47274503368476395,
+            "SB_fraction": 0.3974582822028265,
+            "highest_cost_loss": 0.1823642110680448,
+            "uniform_loss": 0.3958718921251779,
+            "v3/phase1_best": {
+              "fraction": 0.3974582822028265,
+              "shortlist_rho": 0.09999999999999999,
+              "reranked_loss": 0.1823642110680448
+            },
+            "joint/phase4_best": {
+              "fraction": 0.3974582822028265,
+              "shortlist_rho": 0.09999999999999999,
+              "reranked_loss": 0.1823642110680448
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.3974582822028265,
+              "shortlist_rho": 0.09999999999999999,
+              "reranked_loss": 0.1823642110680448
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.007450174661043145,
+              "shortlist_rho": -0.09999999999999999,
+              "reranked_loss": 0.5357270993025239
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 141,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.0070921985815602835,
+              0.03546099290780147,
+              0.0,
+              0.8009813247012886
+            ],
+            "MF": [
+              0,
+              0,
+              0.8088753894385698,
+              0.5882796488473594
+            ],
+            "v3/phase1_best": [
+              0,
+              0,
+              0.9429855730125434,
+              0.07349456430139922
+            ],
+            "joint/phase4_best": [
+              0,
+              0,
+              0.9330750460208056,
+              0.07349456430139922
+            ],
+            "nodyn/phase4_best": [
+              0,
+              0,
+              0.9304122607988354,
+              0.07349456430139922
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.21999229419067595,
+              0.9541397330893672
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4878601757285245,
+            "SB_fraction": 0.3522404990306438,
+            "highest_cost_loss": 0.5882796488473594,
+            "uniform_loss": 0.587551138269667,
+            "v3/phase1_best": {
+              "fraction": 0.36222558074763533,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.5299378779715914
+            },
+            "joint/phase4_best": {
+              "fraction": 0.36222558074763533,
+              "shortlist_rho": 0.49999999999999994,
+              "reranked_loss": 0.5299378779715914
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.36222558074763533,
+              "shortlist_rho": 0.49999999999999994,
+              "reranked_loss": 0.5299378779715914
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.05703126137805237,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.4279398194284948
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 101,
+      "idx": 6,
+      "hash": "ff9988a3f15efa12",
+      "cache": "nodes_medium_101_06.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 154,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006493506493506494,
+              0.03246753246753242,
+              0.0,
+              0.8514152937507566
+            ],
+            "MF": [
+              0,
+              0,
+              0.865358929495552,
+              0.5232495642466841
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9580932666321661,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9452656135768092,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9529871772756024,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.3464468485341351,
+              0.9623915154937115
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4872867937868326,
+            "SB_fraction": 0.420117014909521,
+            "highest_cost_loss": 0.756736296991917,
+            "uniform_loss": 0.6669016799821754,
+            "v3/phase1_best": {
+              "fraction": 0.420117014909521,
+              "shortlist_rho": -0.3,
+              "reranked_loss": 0.7633330039594295
+            },
+            "joint/phase4_best": {
+              "fraction": 0.420117014909521,
+              "shortlist_rho": -0.3,
+              "reranked_loss": 0.7633330039594295
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.420117014909521,
+              "shortlist_rho": -0.3,
+              "reranked_loss": 0.7633330039594295
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.04068583139930509,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.5232495642466841
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 151,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006622516556291391,
+              0.0331125827814569,
+              0.0,
+              0.8385366263639914
+            ],
+            "MF": [
+              0,
+              0,
+              0.8711223422795399,
+              0.4081460720903448
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9590937608922969,
+              0.32939112774792145
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9494911118856744,
+              0.32939112774792145
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9542035552457302,
+              0.32939112774792145
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.42675496688741715,
+              0.9950360467996768
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49793947548177775,
+            "SB_fraction": 0.2995613149443644,
+            "highest_cost_loss": 0.728586462022486,
+            "uniform_loss": 0.6047497037724106,
+            "v3/phase1_best": {
+              "fraction": 0.41895744598903567,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.4081460720903448
+            },
+            "joint/phase4_best": {
+              "fraction": 0.41895744598903567,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.4081460720903448
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.41895744598903567,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.4081460720903448
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.019089407791571884,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.5837104987275331
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 140,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.007142857142857143,
+              0.0357142857142857,
+              0.0,
+              0.8448869437092648
+            ],
+            "MF": [
+              0,
+              0,
+              0.7939996938619318,
+              0.47380907293369634
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9388904681725746,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9330257374647396,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9353392665806566,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.2829502962979161,
+              0.9851387158544976
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4682191393277171,
+            "SB_fraction": 0.41863378425563025,
+            "highest_cost_loss": 0.37833169220955354,
+            "uniform_loss": 0.6392499479330819,
+            "v3/phase1_best": {
+              "fraction": 0.41863378425563025,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.47380907293369634
+            },
+            "joint/phase4_best": {
+              "fraction": 0.41863378425563025,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.47380907293369634
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.41863378425563025,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.47380907293369634
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.019682948721498294,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.47380907293369634
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 128,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.0078125,
+              0.0390625,
+              0.0,
+              0.8503908248861229
+            ],
+            "MF": [
+              0,
+              0,
+              0.7932841970335102,
+              0.696903173988868
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9330708661417323,
+              0.280099775811144
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9266217267899651,
+              0.280099775811144
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9292883629371911,
+              0.280099775811144
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.2891297381431972,
+              0.9015443976335498
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4804528627353788,
+            "SB_fraction": 0.19317315014962208,
+            "highest_cost_loss": 0.696903173988868,
+            "uniform_loss": 0.7333582128109174,
+            "v3/phase1_best": {
+              "fraction": 0.3921799276245952,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.6817423607818651
+            },
+            "joint/phase4_best": {
+              "fraction": 0.3921799276245952,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.6817423607818651
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.3921799276245952,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.6817423607818651
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.03922891153963478,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.6817423607818651
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 101,
+      "idx": 7,
+      "hash": "cf92005d6bbd9403",
+      "cache": "nodes_medium_101_07.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 172,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.005813953488372093,
+              0.029069767441860517,
+              0.0,
+              0.8654552956718389
+            ],
+            "MF": [
+              0,
+              0,
+              0.889345625119392,
+              0.7592974299431434
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.953945894444405,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9431328017583951,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9471915438549323,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.4301346860901414,
+              0.9966263086202826
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4636883523601507,
+            "SB_fraction": 0.31360167198645383,
+            "highest_cost_loss": 0.6757570231207111,
+            "uniform_loss": 0.6549562174323715,
+            "v3/phase1_best": {
+              "fraction": 0.31360167198645383,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.4798598729975383
+            },
+            "joint/phase4_best": {
+              "fraction": 0.31360167198645383,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.4798598729975383
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.31360167198645383,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.4798598729975383
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.007124979834077722,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.4798598729975383
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 161,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006211180124223602,
+              0.03105590062111796,
+              0.0,
+              0.8431518435333273
+            ],
+            "MF": [
+              0,
+              1,
+              0.8691856452726019,
+              0.6378823290080908
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9466643662295838,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9408155049459399,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9445307108350587,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.40940016103059584,
+              0.999666911414161
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.479175806025804,
+            "SB_fraction": 0.43487260037486797,
+            "highest_cost_loss": 0.0,
+            "uniform_loss": 0.44345148348561436,
+            "v3/phase1_best": {
+              "fraction": 0.43487260037486797,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.0
+            },
+            "joint/phase4_best": {
+              "fraction": 0.43487260037486797,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.0
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.43487260037486797,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.0
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.0029043064001186463,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 169,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.005917159763313609,
+              0.029585798816568087,
+              0.0,
+              0.8098911825804396
+            ],
+            "MF": [
+              0,
+              0,
+              0.8676023071950675,
+              0.8057722003613357
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9502560787628662,
+              0.0785443524775884
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.938531152105813,
+              0.0785443524775884
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9493312117746507,
+              0.0785443524775884
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.3804087315399533,
+              0.9999069991191475
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4545713836368757,
+            "SB_fraction": 0.26006441500949573,
+            "highest_cost_loss": 0.632193681755068,
+            "uniform_loss": 0.6270636207195153,
+            "v3/phase1_best": {
+              "fraction": 0.23597636315826756,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.5267224981823434
+            },
+            "joint/phase4_best": {
+              "fraction": 0.23597636315826756,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.5267224981823434
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.23597636315826756,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.5267224981823434
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.0010136149279080225,
+              "shortlist_rho": 0.19999999999999998,
+              "reranked_loss": 0.5995156274475444
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 168,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.005952380952380952,
+              0.029761904761904767,
+              0.0,
+              0.8013255594351644
+            ],
+            "MF": [
+              0,
+              0,
+              0.8588005729875838,
+              0.6925345808437307
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.951425129453688,
+              0.20084795771055064
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9409903776555092,
+              0.20084795771055064
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9495168580843386,
+              0.20084795771055064
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.3775517435121305,
+              0.9962070175029337
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.47856035526901197,
+            "SB_fraction": 0.2663112892719837,
+            "highest_cost_loss": 0.05508408583512958,
+            "uniform_loss": 0.5189164925291099,
+            "v3/phase1_best": {
+              "fraction": 0.2543912733169652,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.5346983427620694
+            },
+            "joint/phase4_best": {
+              "fraction": 0.2543912733169652,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.5346983427620694
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.2543912733169652,
+              "shortlist_rho": 0.7999999999999999,
+              "reranked_loss": 0.5346983427620694
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.008322283773693031,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.05508408583512958
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 101,
+      "idx": 8,
+      "hash": "94461671f808258f",
+      "cache": "nodes_medium_101_08.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 155,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.0064516129032258064,
+              0.032258064516129004,
+              0.0,
+              0.8108757692872031
+            ],
+            "MF": [
+              0,
+              0,
+              0.8744803583513261,
+              0.6616705421765436
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9589507266926621,
+              0.32191640754119377
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9520415068802165,
+              0.32191640754119377
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9588862750153073,
+              0.32191640754119377
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.4023105926331732,
+              0.7710286294511853
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.47815300293678553,
+            "SB_fraction": 0.2779301333070988,
+            "highest_cost_loss": 0.5978923815099306,
+            "uniform_loss": 0.6941748554624577,
+            "v3/phase1_best": {
+              "fraction": 0.42571227960436264,
+              "shortlist_rho": 0.19999999999999998,
+              "reranked_loss": 0.6616705421765436
+            },
+            "joint/phase4_best": {
+              "fraction": 0.42571227960436264,
+              "shortlist_rho": 0.49999999999999994,
+              "reranked_loss": 0.6616705421765436
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.42571227960436264,
+              "shortlist_rho": 0.49999999999999994,
+              "reranked_loss": 0.6616705421765436
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.08004478167554663,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.6493134262466603
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 3,
+          "candidates": 149,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006711409395973154,
+              0.03355704697986572,
+              0.0,
+              0.8404394042825889
+            ],
+            "MF": [
+              0,
+              0,
+              0.8898857246508254,
+              0.7172609559643042
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9631706874659894,
+              0.17407462626087988
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9492726283330312,
+              0.17407462626087988
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9588028296753129,
+              0.17407462626087988
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.43127153999637224,
+              0.9531794879801166
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49301287055751297,
+            "SB_fraction": 0.3101694016795033,
+            "highest_cost_loss": 0.8040578012678641,
+            "uniform_loss": 0.7356516307162988,
+            "v3/phase1_best": {
+              "fraction": 0.3319080738398048,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.6139799342523199
+            },
+            "joint/phase4_best": {
+              "fraction": 0.3319080738398048,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.6139799342523199
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.3319080738398048,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.6139799342523199
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.04341149808204828,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.6139799342523199
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 149,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006711409395973154,
+              0.03355704697986572,
+              0.0,
+              0.784327268228551
+            ],
+            "MF": [
+              0,
+              0,
+              0.8719463087248323,
+              0.7675169924343341
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9464502085978596,
+              0.04301949040084152
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9388100852530384,
+              0.04301949040084152
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.945202249229095,
+              0.04301949040084152
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.4685180482495919,
+              0.9834439036742211
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.478236330172117,
+            "SB_fraction": 0.2734997608355999,
+            "highest_cost_loss": 0.04301949040084152,
+            "uniform_loss": 0.5080724263671239,
+            "v3/phase1_best": {
+              "fraction": 0.45025932442221994,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.04301949040084152
+            },
+            "joint/phase4_best": {
+              "fraction": 0.45025932442221994,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.04301949040084152
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.45025932442221994,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.04301949040084152
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.022527449608157918,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.04301949040084152
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 140,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.007142857142857143,
+              0.0357142857142857,
+              0.0,
+              0.851473252907267
+            ],
+            "MF": [
+              0,
+              0,
+              0.8714832389407625,
+              0.6626819651592613
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9585226651505545,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9509698016662659,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9574161947038116,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.3945857295926178,
+              0.9040581744443152
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.46983112561920654,
+            "SB_fraction": 0.3425635491516277,
+            "highest_cost_loss": 0.5796526419822893,
+            "uniform_loss": 0.6956574809472129,
+            "v3/phase1_best": {
+              "fraction": 0.3425635491516277,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.5796526419822893
+            },
+            "joint/phase4_best": {
+              "fraction": 0.3425635491516277,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.5796526419822893
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.3425635491516277,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.5796526419822893
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.0658153657637293,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.5796526419822893
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seed": 101,
+      "idx": 9,
+      "hash": "625facc65b60160c",
+      "cache": "nodes_medium_101_09.npz",
+      "highs": "1.16.1",
+      "nodes": [
+        {
+          "source": "best_bound",
+          "depth": 0,
+          "candidates": 154,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006493506493506494,
+              0.03246753246753242,
+              0.0,
+              0.8164566176939303
+            ],
+            "MF": [
+              0,
+              0,
+              0.9135159512032712,
+              0.5997061418299814
+            ],
+            "v3/phase1_best": [
+              0,
+              1,
+              0.9584317011261985,
+              0.35577140175503785
+            ],
+            "joint/phase4_best": [
+              0,
+              1,
+              0.9450421810953121,
+              0.35577140175503785
+            ],
+            "nodyn/phase4_best": [
+              0,
+              1,
+              0.9522610217107371,
+              0.35577140175503785
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.5200013143087147,
+              0.9952926418189648
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.49436200625437077,
+            "SB_fraction": 0.3729399343078264,
+            "highest_cost_loss": 0.6936820559237642,
+            "uniform_loss": 0.5615662821846642,
+            "v3/phase1_best": {
+              "fraction": 0.4621345312614397,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.2514820384205271
+            },
+            "joint/phase4_best": {
+              "fraction": 0.4621345312614397,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.2514820384205271
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.4621345312614397,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.2514820384205271
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.008109155461677627,
+              "shortlist_rho": 0.3,
+              "reranked_loss": 0.2514820384205271
+            }
+          }
+        },
+        {
+          "source": "best_bound",
+          "depth": 2,
+          "candidates": 157,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006369426751592357,
+              0.031847133757961776,
+              0.0,
+              0.7757379505748724
+            ],
+            "MF": [
+              1,
+              1,
+              0.8167502899422597,
+              0.0
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9388206327253331,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9311829023995435,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9345598769528465,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.3220188664032895,
+              0.9765506624532239
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4873136789840826,
+            "SB_fraction": 0.4873136789840826,
+            "highest_cost_loss": 0.0,
+            "uniform_loss": 0.5251493174709967,
+            "v3/phase1_best": {
+              "fraction": 0.4873136789840826,
+              "shortlist_rho": 0.9999999999999999,
+              "reranked_loss": 0.0
+            },
+            "joint/phase4_best": {
+              "fraction": 0.4873136789840826,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.4873136789840826,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.02230282915834011,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.0
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 4,
+          "candidates": 147,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.006802721088435374,
+              0.03401360544217691,
+              0.0,
+              0.7634568575929934
+            ],
+            "MF": [
+              0,
+              0,
+              0.8663155747304475,
+              0.41612693267859335
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9597692464620058,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.952221021692646,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9592667870554368,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.4457948303349478,
+              0.9991133077361228
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4961974956642161,
+            "SB_fraction": 0.3383330229193763,
+            "highest_cost_loss": 0.41612693267859335,
+            "uniform_loss": 0.5877765201827976,
+            "v3/phase1_best": {
+              "fraction": 0.3383330229193763,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.2831791141661326
+            },
+            "joint/phase4_best": {
+              "fraction": 0.3383330229193763,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.2831791141661326
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.3383330229193763,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.2831791141661326
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.004695106766914721,
+              "shortlist_rho": 0.8999999999999998,
+              "reranked_loss": 0.2831791141661326
+            }
+          }
+        },
+        {
+          "source": "dive",
+          "depth": 8,
+          "candidates": 142,
+          "winners": 1,
+          "infeasible": 0,
+          "metrics": {
+            "random": [
+              0.007042253521126761,
+              0.035211267605633756,
+              0.0,
+              0.7243753298748181
+            ],
+            "MF": [
+              0,
+              0,
+              0.8597626526904322,
+              0.494254577017755
+            ],
+            "v3/phase1_best": [
+              1,
+              1,
+              0.9553554027632543,
+              0.0
+            ],
+            "joint/phase4_best": [
+              1,
+              1,
+              0.9454893323637705,
+              0.0
+            ],
+            "nodyn/phase4_best": [
+              1,
+              1,
+              0.9460635259256776,
+              0.0
+            ],
+            "checkpoints/retrain_v2/joint/phase4_best.pt": [
+              0,
+              0,
+              -0.34414102529175955,
+              0.9320278302046355
+            ]
+          },
+          "diagnostic": {
+            "MF_fraction": 0.4485579504358337,
+            "SB_fraction": 0.3138597187690859,
+            "highest_cost_loss": 0.494254577017755,
+            "uniform_loss": 0.5203687742152354,
+            "v3/phase1_best": {
+              "fraction": 0.3138597187690859,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.2568461218255539
+            },
+            "joint/phase4_best": {
+              "fraction": 0.3138597187690859,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.2568461218255539
+            },
+            "nodyn/phase4_best": {
+              "fraction": 0.3138597187690859,
+              "shortlist_rho": 0.7,
+              "reranked_loss": 0.2568461218255539
+            },
+            "checkpoints/retrain_v2/joint/phase4_best.pt": {
+              "fraction": 0.03572664357689049,
+              "shortlist_rho": 0.6,
+              "reranked_loss": 0.494254577017755
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "exploratory": {
+    "v3/phase1_best": {
+      "fraction": {
+        "mean": 0.3802522604637257,
+        "ci": [
+          0.3577147909902905,
+          0.4008436366180129
+        ],
+        "n": 20
+      },
+      "SB_fraction": {
+        "mean": 0.36633298337754033,
+        "ci": [
+          0.3462469169110526,
+          0.3870424489540892
+        ],
+        "n": 20
+      },
+      "reranked_loss": {
+        "mean": 0.3011721577514855,
+        "ci": [
+          0.23829589004668036,
+          0.3645316093405277
+        ],
+        "n": 20
+      },
+      "delta_vs_MF": {
+        "mean": -0.275185872617788,
+        "ci": [
+          -0.3479684361022249,
+          -0.20292964246454742
+        ],
+        "n": 20
+      },
+      "shortlist_rho": {
+        "mean": 0.7474999999999998,
+        "ci": [
+          0.6937499999999999,
+          0.7975
+        ],
+        "n": 20
+      }
+    },
+    "joint/phase4_best": {
+      "fraction": {
+        "mean": 0.37986696994491853,
+        "ci": [
+          0.3571520159660901,
+          0.4010543847580342
+        ],
+        "n": 20
+      },
+      "SB_fraction": {
+        "mean": 0.36633298337754033,
+        "ci": [
+          0.3462469169110526,
+          0.3870424489540892
+        ],
+        "n": 20
+      },
+      "reranked_loss": {
+        "mean": 0.29390240154671743,
+        "ci": [
+          0.23137087686633587,
+          0.3573842588625504
+        ],
+        "n": 20
+      },
+      "delta_vs_MF": {
+        "mean": -0.28245562882255604,
+        "ci": [
+          -0.35362402367606577,
+          -0.21059749306167114
+        ],
+        "n": 20
+      },
+      "shortlist_rho": {
+        "mean": 0.7499999999999999,
+        "ci": [
+          0.68625,
+          0.8049999999999999
+        ],
+        "n": 20
+      }
+    },
+    "nodyn/phase4_best": {
+      "fraction": {
+        "mean": 0.3781527410087854,
+        "ci": [
+          0.35452391585841225,
+          0.4003725566619101
+        ],
+        "n": 20
+      },
+      "SB_fraction": {
+        "mean": 0.36633298337754033,
+        "ci": [
+          0.3462469169110526,
+          0.3870424489540892
+        ],
+        "n": 20
+      },
+      "reranked_loss": {
+        "mean": 0.29390240154671743,
+        "ci": [
+          0.23137087686633587,
+          0.3573842588625504
+        ],
+        "n": 20
+      },
+      "delta_vs_MF": {
+        "mean": -0.28245562882255604,
+        "ci": [
+          -0.35362402367606577,
+          -0.21059749306167114
+        ],
+        "n": 20
+      },
+      "shortlist_rho": {
+        "mean": 0.7537499999999999,
+        "ci": [
+          0.69,
+          0.8087499999999999
+        ],
+        "n": 20
+      }
+    },
+    "checkpoints/retrain_v2/joint/phase4_best.pt": {
+      "fraction": {
+        "mean": 0.022956847303368038,
+        "ci": [
+          0.018744905417585257,
+          0.027619726429051514
+        ],
+        "n": 20
+      },
+      "SB_fraction": {
+        "mean": 0.36633298337754033,
+        "ci": [
+          0.3462469169110526,
+          0.3870424489540892
+        ],
+        "n": 20
+      },
+      "reranked_loss": {
+        "mean": 0.32092022532450215,
+        "ci": [
+          0.2555093834984969,
+          0.38643957277992164
+        ],
+        "n": 20
+      },
+      "delta_vs_MF": {
+        "mean": -0.2554378050447713,
+        "ci": [
+          -0.33397322154274767,
+          -0.17689417558785195
+        ],
+        "n": 20
+      },
+      "shortlist_rho": {
+        "mean": 0.6975,
+        "ci": [
+          0.6412499999999999,
+          0.75125
+        ],
+        "n": 20
+      }
+    }
+  }
+}

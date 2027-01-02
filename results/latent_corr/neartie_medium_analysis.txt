@@ -1,0 +1,96 @@
+instances [750100, 750101, 750102, 750103, 750104, 750105, 750106, 750107, 750108, 750109]; thread violations none; load1 1.00–1.09
+trajectory check (seed 750100): probes do NOT change the A-3 trajectory (nodes 2000/2000, bound 55.764518/55.764518, iters 211600/211600)
+eligible deep nodes: 19850 (1985/instance); main LP iterations 213700/instance, main LP time 27.9 s
+probe vs real child LP iterations (A-3 choice, processed children n = 19690): Spearman 0.991, median real/pred 1.00, exact match 68.8%
+A-3's chosen children processed by node 1000: both 49.2%, at least one 49.3% (nodes branched before 1000: 9840)
+A-3's chosen children processed by node 2000: both 49.6%, at least one 49.6% (nodes branched before 2000: 19840)
+
+######## top-5 ########
+
+== τ = 0.95 (PRIMARY) — all eligible nodes incl. zero-saving (n = 19850, unresolved 0) ==
+  near-tie set |T| ≥ 2: 18.2%; K ≠ S: 9.6%; K ≠ A-3: 63.6%
+  child-LP iterations  S 4228694 | A-3 4135357 | J (random in T) 4225902 | K 4179787
+  saving K vs S 1.16% | vs J 1.09% | vs A-3 -1.07% | (S − K) as % of all main-trajectory LP iterations 2.29%
+  child-LP seconds    saving K vs S 0.57% | vs J 0.55% | (S − K) as % of main LP time 1.21%
+  weighted by children processed by 2,000 nodes: saving K vs S 1.12%
+  per instance: saving vs S mean 1.16% (range 1.03–1.37; ≥ 5% on 0/10); vs J mean 1.09%; K ≠ S 9.6%
+
+== τ = 0.9 (exploratory) — all eligible nodes incl. zero-saving (n = 19850, unresolved 0) ==
+  near-tie set |T| ≥ 2: 35.2%; K ≠ S: 19.8%; K ≠ A-3: 64.7%
+  child-LP iterations  S 4228694 | A-3 4135357 | J (random in T) 4220356 | K 4127584
+  saving K vs S 2.39% | vs J 2.20% | vs A-3 0.19% | (S − K) as % of all main-trajectory LP iterations 4.73%
+  child-LP seconds    saving K vs S 1.22% | vs J 1.14% | (S − K) as % of main LP time 2.58%
+  weighted by children processed by 2,000 nodes: saving K vs S 2.33%
+  per instance: saving vs S mean 2.39% (range 2.16–2.64; ≥ 5% on 0/10); vs J mean 2.20%; K ≠ S 19.8%
+
+== τ = 0.85 (exploratory) — all eligible nodes incl. zero-saving (n = 19850, unresolved 0) ==
+  near-tie set |T| ≥ 2: 50.5%; K ≠ S: 30.2%; K ≠ A-3: 66.1%
+  child-LP iterations  S 4228694 | A-3 4135357 | J (random in T) 4209426 | K 4067754
+  saving K vs S 3.81% | vs J 3.37% | vs A-3 1.63% | (S − K) as % of all main-trajectory LP iterations 7.53%
+  child-LP seconds    saving K vs S 2.06% | vs J 1.79% | (S − K) as % of main LP time 4.35%
+  weighted by children processed by 2,000 nodes: saving K vs S 3.76%
+  per instance: saving vs S mean 3.80% (range 3.28–4.18; ≥ 5% on 0/10); vs J mean 3.36%; K ≠ S 30.2%
+
+== stability of the cost-aware choice across histories (top-5, τ = 0.95, sampled nodes with |T| ≥ 2) ==
+  h1r  (identical repeat): same cheapest choice 367/367 = 100.0%; pairwise work-order agreement 448/448 = 100.0%
+  h2   (parent re-solved cold → other basis): same cheapest choice 338/367 = 92.1%; pairwise work-order agreement 417/448 = 93.1%
+  h3   (children cold): same cheapest choice 199/367 = 54.2%; pairwise work-order agreement 241/448 = 53.8%
+
+######## top-2 ########
+
+== τ = 0.95 (PRIMARY) — all eligible nodes incl. zero-saving (n = 19850, unresolved 0) ==
+  near-tie set |T| ≥ 2: 9.4%; K ≠ S: 4.7%; K ≠ A-3: 40.9%
+  child-LP iterations  S 4187648 | A-3 4135357 | J (random in T) 4186936 | K 4164363
+  saving K vs S 0.56% | vs J 0.54% | vs A-3 -0.70% | (S − K) as % of all main-trajectory LP iterations 1.09%
+  child-LP seconds    saving K vs S 0.24% | vs J 0.25% | (S − K) as % of main LP time 0.52%
+  weighted by children processed by 2,000 nodes: saving K vs S 0.58%
+  per instance: saving vs S mean 0.56% (range 0.48–0.61; ≥ 5% on 0/10); vs J mean 0.54%; K ≠ S 4.7%
+
+== τ = 0.9 (exploratory) — all eligible nodes incl. zero-saving (n = 19850, unresolved 0) ==
+  near-tie set |T| ≥ 2: 18.7%; K ≠ S: 9.4%; K ≠ A-3: 41.5%
+  child-LP iterations  S 4187648 | A-3 4135357 | J (random in T) 4185220 | K 4140720
+  saving K vs S 1.12% | vs J 1.06% | vs A-3 -0.13% | (S − K) as % of all main-trajectory LP iterations 2.20%
+  child-LP seconds    saving K vs S 0.57% | vs J 0.53% | (S − K) as % of main LP time 1.19%
+  weighted by children processed by 2,000 nodes: saving K vs S 1.14%
+  per instance: saving vs S mean 1.12% (range 0.93–1.28; ≥ 5% on 0/10); vs J mean 1.06%; K ≠ S 9.4%
+
+== τ = 0.85 (exploratory) — all eligible nodes incl. zero-saving (n = 19850, unresolved 0) ==
+  near-tie set |T| ≥ 2: 28.6%; K ≠ S: 15.0%; K ≠ A-3: 42.4%
+  child-LP iterations  S 4187648 | A-3 4135357 | J (random in T) 4180566 | K 4112235
+  saving K vs S 1.80% | vs J 1.63% | vs A-3 0.56% | (S − K) as % of all main-trajectory LP iterations 3.53%
+  child-LP seconds    saving K vs S 0.96% | vs J 0.85% | (S − K) as % of main LP time 2.04%
+  weighted by children processed by 2,000 nodes: saving K vs S 1.80%
+  per instance: saving vs S mean 1.80% (range 1.50–2.05; ≥ 5% on 0/10); vs J mean 1.64%; K ≠ S 15.0%
+
+== stability of the cost-aware choice across histories (top-2, τ = 0.95, sampled nodes with |T| ≥ 2) ==
+  h1r  (identical repeat): same cheapest choice 168/168 = 100.0%; pairwise work-order agreement 163/163 = 100.0%
+  h2   (parent re-solved cold → other basis): same cheapest choice 161/168 = 95.8%; pairwise work-order agreement 156/163 = 95.7%
+  h3   (children cold): same cheapest choice 88/168 = 52.4%; pairwise work-order agreement 84/163 = 51.5%
+
+== SB regret (product SB over ALL candidates, sampled nodes; regret = 1 − P(choice)/max P) ==
+  nodes 990; SB-best within A-3 top-2 45.7%, top-5 71.5%
+  A-3  mean regret 0.210 (median 0.177)
+  S2   mean regret 0.113 (median 0.035)
+  S5   mean regret 0.041 (median 0.000)
+  K5   mean regret 0.043 (median 0.000)
+  K2   mean regret 0.114 (median 0.037)
+
+== quality–work trade-off over A-3's top-5 (all eligible nodes; quality = P / max top-5 P; work relative to S) ==
+  rule                     mean quality   work vs S   K ≠ S
+  A-3 (top-1)                     0.826       0.978
+  cheapest with P ≥ 1.00·max        1.000       1.000   0.0%
+  cheapest with P ≥ 0.99·max        1.000       0.998   1.9%
+  cheapest with P ≥ 0.95·max        0.998       0.988   9.6%
+  cheapest with P ≥ 0.90·max        0.989       0.976   19.8%
+  cheapest with P ≥ 0.85·max        0.975       0.962   30.2%
+  cheapest with P ≥ 0.80·max        0.954       0.947   40.5%
+  cheapest with P ≥ 0.70·max        0.892       0.915   60.1%
+  cheapest with P ≥ 0.50·max        0.729       0.853   86.2%
+  cheapest with P ≥ 0.00·max        0.610       0.814   93.4%
+  argmax log q − 0.00·log(1+work)  1.000       1.000
+  argmax log q − 0.10·log(1+work)  1.000       0.996
+  argmax log q − 0.25·log(1+work)  0.999       0.990
+  argmax log q − 0.50·log(1+work)  0.994       0.978
+  argmax log q − 1.00·log(1+work)  0.977       0.953
+  argmax log q − 2.00·log(1+work)  0.911       0.903
+  within-node Spearman(P, work) over top-5: median +0.500 (n = 19850)

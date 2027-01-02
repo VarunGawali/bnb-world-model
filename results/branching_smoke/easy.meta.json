@@ -1,0 +1,130 @@
+{
+  "args": {
+    "tier": "easy",
+    "seeds": [
+      0
+    ],
+    "n_instances": 1,
+    "first_instance": 0,
+    "group": "branching",
+    "rows_include": null,
+    "rows": "/workspace/bnb-world-model/configs/benchmark_rows.yaml",
+    "time_limit": 10.0,
+    "node_limit": 32,
+    "checkpoint": "checkpoints/highs_retrain/phase4_final.pt",
+    "device": "cpu",
+    "workers": 1,
+    "reference": null,
+    "save_solutions": true,
+    "out": "/tmp/cw-final-smoke.jsonl",
+    "dry_run": false
+  },
+  "provenance": {
+    "commit": "ab760eaec588b54f8d9353f21221e20c8e076f89",
+    "dirty": false,
+    "python": "3.12.14",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu": "x86_64",
+    "n_cpu": 5,
+    "numpy": "2.3.5",
+    "torch": "2.8.0+cpu",
+    "highspy": "installed",
+    "pyscipopt": "6.3.0"
+  },
+  "rows": {
+    "mf_true": [
+      "classical",
+      {
+        "sb_init": 0,
+        "eta": 99,
+        "branch_rule": "mf"
+      }
+    ],
+    "pc0": [
+      "classical",
+      {
+        "sb_init": 0,
+        "eta": 99
+      }
+    ],
+    "sb4": [
+      "classical",
+      {
+        "sb_init": 4,
+        "eta": 4
+      }
+    ],
+    "paper_policy": [
+      "neural",
+      {
+        "exact": true,
+        "node_selection": "bound",
+        "primal_heuristic": true,
+        "primal_heuristic_every": 50,
+        "ors_cascade": false,
+        "katz_weight": 0.0,
+        "cut_pool_max": 200,
+        "cut_budget_cap": 200,
+        "branch_mode": "policy",
+        "cut_mode": "none",
+        "size_weight": 0.0,
+        "ctg_weight": 0.0,
+        "lookahead_k": 5
+      }
+    ],
+    "hybrid_d0": [
+      "neural",
+      {
+        "exact": true,
+        "node_selection": "bound",
+        "primal_heuristic": true,
+        "primal_heuristic_every": 50,
+        "ors_cascade": false,
+        "katz_weight": 0.0,
+        "cut_pool_max": 200,
+        "cut_budget_cap": 200,
+        "branch_mode": "hybrid",
+        "neural_max_depth": 0,
+        "cut_mode": "none",
+        "size_weight": 0.0,
+        "ctg_weight": 0.0
+      }
+    ],
+    "hybrid_d3": [
+      "neural",
+      {
+        "exact": true,
+        "node_selection": "bound",
+        "primal_heuristic": true,
+        "primal_heuristic_every": 50,
+        "ors_cascade": false,
+        "katz_weight": 0.0,
+        "cut_pool_max": 200,
+        "cut_budget_cap": 200,
+        "branch_mode": "hybrid",
+        "neural_max_depth": 3,
+        "cut_mode": "none",
+        "size_weight": 0.0,
+        "ctg_weight": 0.0
+      }
+    ],
+    "hybrid_d6": [
+      "neural",
+      {
+        "exact": true,
+        "node_selection": "bound",
+        "primal_heuristic": true,
+        "primal_heuristic_every": 50,
+        "ors_cascade": false,
+        "katz_weight": 0.0,
+        "cut_pool_max": 200,
+        "cut_budget_cap": 200,
+        "branch_mode": "hybrid",
+        "neural_max_depth": 6,
+        "cut_mode": "none",
+        "size_weight": 0.0,
+        "ctg_weight": 0.0
+      }
+    ]
+  }
+}

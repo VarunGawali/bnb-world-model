@@ -1,0 +1,41 @@
+instances [750500, 750501, 750502, 750503, 750504, 750505, 750506, 750507] (n = 8); missing: []
+hash mismatches: none | thread violations: none
+certification (LB <= incumbent): ok | statuses ['node_limit']
+root LP agrees across arms: True
+
+== LB @ 250 nodes (% gap closed) ==
+  A3       26.847 | vs C2SB3   -0.493 (0/8)
+  DP       27.115 | vs A3      +0.268 (8/0) | vs C2SB3   -0.225 (2/6)
+  C2SB3    27.340 | vs A3      +0.493 (8/0)
+
+== LB @ 500 nodes (% gap closed) ==
+  A3       30.578 | vs C2SB3   -0.512 (0/8)
+  DP       30.799 | vs A3      +0.221 (7/1) | vs C2SB3   -0.291 (0/8)
+  C2SB3    31.090 | vs A3      +0.512 (8/0)
+
+== LB @ 1000 nodes (% gap closed) ==
+  A3       34.100 | vs C2SB3   -0.747 (0/8)
+  DP       34.490 | vs A3      +0.390 (8/0) | vs C2SB3   -0.357 (0/8)
+  C2SB3    34.847 | vs A3      +0.747 (8/0)
+
+== LB @ 2000 nodes (% gap closed) ==
+  A3       37.758 | vs C2SB3   -0.689 (0/8)
+  DP       38.089 | vs A3      +0.331 (8/0) | vs C2SB3   -0.358 (0/8)
+  C2SB3    38.447 | vs A3      +0.689 (8/0)
+
+== LB at matched ordinary LP work (A-3's ordinary iterations at 1000 nodes) ==
+  A3       34.100 | vs C2SB3   -0.651 (0/8) | nodes [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
+  DP       34.474 | vs A3      +0.375 (8/0) | vs C2SB3   -0.276 (0/8) | nodes [991, 987, 994, 1006, 996, 993, 1012, 989]
+  C2SB3    34.751 | vs A3      +0.651 (8/0) | nodes [981, 968, 974, 999, 987, 984, 992, 974]
+
+== overhead and work (mean over instances) ==
+  A3     nodes   2000  wall    33.0s  ord iters    203076  spec LP       0  override   0.0%  
+  DP     nodes   2000  wall    39.0s  ord iters    203925  spec LP       0  override  46.1%  per-deep-node overhead 1.583 ms (max inst 1.996); cache build 0.0 ms
+  C2SB3  nodes   2000  wall   172.5s  ord iters    206151  spec LP   11910  override  54.9%  
+  wall @ nodes (s): {'A3': [7.1, 11.0, 18.3, 32.8], 'DP': [8.0, 12.5, 21.5, 38.7], 'C2SB3': [23.8, 44.9, 87.3, 172.1]}
+
+== pre-registered gates vs A3 (Δ @ 1000 >= +0.35, > 0 on >= 6/8, matched-work mean > 0, overhead) ==
+  DP: Δ +0.390 (8/8) [+0.43, +0.51, +0.20, +0.34, +0.45, +0.09, +0.60, +0.50]; matched work Δ +0.375 (8/8); overhead 1.583 ms (over budget) → FAIL
+
+  headroom: C2SB3 − A3 @ 1000: +0.747 (8/8); learned share: DP 52%
+  (development screen, n = 8; equal-wall-time confirmation is separate)

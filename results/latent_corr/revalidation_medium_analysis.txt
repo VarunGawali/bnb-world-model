@@ -1,0 +1,70 @@
+instances [750084, 750085, 750086, 750087, 750088, 750089, 750090, 750091, 750092, 750093] (n = 10)
+thread violations: none; load1 before: 0.69–1.05
+certification (LB ≤ incumbent): ok; statuses {'pc0': ['timeout'], 'hyb6': ['timeout'], 'A3': ['timeout'], 'scip': ['timeout']}
+
+== LB @ 60 s (% gap closed; L0 = root LP, U* = best of all arms) ==
+  pc0     35.143 | vs scip  +16.255 (10/0) p 0.0020
+  hyb6    38.108 | vs pc0   +2.965 (9/1) p 0.0039 | vs scip  +19.220 (10/0) p 0.0020
+  A3      42.485 | vs pc0   +7.341 (10/0) p 0.0020 | vs scip  +23.597 (10/0) p 0.0020
+  scip    18.888 | vs pc0  -16.255 (0/10) p 0.0020
+
+== LB @ 120 s (% gap closed; L0 = root LP, U* = best of all arms) ==
+  pc0     38.435 | vs scip  +12.677 (10/0) p 0.0020
+  hyb6    43.907 | vs pc0   +5.473 (10/0) p 0.0020 | vs scip  +18.150 (10/0) p 0.0020
+  A3      46.553 | vs pc0   +8.119 (10/0) p 0.0020 | vs scip  +20.796 (10/0) p 0.0020
+  scip    25.757 | vs pc0  -12.677 (0/10) p 0.0020
+
+== LB @ 300 s (% gap closed; L0 = root LP, U* = best of all arms) ==
+  pc0     42.889 | vs scip  +10.063 (10/0) p 0.0020
+  hyb6    49.523 | vs pc0   +6.634 (10/0) p 0.0020 | vs scip  +16.697 (10/0) p 0.0020
+  A3      51.713 | vs pc0   +8.824 (10/0) p 0.0020 | vs scip  +18.886 (10/0) p 0.0020
+  scip    32.826 | vs pc0  -10.063 (0/10) p 0.0020
+
+== proven gap @ 300 s (%, lower is better) ==
+  pc0     16.513 | vs scip   +0.575 (6/4) p 0.3223
+  hyb6    14.792 | vs pc0   -1.721 (1/9) p 0.0137 | vs scip   -1.147 (2/8) p 0.0195
+  A3      13.577 | vs pc0   -2.936 (0/10) p 0.0020 | vs scip   -2.361 (0/10) p 0.0020
+  scip    15.938 | vs pc0   -0.575 (4/6) p 0.3223
+
+== primal gap @ 120 s (% vs U*, lower is better) ==
+  pc0      4.221 | vs scip   +3.815 (10/0) p 0.0020
+  hyb6     4.878 | vs pc0   +0.657 (8/2) p 0.1309 | vs scip   +4.471 (10/0) p 0.0020
+  A3       3.435 | vs pc0   -0.786 (2/8) p 0.0488 | vs scip   +3.028 (10/0) p 0.0020
+  scip     0.407 | vs pc0   -3.815 (0/10) p 0.0020
+
+== primal gap @ 300 s (% vs U*, lower is better) ==
+  pc0      3.513 | vs scip   +3.449 (9/1) p 0.0039
+  hyb6     3.219 | vs pc0   -0.293 (3/7) p 0.6953 | vs scip   +3.156 (10/0) p 0.0020
+  A3       2.346 | vs pc0   -1.166 (2/8) p 0.0645 | vs scip   +2.282 (9/1) p 0.0039
+  scip     0.064 | vs pc0   -3.449 (1/9) p 0.0039
+
+== primal integral [0, 300 s] (lower is better) ==
+  pc0     0.0409 | vs scip   +0.030 (9/1) p 0.0039
+  hyb6    0.0465 | vs pc0   +0.006 (7/3) p 0.1602 | vs scip   +0.036 (10/0) p 0.0020
+  A3      0.0343 | vs pc0   -0.007 (3/7) p 0.1934 | vs scip   +0.024 (9/1) p 0.0039
+  scip    0.0104 | vs pc0   -0.030 (1/9) p 0.0039
+
+== nodes ==
+  pc0      10650 | vs scip +7410.400 (10/0) p 0.0020
+  hyb6      9591 | vs pc0 -1059.600 (2/8) p 0.0098 | vs scip +6350.800 (10/0) p 0.0020
+  A3        9552 | vs pc0 -1098.300 (1/9) p 0.0039 | vs scip +6312.100 (10/0) p 0.0020
+  scip      3240 | vs pc0 -7410.400 (0/10) p 0.0020
+
+== LB @ 1,000 nodes (% gap closed; B&B arms) ==
+  pc0     30.681
+  hyb6    37.302 | vs pc0   +6.620 (10/0) p 0.0020
+  A3      38.843 | vs pc0   +8.162 (10/0) p 0.0020
+  scip       nan
+
+== cost ==
+  pc0   encoder calls    0.0 | encode    0.0 s | LP  272.9 s | wall  301.2 s | cpu  300.6 s | RSS   2099 MB
+  hyb6  encoder calls  124.8 | encode   30.4 s | LP  245.5 s | wall  301.2 s | cpu  300.6 s | RSS   1996 MB
+  A3    encoder calls   15.0 | encode    8.8 s | LP  254.5 s | wall  301.4 s | cpu  300.5 s | RSS   2332 MB
+  scip  encoder calls    0.0 | encode    0.0 s | LP    nan s | wall  300.0 s | cpu  299.2 s | RSS   1201 MB
+
+== pre-registered primary claims (LB @ 300 s, Holm over 4) ==
+  A3 − pc0: +8.824 (10/0) p 0.0020 Holm 0.0078 → PASS
+  hyb6 − pc0: +6.634 (10/0) p 0.0020 Holm 0.0078 → PASS
+  A3 − scip: +18.886 (10/0) p 0.0020 Holm 0.0078 → PASS
+  hyb6 − scip: +16.697 (10/0) p 0.0020 Holm 0.0078 → PASS
+  (120 s, reported alongside): A3 − pc0 +8.119 (10/0); hyb6 − pc0 +5.473 (10/0); A3 − scip +20.796 (10/0); hyb6 − scip +18.150 (10/0)

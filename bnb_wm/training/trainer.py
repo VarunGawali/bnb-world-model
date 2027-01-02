@@ -29,6 +29,7 @@ from .losses import (
 )
 import json
 from .checkpoint import save_checkpoint, load_weights_only
+from bnb_wm.data.datasets import raw_paths_to_transitions
 
 
 # ---------------------------------------------------------------------------
@@ -435,6 +436,10 @@ class Trainer:
         for batch in loader:
             d = batch if isinstance(batch, dict) else dict(zip(
                 ("z_seq", "a_seq", "z_next_seq"), batch))
+            if "batch_graphs" in d and "z_seq" not in d:
+                d = self._online_encode_raw_batch(d)
+                if d is None:
+                    continue
             z_seq      = d["z_seq"].to(self.device)
             a_seq      = d["a_seq"].to(self.device)
             z_next_seq = d["z_next_seq"].to(self.device)
@@ -482,6 +487,31 @@ class Trainer:
             print(f"  saved -> {save_path}")
         return out
 
+    def _online_encode_raw_batch(self, d: dict) -> dict | None:
+        """Encode a raw-graph batch from RawSequenceDataset into transitions.
+
+        Called when _dynamics_batch_loss receives batch_graphs instead of z_seq.
+        Gradients flow through the encoder, so with --phase3_train_encoder the
+        GNN and dynamics train jointly. Produces the same transition-aligned
+        targets as SequenceDataset (per-variable recon, reward, shifted
+        direction/bound, last path node masked) via raw_paths_to_transitions.
+        Returns None on OOM (caller skips the batch).
+        """
+        try:
+            gb = d["batch_graphs"].to(self.device)
+            h_vars_all, z_all = self.model.encode(gb)
+            var_mask = gb.node_type == 0
+            return raw_paths_to_transitions(
+                h_vars_all, z_all, gb.batch[var_mask], d["batch_sizes"],
+                d["branch_vars"], d["dir_seq"], d["bound_seq"],
+                max_vars_recon=64,   # SequenceDataset default
+            )
+        except Exception as exc:
+            if _is_oom(exc):
+                _recover_oom()
+                return None
+            raise
+
     def _dynamics_batch_loss(self, batch):
         """
         Compute the Phase-3 dynamics loss for one batch.
@@ -515,6 +545,14 @@ class Trainer:
                  "var_mask"),
                 batch,
             ))
+
+        # Online encoding path: batch_graphs present means the loader yielded raw
+        # PyG graphs (RawSequenceDataset / --phase3_train_encoder). Encode the
+        # full path graph with the live encoder (gradients flow through GNN).
+        if "batch_graphs" in d and "z_seq" not in d:
+            d = self._online_encode_raw_batch(d)
+            if d is None:
+                return torch.tensor(0.0, device=self.device, requires_grad=True)
 
         z_seq      = d["z_seq"].to(self.device)
         a_seq      = d["a_seq"].to(self.device)
@@ -597,7 +635,7 @@ class Trainer:
         return loss
 
     def train_dynamics(self, train_loader, val_loader, epochs, lr=5e-4,
-                       overshoot_depth=0, patience=None):
+                       overshoot_depth=0, patience=None, train_encoder=False):
         """
         Train DynamicsTransformer on pre-computed trajectory sequences.
 
@@ -623,9 +661,12 @@ class Trainer:
         # (Gap 2) and dyn_reward (Fix 3) are top-level modules whose parameter
         # names do NOT contain "dynamics", so they must be named explicitly or
         # they would stay frozen and never learn.
+        # train_encoder=True (raw path graphs encoded online) also trains the
+        # encoder; it used to be re-frozen here, silently ignoring the flag.
         for name, p in self.model.named_parameters():
             p.requires_grad = (
                 "dynamics" in name or "dyn_bound" in name or "dyn_reward" in name
+                or (train_encoder and name.startswith("encoder"))
             )
 
         trainable = [p for p in self.model.parameters() if p.requires_grad]
@@ -661,25 +702,37 @@ class Trainer:
                 leave=False,
             ):
                 optimizer.zero_grad(set_to_none=True)
-                with autocast("cuda", enabled=self.amp):
-                    loss = self._dynamics_batch_loss(batch)
+                try:
+                    with autocast("cuda", enabled=self.amp):
+                        loss = self._dynamics_batch_loss(batch)
 
-                self.scaler.scale(loss).backward()
-                self.scaler.unscale_(optimizer)
-                torch.nn.utils.clip_grad_norm_(trainable, 1.0)
-                self.scaler.step(optimizer)
-                self.scaler.update()
+                    self.scaler.scale(loss).backward()
+                    self.scaler.unscale_(optimizer)
+                    torch.nn.utils.clip_grad_norm_(trainable, 1.0)
+                    self.scaler.step(optimizer)
+                    self.scaler.update()
 
-                total_loss += loss.item()
-                n += 1
+                    total_loss += loss.item()
+                    n += 1
+                except Exception as exc:
+                    if _is_oom(exc):
+                        _recover_oom(optimizer)
+                        continue
+                    raise
 
             # Validation
             self.model.eval()
             val_loss_sum = val_n = 0
             with torch.no_grad():
                 for batch in tqdm(val_loader, desc="Dyn Val", leave=False):
-                    val_loss_sum += self._dynamics_batch_loss(batch).item()
-                    val_n += 1
+                    try:
+                        val_loss_sum += self._dynamics_batch_loss(batch).item()
+                        val_n += 1
+                    except Exception as exc:
+                        if _is_oom(exc):
+                            _recover_oom()
+                            continue
+                        raise
 
             train_loss = total_loss / n if n else float("inf")
             val_loss   = val_loss_sum / val_n if val_n > 0 else float("inf")
@@ -732,13 +785,41 @@ class Trainer:
     # Phase 4 — Joint fine-tuning
     # ------------------------------------------------------------------
     def train_joint(self, train_loader, val_loader, epochs, lr=1e-4,
-                    pos_weight=None, patience=None):
-        """End-to-end fine-tuning: policy + value + integrality losses."""
-        for p in self.model.parameters():
-            p.requires_grad = True
+                    pos_weight=None, patience=None, dyn_loader=None,
+                    dyn_weight=0.5, train_all=False):
+        """End-to-end fine-tuning: policy + value + integrality (+ dynamics).
+
+        With `dyn_loader` (a RawSequenceDataset loader, i.e. raw path graphs
+        encoded online) every step also adds `dyn_weight * L_dyn`, so the
+        encoder, dynamics and heads move together and the encoder cannot
+        drift away from the latents the dynamics model was trained on.
+        Without it the encoder and dynamics are frozen and only the heads are
+        fine-tuned (same reason).
+
+        The former value-consistency term (V(imagined child) == V(parent))
+        is gone: it pulled every imagined child towards its parent's value,
+        erasing the differences a rollout needs. Predicted children are
+        anchored to their real next dual bound inside L_dyn instead.
+        """
+        joint_all = dyn_loader is not None
+        # train_all without a dyn_loader: the ablation "joint fine-tune without
+        # the dynamics loss" (encoder trains, dynamics gets no gradient).
+        for name, p in self.model.named_parameters():
+            frozen = (not joint_all and not train_all) and (
+                name.startswith("encoder") or "dynamics" in name
+                or "dyn_bound" in name or "dyn_reward" in name)
+            p.requires_grad = not frozen
+        n_tr = sum(p.numel() for p in self.model.parameters() if p.requires_grad)
+        mode = ("joint with dynamics loss" if joint_all else
+                "all parameters, NO dynamics loss (ablation)" if train_all else
+                "heads only (encoder + dynamics frozen)")
+        print(f"[Phase4] {mode}"
+              f"; trainable params {n_tr:,}")
+        dyn_iter = iter(dyn_loader) if joint_all else None
 
         optimizer = torch.optim.AdamW(
-            self.model.parameters(), lr=lr, weight_decay=1e-4
+            [p for p in self.model.parameters() if p.requires_grad],
+            lr=lr, weight_decay=1e-4
         )
         scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
             optimizer, T_max=epochs, eta_min=1e-6
@@ -750,6 +831,7 @@ class Trainer:
         for epoch in range(1, epochs + 1):
             self.model.train()
             total_loss = total_acc = n = 0
+            n_skipped = n_dyn_skipped = 0
 
             for batch in tqdm(train_loader, desc=f"Joint Epoch {epoch}", leave=False):
                 pyg_batch, metas = batch
@@ -757,116 +839,134 @@ class Trainer:
 
                 optimizer.zero_grad(set_to_none=True)
 
-                with autocast("cuda", enabled=self.amp):
-                    h_vars, z      = self.model.encode(pyg_batch)
-                    var_mask, bvec = _var_mask_and_batch(pyg_batch)
-                    frac_mask      = _frac_mask_from_features(pyg_batch.x[var_mask])
+                try:
+                    with autocast("cuda", enabled=self.amp):
+                        h_vars, z      = self.model.encode(pyg_batch)
+                        var_mask, bvec = _var_mask_and_batch(pyg_batch)
+                        frac_mask      = _frac_mask_from_features(pyg_batch.x[var_mask])
 
-                    # Broadcast z to each variable for Pointer Network
-                    z_per_var = z[pyg_batch.batch[var_mask]]
-                    scores    = self.model.policy(h_vars, z_per_var)
+                        # Broadcast z to each variable for Pointer Network
+                        z_per_var = z[pyg_batch.batch[var_mask]]
+                        scores    = self.model.policy(h_vars, z_per_var)
 
-                    # Policy loss (and collect expert-chosen var embeddings)
-                    p_losses, top1 = [], 0
-                    offset = 0
-                    chosen_idx = []
-                    for meta in metas:
-                        n_v    = meta["n_vars"]
-                        logits = scores[offset : offset + n_v]
-                        aset   = meta["action_set"].to(self.device)
-                        if "sb_scores" in meta:
-                            ploss, acc, _ = policy_loss_soft(
-                                logits, aset,
-                                meta["sb_scores"].to(self.device),
-                                meta["local_label"],
+                        # Policy loss
+                        p_losses, top1 = [], 0
+                        offset = 0
+                        for meta in metas:
+                            n_v    = meta["n_vars"]
+                            logits = scores[offset : offset + n_v]
+                            aset   = meta["action_set"].to(self.device)
+                            if "sb_scores" in meta:
+                                ploss, acc, _ = policy_loss_soft(
+                                    logits, aset,
+                                    meta["sb_scores"].to(self.device),
+                                    meta["local_label"],
+                                )
+                            else:
+                                ploss, acc, _ = policy_loss_masked(
+                                    logits, aset, meta["local_label"]
+                                )
+                            p_losses.append(ploss)
+                            top1  += acc
+                            offset += n_v
+                        p_loss = torch.stack(p_losses).mean()
+
+                        # Value loss (on real encoder latents)
+                        targets_v = torch.tensor(
+                            [m["norm_db"] for m in metas],
+                            dtype=torch.float32, device=self.device,
+                        )
+                        v_pred_real = self.model.value_pred(z, h_vars, bvec, frac_mask)
+                        v_loss = _value_loss(v_pred_real, targets_v)
+
+                        # Integrality loss
+                        targets_i = torch.tensor(
+                            [m["is_leaf"] for m in metas],
+                            dtype=torch.float32, device=self.device,
+                        )
+                        depth = torch.tensor(
+                            [m.get("depth", 0) for m in metas],
+                            dtype=torch.float32, device=self.device,
+                        )
+                        n_frac = torch.tensor(
+                            [m.get("n_frac", 0) for m in metas],
+                            dtype=torch.float32, device=self.device,
+                        )
+                        i_logit = self.model.integrality_logit(z, depth, n_frac)
+                        i_loss  = integrality_loss(i_logit, targets_i, pw)
+
+                        # Subtree-size loss (supervised on true node counts from the
+                        # collected traces). Trained here so it shares the encoder
+                        # with the value head. Skipped if the data lacks the target.
+                        if all("subtree_size" in m for m in metas):
+                            targets_s = torch.tensor(
+                                [m["subtree_size"] for m in metas],
+                                dtype=torch.float32, device=self.device,
                             )
+                            s_pred = self.model.subtree_size_pred(
+                                z, h_vars, bvec, frac_mask
+                            )
+                            s_loss = _subtree_size_loss(s_pred, targets_s)
                         else:
-                            ploss, acc, _ = policy_loss_masked(
-                                logits, aset, meta["local_label"]
+                            s_loss = torch.zeros((), device=self.device)
+
+                        # Cost-to-go loss (Gap 3): Monte-Carlo return n_steps - t.
+                        # Needs no DFS ordering, so it trains on the non-DFS traces.
+                        if all("steps_to_go" in m for m in metas):
+                            targets_c = torch.tensor(
+                                [m["steps_to_go"] for m in metas],
+                                dtype=torch.float32, device=self.device,
                             )
-                        p_losses.append(ploss)
-                        top1  += acc
-                        chosen_idx.append(offset + int(aset[meta["local_label"]]))
-                        offset += n_v
-                    p_loss = torch.stack(p_losses).mean()
+                            c_pred = self.model.cost_to_go_pred(
+                                z, h_vars, bvec, frac_mask
+                            )
+                            c_loss = _cost_to_go_loss(c_pred, targets_c)
+                        else:
+                            c_loss = torch.zeros((), device=self.device)
 
-                    # Value loss (on real encoder latents)
-                    targets_v = torch.tensor(
-                        [m["norm_db"] for m in metas],
-                        dtype=torch.float32, device=self.device,
-                    )
-                    v_pred_real = self.model.value_pred(z, h_vars, bvec, frac_mask)
-                    v_loss = _value_loss(v_pred_real, targets_v)
-
-                    # Value consistency on dynamics-PREDICTED latents.
-                    # Roll one dynamics step forward from the expert action and
-                    # require the value head to read the predicted latent the
-                    # same way it reads the real one. This trains the value head
-                    # on its own distribution, removing the OOD gap it would
-                    # otherwise face during the latent rollout at inference.
-                    a_chosen = h_vars[torch.tensor(chosen_idx, device=self.device)]
-                    z_pred1, _ = self.model.dynamics_step(z, a_chosen)
-                    bvec_g   = torch.zeros(z.size(0), dtype=torch.long, device=self.device)
-                    v_on_pred = self.model.value_pred(z_pred1, z_pred1, bvec_g, None)
-                    v_consist = F.mse_loss(v_on_pred, v_pred_real.detach())
-
-                    # Integrality loss
-                    targets_i = torch.tensor(
-                        [m["is_leaf"] for m in metas],
-                        dtype=torch.float32, device=self.device,
-                    )
-                    depth = torch.tensor(
-                        [m.get("depth", 0) for m in metas],
-                        dtype=torch.float32, device=self.device,
-                    )
-                    n_frac = torch.tensor(
-                        [m.get("n_frac", 0) for m in metas],
-                        dtype=torch.float32, device=self.device,
-                    )
-                    i_logit = self.model.integrality_logit(z, depth, n_frac)
-                    i_loss  = integrality_loss(i_logit, targets_i, pw)
-
-                    # Subtree-size loss (supervised on true node counts from the
-                    # collected traces). Trained here so it shares the encoder
-                    # with the value head. Skipped if the data lacks the target.
-                    if all("subtree_size" in m for m in metas):
-                        targets_s = torch.tensor(
-                            [m["subtree_size"] for m in metas],
-                            dtype=torch.float32, device=self.device,
+                        loss = (
+                            p_loss + 0.5 * v_loss + 0.1 * i_loss
+                            + 0.3 * s_loss + 0.5 * c_loss
                         )
-                        s_pred = self.model.subtree_size_pred(
-                            z, h_vars, bvec, frac_mask
-                        )
-                        s_loss = _subtree_size_loss(s_pred, targets_s)
-                    else:
-                        s_loss = torch.zeros((), device=self.device)
 
-                    # Cost-to-go loss (Gap 3): Monte-Carlo return n_steps - t.
-                    # Needs no DFS ordering, so it trains on the non-DFS traces.
-                    if all("steps_to_go" in m for m in metas):
-                        targets_c = torch.tensor(
-                            [m["steps_to_go"] for m in metas],
-                            dtype=torch.float32, device=self.device,
-                        )
-                        c_pred = self.model.cost_to_go_pred(
-                            z, h_vars, bvec, frac_mask
-                        )
-                        c_loss = _cost_to_go_loss(c_pred, targets_c)
-                    else:
-                        c_loss = torch.zeros((), device=self.device)
+                    self.scaler.scale(loss).backward()
+                except Exception as exc:
+                    if not _is_oom(exc):
+                        raise
+                    loss = None
+                    _recover_oom(optimizer)
+                    n_skipped += 1
+                    continue
+                head_loss = float(loss.item())
+                del loss
 
-                    loss = (
-                        p_loss + 0.5 * v_loss + 0.1 * i_loss
-                        + 0.1 * v_consist + 0.3 * s_loss + 0.5 * c_loss
-                    )
+                # Dynamics loss on a raw path batch, back-propagated separately so the
+                # transition batch's activations are already freed (memory).
+                if joint_all:
+                    try:
+                        dbatch = next(dyn_iter)
+                    except StopIteration:
+                        dyn_iter = iter(dyn_loader)
+                        dbatch = next(dyn_iter)
+                    try:
+                        with autocast("cuda", enabled=self.amp):
+                            l_dyn = self._dynamics_batch_loss(dbatch)
+                        self.scaler.scale(dyn_weight * l_dyn).backward()
+                        self.history.setdefault("p4_dyn_loss", []).append(float(l_dyn.item()))
+                        head_loss += dyn_weight * float(l_dyn.item())
+                        del l_dyn
+                    except Exception as exc:
+                        if not _is_oom(exc):
+                            raise
+                        _recover_oom()          # keep the head gradients, drop this path
+                        n_dyn_skipped += 1
 
-                self.scaler.scale(loss).backward()
                 self.scaler.unscale_(optimizer)
                 torch.nn.utils.clip_grad_norm_(self.model.parameters(), 1.0)
                 self.scaler.step(optimizer)
                 self.scaler.update()
 
-                total_loss += loss.item()
+                total_loss += head_loss
                 total_acc  += top1 / len(metas)
                 n += 1
 
@@ -880,6 +980,8 @@ class Trainer:
             print(
                 f"[Phase4] Epoch {epoch:02d} | "
                 f"TotalLoss={train_loss:.4f} | ValAcc={val_acc:.3f}"
+                + (f" | skipped OOM batches {n_skipped} (dyn {n_dyn_skipped})"
+                   if n_skipped or n_dyn_skipped else "")
             )
 
             if val_acc > best_val_acc:

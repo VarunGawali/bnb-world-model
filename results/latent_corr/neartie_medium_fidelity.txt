@@ -1,0 +1,40 @@
+instances [750100, 750101, 750102, 750103, 750104, 750105, 750106, 750107, 750108, 750109] (n = 10)
+
+== 1. probe (cleared, warm from parent basis) vs real child LP, A-3's chosen variable ==
+  iterations, all              n  19690 | Spearman  0.991 | median real/pred  1.00 | IQR 1.00–1.00 | exact 68.8%
+  seconds, all                 n  19690 | Spearman  0.573 | median real/pred  1.00 | IQR 1.00–1.00 | exact  0.0%
+  pooled Spearman mixes instances; per-instance Spearman (iterations): 0.99 0.99 0.99 0.99 0.99 0.99 0.99 0.99 0.99 0.99
+
+== 2. by depth ==
+  depth 4–6 (iterations)       n   1872 | Spearman  0.989 | median real/pred  1.00 | IQR 1.00–1.00 | exact 68.2%
+  depth 7–9 (iterations)       n   5378 | Spearman  0.990 | median real/pred  1.00 | IQR 1.00–1.00 | exact 69.6%
+  depth 10–12 (iterations)     n   6217 | Spearman  0.991 | median real/pred  1.00 | IQR 1.00–1.00 | exact 70.1%
+  depth 13–16 (iterations)     n   4651 | Spearman  0.991 | median real/pred  1.00 | IQR 1.00–1.00 | exact 67.7%
+  depth 17–+ (iterations)      n   1572 | Spearman  0.991 | median real/pred  1.00 | IQR 1.00–1.00 | exact 65.6%
+
+== 3. up vs down child ==
+  up (iterations)              n   9845 | Spearman  0.978 | median real/pred  1.00 | IQR 1.00–1.00 | exact 60.0%
+  down (iterations)            n   9845 | Spearman  0.988 | median real/pred  1.00 | IQR 1.00–1.00 | exact 77.7%
+
+== 4. by delay between branching and the real child's solve (nodes processed in between) ==
+  delay 0–1                    n      5 | Spearman  0.800 | median real/pred  1.00 | IQR 0.99–1.17 | exact 20.0%
+  delay 2–10                   n    218 | Spearman  0.989 | median real/pred  1.00 | IQR 1.00–1.00 | exact 61.0%
+  delay 11–100                 n   3249 | Spearman  0.991 | median real/pred  1.00 | IQR 1.00–1.00 | exact 65.8%
+  delay 101–+                  n  16218 | Spearman  0.991 | median real/pred  1.00 | IQR 1.00–1.00 | exact 69.6%
+
+== 5. reproducibility across probe histories (iterations, per candidate side, status ok) ==
+  h1 vs h1r (identical repeat) n  19800 | Spearman  1.000 | median real/pred  1.00 | IQR 1.00–1.00 | exact 100.0%
+  h1 vs h2 (alternative parent basis) n  19800 | Spearman  0.987 | median real/pred  1.00 | IQR 1.00–1.00 | exact 82.3%
+  h1 vs h3 (children cold)     n  19800 | Spearman  0.024 | median real/pred  5.99 | IQR 4.63–7.84 | exact  0.0%
+  h1 vs h1r seconds            n  19800 | Spearman  0.909 | median real/pred  1.00 | IQR 1.00–1.00 | exact  0.0%
+
+== 6. is iterations an adequate cost proxy? (Spearman iterations vs seconds) ==
+  probes (h1): 0.643 (n 198500) | real children (A-3 choice): 0.673 (n 19690)
+  all real node LPs: 0.674 (n 20000)
+
+== 7. within-node work ranking: does the probe ranking of up vs down match the real ranking? ==
+  up-vs-down order agreement 9631/9782 = 98.5% (50% = chance)
+
+== classification (pre-registered supplement) ==
+  probe reproducible (h1 = h1r on ≥ 95% of sides): yes
+  probe fidelity to real work (Spearman ≥ 0.5): yes (0.991)

@@ -1,0 +1,2 @@
+results/v3_primal/medium_gpu.jsonl
+results/v3_primal/medium_gpu_fresh.jsonl

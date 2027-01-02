@@ -1,0 +1,65 @@
+instances [750480, 750481, 750482, 750483] (n = 4); arms ['A3', 'C2SB3', 'C2SUM3', 'C2OFF3', 'C2ADD3', 'C2EX2']; missing runs: []
+instance hash mismatches: none
+thread violations: none | basis modes ['parent']
+certification (LB <= incumbent): ok | statuses ['node_limit']
+unresolved probes / fallbacks: {'C2SB3': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'C2SUM3': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'C2OFF3': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'C2ADD3': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'C2EX2': [0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0]}
+root LP agrees across arms: True
+
+== LB @ 250 nodes (% gap closed) ==
+  A3        28.163 | vs C2SB3   -0.709 (0/4)
+  C2SB3     28.873 | vs A3      +0.709 (4/0)
+  C2SUM3    27.957 | vs A3      -0.206 (1/3) | vs C2SB3   -0.916 (0/4)
+  C2OFF3    28.296 | vs A3      +0.133 (3/1) | vs C2SB3   -0.576 (0/4)
+  C2ADD3    27.942 | vs A3      -0.221 (0/4) | vs C2SB3   -0.930 (0/4)
+  C2EX2     27.795 | vs A3      -0.369 (0/4) | vs C2SB3   -1.078 (0/4)
+
+== LB @ 500 nodes (% gap closed) ==
+  A3        32.405 | vs C2SB3   -0.639 (0/4)
+  C2SB3     33.044 | vs A3      +0.639 (4/0)
+  C2SUM3    32.190 | vs A3      -0.215 (1/3) | vs C2SB3   -0.854 (0/4)
+  C2OFF3    32.651 | vs A3      +0.246 (3/1) | vs C2SB3   -0.392 (1/3)
+  C2ADD3    32.077 | vs A3      -0.329 (0/4) | vs C2SB3   -0.967 (0/4)
+  C2EX2     31.971 | vs A3      -0.434 (0/4) | vs C2SB3   -1.073 (0/4)
+
+== LB @ 1000 nodes (% gap closed) ==
+  A3        36.494 | vs C2SB3   -0.682 (0/4)
+  C2SB3     37.176 | vs A3      +0.682 (4/0)
+  C2SUM3    36.378 | vs A3      -0.116 (1/3) | vs C2SB3   -0.798 (0/4)
+  C2OFF3    36.706 | vs A3      +0.212 (3/1) | vs C2SB3   -0.470 (0/4)
+  C2ADD3    36.177 | vs A3      -0.318 (1/3) | vs C2SB3   -0.999 (0/4)
+  C2EX2     36.186 | vs A3      -0.308 (0/4) | vs C2SB3   -0.990 (0/4)
+
+== LB @ 2000 nodes (% gap closed) ==
+  A3        40.460 | vs C2SB3   -0.769 (0/4)
+  C2SB3     41.229 | vs A3      +0.769 (4/0)
+  C2SUM3    40.413 | vs A3      -0.047 (2/2) | vs C2SB3   -0.817 (0/4)
+  C2OFF3    40.840 | vs A3      +0.381 (4/0) | vs C2SB3   -0.389 (0/4)
+  C2ADD3    40.310 | vs A3      -0.150 (0/4) | vs C2SB3   -0.920 (0/4)
+  C2EX2     40.285 | vs A3      -0.175 (0/4) | vs C2SB3   -0.945 (0/4)
+
+== LB at matched ordinary LP work (W = A-3's ordinary iterations at 1000 nodes) ==
+  A3        36.494 | vs C2SB3   -0.634 (0/4) | nodes [1000, 1000, 1000, 1000]
+  C2SB3     37.128 | vs A3      +0.634 (4/0) | nodes [1003, 978, 986, 998]
+  C2SUM3    36.286 | vs A3      -0.208 (1/3) | vs C2SB3   -0.841 (0/4) | nodes [992, 975, 974, 992]
+  C2OFF3    36.619 | vs A3      +0.125 (3/1) | vs C2SB3   -0.509 (0/4) | nodes [1004, 980, 983, 977]
+  C2ADD3    36.085 | vs A3      -0.409 (0/4) | vs C2SB3   -1.042 (0/4) | nodes [994, 973, 978, 979]
+  C2EX2     36.145 | vs A3      -0.349 (0/4) | vs C2SB3   -0.983 (0/4) | nodes [1014, 982, 984, 988]
+
+== work and time (mean over instances, end of run) ==
+  arm      nodes  ord LP  ord iters  spec LP  spec iters  spec s  wall s spec LP/node  changed
+  A3        2000    2000     198580        0           0     0.0    34.7          0.0     0.0%
+  C2SB3     2000    2000     200732    11910     1119982   162.6   204.3          6.0    55.7%
+  C2SUM3    2000    2000     201915    11910     1109819   165.0   208.1          6.0    59.3%
+  C2OFF3    2000    2000     201778    11910     1103617   153.4   193.7          6.0    56.0%
+  C2ADD3    2000    2000     202026    11910     1117785   165.7   208.5          6.0    60.1%
+  C2EX2     2000    2000     200554    59395     5468246   767.3   820.1         29.9    60.2%
+  wall @ nodes (s): {'A3': [7.2, 11.1, 18.9, 34.4], 'C2SB3': [30.1, 57.0, 107.4, 204.0], 'C2SUM3': [30.8, 57.1, 107.2, 207.7], 'C2OFF3': [26.9, 52.2, 99.3, 193.2], 'C2ADD3': [29.2, 54.3, 106.0, 208.1], 'C2EX2': [107.2, 207.4, 408.6, 819.7]}
+
+== pre-registered decision (primary: LB @ 1000 nodes; bar +0.25 pts, >= 3/4 instances, and > 0 on >= 3/4 at matched ordinary LP work) ==
+  strongest immediate-gain control @ 1000: C2SB3 (37.176)
+  C2ADD3 vs C2SB3: Δ -0.999 (0/4) [-0.95, -0.67, -1.58, -0.80]; matched work Δ -1.042 (0/4) → FAIL
+  C2EX2 vs C2SB3: Δ -0.990 (0/4) [-0.76, -0.84, -1.31, -1.05]; matched work Δ -0.983 (0/4) → FAIL
+  C2SUM3 vs C2SB3: Δ -0.798 (0/4) [-0.77, -0.80, -1.22, -0.40]; matched work Δ -0.841 (0/4) → FAIL
+  C2OFF3 vs C2SB3: Δ -0.470 (0/4) [-0.30, -0.54, -0.87, -0.17]; matched work Δ -0.509 (0/4) → FAIL
+  outcome: C2SB3 → efficient one-step counterfactual prediction and alternative planning objectives
+  (screen, n = 4: needs independent confirmation; wall time is not part of the decision)

@@ -1,0 +1,18 @@
+instances [750050, 750051] (dev, not test), 1,500 nodes, one process, all libraries 1 thread; thread violations other than none: []
+
+== deep-node propagation latency (ms per deep node; timing runs) and identical trees ==
+  P3 copy+G             replay  3.06 | inc32  2.59 | inc16  2.83 | inc32 final LB identical to replay: True
+  P4 pretrained dyn+G   replay 16.06 | inc32  8.10 | inc16  8.47 | inc32 final LB identical to replay: True
+  P5 new transition+G   replay  4.11 | inc32  3.80 | inc16  3.81 | inc32 final LB identical to replay: True
+
+== same tree, both computed (verify runs): per deep node ms, agreement, max |logit diff| ==
+  P3 verify32: replay  2.25 ms, incremental  1.82 ms (0.81x); choice agreement 1.0000 over 2768 nodes; max |logit diff| 0.0000
+  P3 verify16: replay  2.42 ms, incremental  2.00 ms (0.83x); choice agreement 0.9996 over 2768 nodes; max |logit diff| 0.0046
+  P4 verify32: replay 14.15 ms, incremental  5.86 ms (0.41x); choice agreement 1.0000 over 2768 nodes; max |logit diff| 0.0000
+  P4 verify16: replay 14.51 ms, incremental  5.94 ms (0.41x); choice agreement 0.9996 over 2768 nodes; max |logit diff| 0.0036
+  P5 verify32: replay  3.79 ms, incremental  3.21 ms (0.85x); choice agreement 1.0000 over 2768 nodes; max |logit diff| 0.0000
+  P5 verify16: replay  4.42 ms, incremental  3.47 ms (0.79x); choice agreement 0.9989 over 2768 nodes; max |logit diff| 0.0037
+
+== memory (cached corrected states; parents freed after both children) ==
+  inc32: peak cached   360 MB (738 states, 500 KB each); peak RSS  1617 MB vs replay  1151 MB
+  inc16: peak cached   180 MB (738 states, 250 KB each); peak RSS  1360 MB vs replay  1151 MB

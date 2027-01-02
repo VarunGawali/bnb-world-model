@@ -1,0 +1,45 @@
+{
+ "n_train": 1074,
+ "n_val": 377,
+ "n_val_inst": 25,
+ "seeds": 3,
+ "regret": {
+  "copy+x": 1.5748879851286706,
+  "imag+x": 1.6230398526110141,
+  "copy+imag+x": 1.6700240251273635,
+  "copy+copy+x": 1.5942954301437873,
+  "largest_LP": 1.6616660085384454,
+  "head_cc on copy": 1.6655022386842158,
+  "head_cc on imag": 1.6575875466963368,
+  "head_cc on real": 1.6286387477708275
+ },
+ "comparisons": [
+  {
+   "a": "imag+x",
+   "b": "copy+x",
+   "diff_pct": 0.019903164442816364,
+   "better": 13,
+   "worse": 12,
+   "n_inst": 25,
+   "p": 0.7111607789993286
+  },
+  {
+   "a": "copy+imag+x",
+   "b": "copy+copy+x",
+   "diff_pct": 0.042426794699030324,
+   "better": 14,
+   "worse": 11,
+   "n_inst": 25,
+   "p": 0.7711594104766846
+  },
+  {
+   "a": "copy+imag+x",
+   "b": "copy+x",
+   "diff_pct": 0.05235173249592994,
+   "better": 14,
+   "worse": 10,
+   "n_inst": 25,
+   "p": 0.7750969621959847
+  }
+ ]
+}

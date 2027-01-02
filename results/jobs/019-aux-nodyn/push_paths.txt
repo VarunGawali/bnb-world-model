@@ -1,0 +1,1 @@
+checkpoints/v3aux/nodyn/phase4_best.pt

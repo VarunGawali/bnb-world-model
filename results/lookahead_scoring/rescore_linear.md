@@ -1,0 +1,27 @@
+```
+99 easy parents / 20 instances (joint v2); policy regret 19.94
+head calibration vs true per-child log1p(work): rho over all children / within parent
+  S_real  +0.699 / +0.043   (mean pred 2.76, true 2.69)
+  C_real  +0.700 / +0.033   (mean pred 2.89, true 2.69)
+  S_imag  +0.678 / +0.127   (mean pred 2.66, true 2.69)
+  C_imag  +0.687 / +0.132   (mean pred 2.76, true 2.69)
+score                             regret       vs policy [95% CI]        p  rho(-work)
+policy                             19.94   +0.00 [ +0.00,  +0.00]      nan   +0.308 (n=95)
+S_real log-sum (current)           22.03   +2.09 [ -3.76,  +7.55]   0.0204   -0.010 (n=95)
+S_real linear-sum                  24.04   +4.10 [ -1.45, +10.30]  0.00793   -0.026 (n=95)
+S_real linear-sum calibrated       24.04   +4.10 [ -1.34, +10.13]  0.00793   -0.026 (n=95)
+S_real max-child                   19.69   -0.25 [-13.27, +10.82]  0.00685   -0.012 (n=95)
+C_real log-sum (current)           21.98   +2.04 [ -3.57,  +7.70]   0.0249   -0.006 (n=95)
+C_real linear-sum                  24.41   +4.47 [ -1.04, +10.61]  0.00923   -0.020 (n=95)
+C_real linear-sum calibrated       24.41   +4.47 [ -1.09, +10.70]  0.00923   -0.020 (n=95)
+C_real max-child                   19.25   -0.69 [-13.31, +10.55]   0.0122   +0.000 (n=95)
+S_imag log-sum (current)           25.90   +5.96 [ -3.70, +15.10]  0.00863   +0.033 (n=95)
+S_imag linear-sum                  25.99   +6.05 [ -3.47, +15.38]    0.007   +0.029 (n=95)
+S_imag linear-sum calibrated       25.99   +6.05 [ -3.41, +15.01]    0.007   +0.029 (n=95)
+S_imag max-child                   22.72   +2.78 [ -5.54, +10.52]   0.0414   +0.056 (n=95)
+C_imag log-sum (current)           26.42   +6.48 [ -3.25, +15.55]  0.00978   +0.056 (n=95)
+C_imag linear-sum                  25.81   +5.87 [ -3.59, +14.39]  0.00881   +0.063 (n=95)
+C_imag linear-sum calibrated       25.81   +5.87 [ -3.33, +14.25]  0.00881   +0.063 (n=95)
+C_imag max-child                   24.10   +4.16 [ -1.18, +10.43]    0.051   +0.088 (n=95)
+true work (oracle)                  0.00  -19.94 [-32.91,  -8.89] 2.29e-10   +1.000 (n=95)
+```

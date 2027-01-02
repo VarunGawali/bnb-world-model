@@ -1,0 +1,39 @@
+instances 10, segments 40
+
+== Behaviour in the window (mean per segment): expansions / neural / differ-from-PC0 / mean depth / spec LPs ==
+  window 0+64: P0: 64/0/0/d4.3/0 | P1: 64/14/12/d5.0/0 | P3: 64/64/55/d4.9/0 | P4: 64/64/57/d4.9/640 | P5a: 64/64/58/d4.8/0 | P5b: 64/64/58/d4.8/0
+  window 0+256: P0: 256/0/0/d6.3/0 | P1: 256/15/13/d7.5/0 | P3: 256/256/234/d7.3/0 | P4: 256/256/236/d7.3/2560 | P5a: 256/256/239/d7.2/0 | P5b: 256/256/238/d7.2/0
+  window 128+128: P0: 128/0/0/d8.8/0 | P1: 128/0/0/d8.8/0 | P3: 128/128/116/d8.7/0 | P4: 128/128/117/d8.7/1280 | P5a: 128/128/120/d8.8/0 | P5b: 128/128/120/d8.7/0
+  window 500+256: P0: 256/0/0/d11.0/0 | P1: 256/0/0/d11.0/0 | P3: 256/256/232/d11.0/0 | P4: 256/256/234/d11.0/2560 | P5a: 256/256/243/d11.0/0 | P5b: 256/256/242/d11.0/0
+
+== Work ratio to reach base's LB at window end (geo mean over segments; <1 = less work) ==
+  0+64     P0 2.571 P1 1.172 P3 0.992 P4 0.886 P5a 1.253 P5b 1.190  (censored 0)
+  0+256    P0 3.106 P1 1.307 P3 0.908 P4 0.833 P5a 1.192 P5b 1.110  (censored 4)
+  128+128  P0 1.002 P1 1.002 P3 0.984 P4 0.975 P5a 0.987 P5b 0.984  (censored 0)
+  500+256  P0 1.000 P1 1.000 P3 0.997 P4 0.995 P5a 0.995 P5b 0.994  (censored 0)
+  all      P0 1.682 P1 1.113 P3 0.969 P4 0.920 P5a 1.101 P5b 1.066  (censored 4)
+
+== Primary screen ==
+  1. structured best-of-3 {P2,P0,P3} 0.967 vs perturbation best-of-3 {P2,P5a,P5b} 0.989 (struct better on 17, worse 16, p 0.114) -> False
+     best-of-all seven 0.918
+  2. structured winner's LB@1000 vs base: +0.252 pp -> True
+  3. winners over all seven: {'P4': 24, 'P5b': 6, 'P5a': 7, 'P2': 2, 'P3': 1} -> False
+  4. structured winner at matched wall time -1.631 pp, matched iterations +0.146 pp -> False
+  SCREEN PASSED: False
+
+== Per strategy vs base, LB at window end / matched iterations / matched wall / LB@1000 (pp of initial gap) ==
+  P0   lb_end -2.007 (4/23) | lb_iter -1.812 (5/23) | lb_wall -0.099 (22/18) | lb_cap -2.132 (7/24)
+  P1   lb_end -0.491 (4/23) | lb_iter -0.368 (5/23) | lb_wall +1.746 (32/8) | lb_cap -0.609 (7/24)
+  P3   lb_end +0.165 (30/3) | lb_iter +0.143 (26/5) | lb_wall -1.821 (2/37) | lb_cap +0.283 (36/4)
+  P4   lb_end +0.463 (38/0) | lb_iter +0.425 (37/3) | lb_wall -3.378 (0/40) | lb_cap +0.468 (38/2)
+  P5a  lb_end -0.360 (16/21) | lb_iter -0.359 (15/20) | lb_wall -2.423 (1/39) | lb_cap -0.218 (20/20)
+  P5b  lb_end -0.250 (19/20) | lb_iter -0.238 (20/19) | lb_wall -2.261 (1/39) | lb_cap -0.086 (21/19)
+
+== Fixed strategies (whole run): LB@1000, pp of initial gap; wall ==
+  P0   20.777  wall 44 s
+  P1   24.297  wall 49 s
+  P2   25.745  wall 87 s
+  P3   26.901  wall 411 s
+  P5a  25.746  wall 412 s
+  globally best fixed: P3 26.901 | instance-best fixed 26.901 (+0.000)
+  segment-best single switch (LB@1000, mean over segments): 26.230 vs base 25.745

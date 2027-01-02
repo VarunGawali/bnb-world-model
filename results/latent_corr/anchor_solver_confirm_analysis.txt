@@ -1,0 +1,105 @@
+instances [750074, 750075, 750076, 750077, 750078, 750079, 750080, 750081, 750082, 750083]; configurations 6
+thread violations: none; load1 before runs: min 0.85 max 1.08
+certification: LB > incumbent: none; statuses ['timeout']
+
+== PRIMARY: LB at 120 s (% of initial gap) (mean | Δ vs hyb-6 | wins/losses | Wilcoxon p) ==
+  hyb-6  hybrid (v3 ≤ d, PC-0 below)   31.925  Δ   +0.000  (0/0)
+  A-3    fixed-anchor scorer           34.131  Δ   +2.206  (10/0) p 0.002
+  B-3    copy+G (inc)                  33.632  Δ   +1.706  (10/0) p 0.002
+  C-3    pretrained dyn+G (inc)        33.145  Δ   +1.219  (10/0) p 0.002
+  D-3    new transition+G (inc)        33.712  Δ   +1.786  (10/0) p 0.002
+  R-3    random dyn+G (inc)            33.214  Δ   +1.288  (10/0) p 0.002
+
+== LB at 60 s (mean | Δ vs hyb-6 | wins/losses | Wilcoxon p) ==
+  hyb-6  hybrid (v3 ≤ d, PC-0 below)   27.860  Δ   +0.000  (0/0)
+  A-3    fixed-anchor scorer           31.201  Δ   +3.340  (10/0) p 0.002
+  B-3    copy+G (inc)                  30.504  Δ   +2.644  (9/1) p 0.004
+  C-3    pretrained dyn+G (inc)        30.139  Δ   +2.278  (10/0) p 0.002
+  D-3    new transition+G (inc)        30.791  Δ   +2.930  (10/0) p 0.002
+  R-3    random dyn+G (inc)            30.183  Δ   +2.323  (10/0) p 0.002
+
+== LB at 180 s (mean | Δ vs hyb-6 | wins/losses | Wilcoxon p) ==
+  hyb-6  hybrid (v3 ≤ d, PC-0 below)   34.020  Δ   +0.000  (0/0)
+  A-3    fixed-anchor scorer           35.849  Δ   +1.829  (10/0) p 0.002
+  B-3    copy+G (inc)                  35.469  Δ   +1.450  (10/0) p 0.002
+  C-3    pretrained dyn+G (inc)        34.872  Δ   +0.853  (10/0) p 0.002
+  D-3    new transition+G (inc)        35.360  Δ   +1.340  (10/0) p 0.002
+  R-3    random dyn+G (inc)            34.931  Δ   +0.912  (10/0) p 0.002
+
+== LB-time AUC [0, 120 s] (mean | Δ vs hyb-6 | wins/losses | Wilcoxon p) ==
+  hyb-6  hybrid (v3 ≤ d, PC-0 below)   25.534  Δ   +0.000  (0/0)
+  A-3    fixed-anchor scorer           29.295  Δ   +3.761  (10/0) p 0.002
+  B-3    copy+G (inc)                  28.645  Δ   +3.111  (10/0) p 0.002
+  C-3    pretrained dyn+G (inc)        28.314  Δ   +2.780  (10/0) p 0.002
+  D-3    new transition+G (inc)        28.924  Δ   +3.390  (10/0) p 0.002
+  R-3    random dyn+G (inc)            28.418  Δ   +2.884  (10/0) p 0.002
+
+== LB at 500 nodes (mean | Δ vs hyb-6 | wins/losses | Wilcoxon p) ==
+  hyb-6  hybrid (v3 ≤ d, PC-0 below)   24.209  Δ   +0.000  (0/0)
+  A-3    fixed-anchor scorer           24.926  Δ   +0.717  (10/0) p 0.002
+  B-3    copy+G (inc)                  24.929  Δ   +0.720  (10/0) p 0.002
+  C-3    pretrained dyn+G (inc)        24.878  Δ   +0.669  (10/0) p 0.002
+  D-3    new transition+G (inc)        24.936  Δ   +0.727  (10/0) p 0.002
+  R-3    random dyn+G (inc)            25.061  Δ   +0.852  (10/0) p 0.002
+
+== LB at 1000 nodes (mean | Δ vs hyb-6 | wins/losses | Wilcoxon p) ==
+  hyb-6  hybrid (v3 ≤ d, PC-0 below)   26.864  Δ   +0.000  (0/0)
+  A-3    fixed-anchor scorer           28.017  Δ   +1.153  (10/0) p 0.002
+  B-3    copy+G (inc)                  27.950  Δ   +1.086  (10/0) p 0.002
+  C-3    pretrained dyn+G (inc)        27.924  Δ   +1.060  (10/0) p 0.002
+  D-3    new transition+G (inc)        28.048  Δ   +1.184  (10/0) p 0.002
+  R-3    random dyn+G (inc)            28.070  Δ   +1.206  (10/0) p 0.002
+
+== LB at 2000 nodes (mean | Δ vs hyb-6 | wins/losses | Wilcoxon p) ==
+  hyb-6  hybrid (v3 ≤ d, PC-0 below)   29.619  Δ   +0.000  (0/0)
+  A-3    fixed-anchor scorer           30.964  Δ   +1.346  (10/0) p 0.002
+  B-3    copy+G (inc)                  30.957  Δ   +1.338  (10/0) p 0.002
+  C-3    pretrained dyn+G (inc)        30.967  Δ   +1.349  (10/0) p 0.002
+  D-3    new transition+G (inc)        31.036  Δ   +1.417  (10/0) p 0.002
+  R-3    random dyn+G (inc)            31.016  Δ   +1.397  (10/0) p 0.002
+
+== LB at hyb-6's LP iterations at 1,000 nodes (mean | Δ vs hyb-6 | wins/losses | Wilcoxon p) ==
+  hyb-6  hybrid (v3 ≤ d, PC-0 below)   26.864  Δ   +0.000  (0/0)
+  A-3    fixed-anchor scorer           27.920  Δ   +1.057  (10/0) p 0.002
+  B-3    copy+G (inc)                  27.837  Δ   +0.973  (10/0) p 0.002
+  C-3    pretrained dyn+G (inc)        27.829  Δ   +0.965  (10/0) p 0.002
+  D-3    new transition+G (inc)        27.931  Δ   +1.067  (10/0) p 0.002
+  R-3    random dyn+G (inc)            27.968  Δ   +1.104  (10/0) p 0.002
+
+== nodes in 120 s (mean | Δ vs hyb-6 | wins/losses | Wilcoxon p) ==
+  hyb-6  hybrid (v3 ≤ d, PC-0 below)     3489  Δ   +0.000  (0/0)
+  A-3    fixed-anchor scorer             4205  Δ +715.700  (10/0) p 0.002
+  B-3    copy+G (inc)                    3768  Δ +278.700  (8/2) p 0.131
+  C-3    pretrained dyn+G (inc)          3336  Δ -152.900  (4/6) p 0.322
+  D-3    new transition+G (inc)          3754  Δ +264.600  (8/2) p 0.010
+  R-3    random dyn+G (inc)              3334  Δ -154.400  (2/8) p 0.160
+
+== seconds to 2,000 nodes (mean | Δ vs hyb-6 | wins/losses | Wilcoxon p) ==
+  hyb-6  hybrid (v3 ≤ d, PC-0 below)     80.9  Δ   +0.000  (0/0)
+  A-3    fixed-anchor scorer             57.5  Δ  -23.390  (0/10) p 0.002
+  B-3    copy+G (inc)                    67.0  Δ  -13.940  (1/9) p 0.084
+  C-3    pretrained dyn+G (inc)          73.5  Δ   -7.442  (2/8) p 0.010
+  D-3    new transition+G (inc)          64.3  Δ  -16.639  (0/10) p 0.002
+  R-3    random dyn+G (inc)              73.5  Δ   -7.400  (2/8) p 0.010
+
+== cost (means) ==
+  hyb-6  encoder   125 calls  28.7 s | LP 138.7 s | deep path  0.00 ms/deep node | time-to-2,000 vs hyb-6  +0.00 ms/node | cache peak     0 MB | RSS  1510 MB
+  A-3    encoder    15 calls   3.3 s | LP 152.2 s | deep path  1.15 ms/deep node | time-to-2,000 vs hyb-6 -11.69 ms/node | cache peak     0 MB | RSS  1804 MB
+  B-3    encoder    15 calls   3.4 s | LP 145.7 s | deep path  2.50 ms/deep node | time-to-2,000 vs hyb-6  -6.97 ms/node | cache peak  1425 MB | RSS  3688 MB
+  C-3    encoder    15 calls   3.4 s | LP 124.6 s | deep path  7.52 ms/deep node | time-to-2,000 vs hyb-6  -3.72 ms/node | cache peak  1234 MB | RSS  3422 MB
+  D-3    encoder    15 calls   3.4 s | LP 138.3 s | deep path  4.00 ms/deep node | time-to-2,000 vs hyb-6  -8.32 ms/node | cache peak  1356 MB | RSS  3613 MB
+  R-3    encoder    15 calls   3.2 s | LP 124.1 s | deep path  7.61 ms/deep node | time-to-2,000 vs hyb-6  -3.70 ms/node | cache peak  1232 MB | RSS  3445 MB
+
+== pilot selection (pre-registered) ==
+  practical configuration: A-3 (34.131 vs hyb-6 31.925); beats hyb-6 on the pilot mean
+  attribution depth (best C): d = 3: C − B -0.487 (2/8), C − D -0.567 (0/10), C − R -0.069 (5/5), C − A -0.987 (0/10)
+
+== confirmation claims (pre-registered) ==
+  practical: A-3 − hyb-6 +2.206 (10/0) p 0.0020 → PASS (needs mean > 0, ≥ 7/10, p < 0.05)
+  world model: C-3 − B-3 -0.487 (2/8) p 0.0137 → fail (needs mean > 0, ≥ 8/10)
+  world model: C-3 − D-3 -0.567 (0/10) p 0.0020 → fail (needs mean > 0, ≥ 8/10)
+  world model: C-3 − R-3 -0.069 (5/5) p 0.6953 → fail (needs mean > 0, ≥ 8/10)
+  matched nodes 500: C-3 − B-3 -0.051 (3/7) p 0.2754 → C < B
+  matched nodes 1000: C-3 − B-3 -0.026 (5/5) p 1.0000 → C < B
+  matched nodes 2000: C-3 − B-3 +0.011 (5/5) p 0.6250 → C ≥ B
+  world-model claim: NOT established

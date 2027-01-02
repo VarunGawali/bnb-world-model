@@ -1,0 +1,133 @@
+{
+  "args": {
+    "tier": "medium",
+    "seeds": [
+      0,
+      2,
+      3
+    ],
+    "n_instances": 5,
+    "first_instance": 0,
+    "group": "branching",
+    "rows_include": null,
+    "rows": "/media/capslab/25328c40-6967-4f83-80f4-e20c510e0a63/varun/cutworld/configs/benchmark_rows.yaml",
+    "time_limit": 300.0,
+    "node_limit": 100000,
+    "checkpoint": "checkpoints/v3/joint/phase4_best.pt",
+    "device": "cuda",
+    "workers": 4,
+    "reference": null,
+    "save_solutions": false,
+    "out": "results/v3_branching/medium.jsonl",
+    "dry_run": false
+  },
+  "provenance": {
+    "commit": "6a6e31e333e17868619fb163a8a0ddb652336328",
+    "dirty": false,
+    "python": "3.13.14",
+    "platform": "Linux-6.17.0-35-generic-x86_64-with-glibc2.39",
+    "cpu": "x86_64",
+    "n_cpu": 20,
+    "numpy": "2.5.1",
+    "torch": "2.13.0+cu130",
+    "highspy": "installed",
+    "pyscipopt": "6.2.1",
+    "gpu": "Quadro RTX 5000"
+  },
+  "rows": {
+    "mf_true": [
+      "classical",
+      {
+        "sb_init": 0,
+        "eta": 99,
+        "branch_rule": "mf"
+      }
+    ],
+    "pc0": [
+      "classical",
+      {
+        "sb_init": 0,
+        "eta": 99
+      }
+    ],
+    "sb4": [
+      "classical",
+      {
+        "sb_init": 4,
+        "eta": 4
+      }
+    ],
+    "paper_policy": [
+      "neural",
+      {
+        "exact": true,
+        "node_selection": "bound",
+        "primal_heuristic": true,
+        "primal_heuristic_every": 50,
+        "ors_cascade": false,
+        "katz_weight": 0.0,
+        "cut_pool_max": 200,
+        "cut_budget_cap": 200,
+        "branch_mode": "policy",
+        "cut_mode": "none",
+        "size_weight": 0.0,
+        "ctg_weight": 0.0,
+        "lookahead_k": 5
+      }
+    ],
+    "hybrid_d0": [
+      "neural",
+      {
+        "exact": true,
+        "node_selection": "bound",
+        "primal_heuristic": true,
+        "primal_heuristic_every": 50,
+        "ors_cascade": false,
+        "katz_weight": 0.0,
+        "cut_pool_max": 200,
+        "cut_budget_cap": 200,
+        "branch_mode": "hybrid",
+        "neural_max_depth": 0,
+        "cut_mode": "none",
+        "size_weight": 0.0,
+        "ctg_weight": 0.0
+      }
+    ],
+    "hybrid_d3": [
+      "neural",
+      {
+        "exact": true,
+        "node_selection": "bound",
+        "primal_heuristic": true,
+        "primal_heuristic_every": 50,
+        "ors_cascade": false,
+        "katz_weight": 0.0,
+        "cut_pool_max": 200,
+        "cut_budget_cap": 200,
+        "branch_mode": "hybrid",
+        "neural_max_depth": 3,
+        "cut_mode": "none",
+        "size_weight": 0.0,
+        "ctg_weight": 0.0
+      }
+    ],
+    "hybrid_d6": [
+      "neural",
+      {
+        "exact": true,
+        "node_selection": "bound",
+        "primal_heuristic": true,
+        "primal_heuristic_every": 50,
+        "ors_cascade": false,
+        "katz_weight": 0.0,
+        "cut_pool_max": 200,
+        "cut_budget_cap": 200,
+        "branch_mode": "hybrid",
+        "neural_max_depth": 6,
+        "cut_mode": "none",
+        "size_weight": 0.0,
+        "ctg_weight": 0.0
+      }
+    ]
+  }
+}

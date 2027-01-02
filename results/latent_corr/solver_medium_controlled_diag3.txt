@@ -1,0 +1,91 @@
+complete instances 3 [750061, 750062, 750063]; hash overlap with fit/val/dev: 0
+load1 before runs: 1.01, 1.00, 1.00, 1.00, 1.20, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.04
+arm order: 750061: P5 P0 P2 P4 P3; 750062: P2 P0 P4 P5 P3; 750063: P4 P0 P2 P3 P5
+certification: LB > incumbent: none; statuses ['timeout']
+determinism vs registered run (LB by node count ≤ 2000): mismatches none
+
+== PRIMARY: LB at 120 s wall (% of initial gap) (mean, Δ vs hybrid, wins/losses, Wilcoxon p) ==
+  P0 hybrid (PC-0 below 6)   31.725  Δ +0.000  (0/0)  p nan
+  P2 anchor direct scorer    32.480  Δ +0.755  (3/0)  p 0.250
+  P3 recursive copy+G        32.197  Δ +0.473  (3/0)  p 0.250
+  P4 pretrained dyn+G        30.634  Δ -1.090  (0/3)  p 0.250
+  P5 new transition+G        32.090  Δ +0.366  (2/1)  p 0.500
+
+== LB at 60 s (mean, Δ vs hybrid, wins/losses, Wilcoxon p) ==
+  P0 hybrid (PC-0 below 6)   27.186  Δ +0.000  (0/0)  p nan
+  P2 anchor direct scorer    27.047  Δ -0.139  (1/2)  p 1.000
+  P3 recursive copy+G        26.813  Δ -0.373  (1/2)  p 0.750
+  P4 pretrained dyn+G        26.260  Δ -0.926  (1/2)  p 0.500
+  P5 new transition+G        27.424  Δ +0.238  (3/0)  p 0.250
+
+== LB at 180 s (mean, Δ vs hybrid, wins/losses, Wilcoxon p) ==
+  P0 hybrid (PC-0 below 6)   33.774  Δ +0.000  (0/0)  p nan
+  P2 anchor direct scorer    34.925  Δ +1.152  (3/0)  p 0.250
+  P3 recursive copy+G        34.496  Δ +0.723  (3/0)  p 0.250
+  P4 pretrained dyn+G        32.932  Δ -0.841  (0/3)  p 0.250
+  P5 new transition+G        34.271  Δ +0.497  (3/0)  p 0.250
+
+== LB-time AUC over [0, 120 s] (mean, Δ vs hybrid, wins/losses, Wilcoxon p) ==
+  P0 hybrid (PC-0 below 6)   24.521  Δ +0.000  (0/0)  p nan
+  P2 anchor direct scorer    24.448  Δ -0.072  (1/2)  p 1.000
+  P3 recursive copy+G        24.248  Δ -0.273  (1/2)  p 0.750
+  P4 pretrained dyn+G        23.727  Δ -0.794  (1/2)  p 0.500
+  P5 new transition+G        24.657  Δ +0.136  (2/1)  p 0.750
+
+== LB at 500 nodes (mean, Δ vs hybrid, wins/losses, Wilcoxon p) ==
+  P0 hybrid (PC-0 below 6)   24.318  Δ +0.000  (0/0)  p nan
+  P2 anchor direct scorer    25.107  Δ +0.789  (3/0)  p 0.250
+  P3 recursive copy+G        25.128  Δ +0.810  (3/0)  p 0.250
+  P4 pretrained dyn+G        25.036  Δ +0.719  (3/0)  p 0.250
+  P5 new transition+G        25.142  Δ +0.824  (3/0)  p 0.250
+
+== LB at 1000 nodes (mean, Δ vs hybrid, wins/losses, Wilcoxon p) ==
+  P0 hybrid (PC-0 below 6)   27.111  Δ +0.000  (0/0)  p nan
+  P2 anchor direct scorer    28.089  Δ +0.979  (3/0)  p 0.250
+  P3 recursive copy+G        28.104  Δ +0.993  (3/0)  p 0.250
+  P4 pretrained dyn+G        28.057  Δ +0.946  (3/0)  p 0.250
+  P5 new transition+G        28.200  Δ +1.089  (3/0)  p 0.250
+
+== LB at 2000 nodes (mean, Δ vs hybrid, wins/losses, Wilcoxon p) ==
+  P0 hybrid (PC-0 below 6)   30.156  Δ +0.000  (0/0)  p nan
+  P2 anchor direct scorer    31.135  Δ +0.979  (3/0)  p 0.250
+  P3 recursive copy+G        31.122  Δ +0.966  (3/0)  p 0.250
+  P4 pretrained dyn+G        31.103  Δ +0.947  (3/0)  p 0.250
+  P5 new transition+G        31.192  Δ +1.037  (3/0)  p 0.250
+
+== nodes in 120 s (mean, Δ vs hybrid, wins/losses, Wilcoxon p) ==
+  P0 hybrid (PC-0 below 6)  2993.667  Δ +0.000  (0/0)  p nan
+  P2 anchor direct scorer   2739.333  Δ -254.333  (1/2)  p 0.500
+  P3 recursive copy+G       2550.333  Δ -443.333  (1/2)  p 0.500
+  P4 pretrained dyn+G       1804.000  Δ -1189.667  (0/3)  p 0.250
+  P5 new transition+G       2455.333  Δ -538.333  (0/3)  p 0.250
+
+== seconds to 2,000 nodes (mean, Δ vs hybrid, wins/losses, Wilcoxon p) ==
+  P0 hybrid (PC-0 below 6)   91.468  Δ +0.000  (0/0)  p nan
+  P2 anchor direct scorer    98.866  Δ +7.398  (2/1)  p 0.500
+  P3 recursive copy+G       102.529  Δ +11.061  (2/1)  p 0.500
+  P4 pretrained dyn+G       129.038  Δ +37.570  (3/0)  p 0.250
+  P5 new transition+G       103.037  Δ +11.569  (3/0)  p 0.250
+
+== Attribution at 120 s (P4 − other; wins/losses; rule needs mean > 0 and ≥ 8/10) ==
+  P4 − P3: -1.563 (0/3)
+  P4 − P5: -1.456 (0/3)
+  P4 − P2: -1.845 (0/3)
+
+== Practical rule: P2 − P0 at 120 s +0.755, 3/3, p 0.250 (rule: mean > 0, ≥ 7/10, p < 0.05)
+
+== Profile over the whole run (mean seconds per run; ms per node / per deep node) ==
+  P0 hybrid (PC-0 below 6)  wall 180.6 s, CPU 180.4 s, nodes   4874, deep nodes      1, encoder calls  125, peak RSS  1431 MB
+      encoder  34.5 s ( 276 ms/call) | LP 132.6 s (27.2 ms/node) | PC-0 0.98 s | rest of solver  12.5 s ( 2.6 ms/node)
+  P2 anchor direct scorer   wall 180.7 s, CPU 180.5 s, nodes   4763, deep nodes   4638, encoder calls  125, peak RSS  1625 MB
+      encoder  37.4 s ( 299 ms/call) | LP 121.1 s (25.4 ms/node) | PC-0 0.00 s | rest of solver  13.3 s ( 2.8 ms/node)
+      deep-node path per deep node (ms): obs_deep 0.41, zeros_deep 0.19, path 0.28, tokens 0.00, feat 0.13, infer 0.48 | total 1.50 | leafprob 0.41 ms/node | shallow obs 0.06 s
+  P3 recursive copy+G       wall 180.8 s, CPU 180.5 s, nodes   4319, deep nodes   4194, encoder calls  125, peak RSS  1565 MB
+      encoder  36.5 s ( 292 ms/call) | LP 116.5 s (27.0 ms/node) | PC-0 0.00 s | rest of solver  12.4 s ( 2.9 ms/node)
+      deep-node path per deep node (ms): obs_deep 0.39, zeros_deep 0.17, path 0.27, tokens 0.00, feat 0.48, infer 1.95 | total 3.26 | leafprob 0.39 ms/node | shallow obs 0.06 s
+  P4 pretrained dyn+G       wall 180.6 s, CPU 180.4 s, nodes   3061, deep nodes   2937, encoder calls  124, peak RSS  1360 MB
+      encoder  35.2 s ( 283 ms/call) | LP  83.2 s (27.2 ms/node) | PC-0 0.00 s | rest of solver   9.0 s ( 2.9 ms/node)
+      deep-node path per deep node (ms): obs_deep 0.40, zeros_deep 0.17, path 0.28, tokens 0.15, feat 0.79, infer 15.95 | total 17.74 | leafprob 0.36 ms/node | shallow obs 0.06 s
+  P5 new transition+G       wall 180.6 s, CPU 180.3 s, nodes   4044, deep nodes   3919, encoder calls  125, peak RSS  1515 MB
+      encoder  34.9 s ( 279 ms/call) | LP 112.2 s (27.7 ms/node) | PC-0 0.00 s | rest of solver  11.8 s ( 2.9 ms/node)
+      deep-node path per deep node (ms): obs_deep 0.40, zeros_deep 0.17, path 0.28, tokens 0.00, feat 0.61, infer 3.67 | total 5.13 | leafprob 0.39 ms/node | shallow obs 0.05 s

@@ -1,0 +1,27 @@
+Stage 5 — offline results (report 1645-1649, exploratory; unit = instance; 3-seed means)
+
+EW     unrestricted recovery  21.1% | thresholded net +0.0394 (recovery 21.4%, cov 0.35) | 1a 0.2127 | 1b 0.0560 | turnover MAE 4.238 | rem share 0.149
+        taus +0.015, +0.012, +0.034 | per-instance thr net +0.0174 +0.0466 +0.0360 +0.0530 +0.0438
+EWagg  unrestricted recovery  20.5% | thresholded net +0.0381 (recovery 20.7%, cov 0.35) | 1a 0.2120 | 1b 0.0556 | turnover MAE 4.236 | rem share 0.194
+        taus +0.026, +0.023, +0.025 | per-instance thr net +0.0159 +0.0456 +0.0349 +0.0515 +0.0427
+DP     unrestricted recovery  44.4% | thresholded net +0.0814 (recovery 44.6%, cov 0.42) | 1a 0.1901 | 1b 0.0506 | turnover MAE 4.078
+        taus +0.028, +0.008, +0.002 | per-instance thr net +0.0655 +0.0859 +0.0682 +0.1039 +0.0835
+
+== Claim 1 (EW vs DP) ==
+  1a down-child centred log-gain RMSE: EW 0.2127 vs DP 0.1901 (-11.9%), EW lower on 0/5 -> FAIL
+  1b down-child global component MAE: EW 0.0560 vs DP 0.0506 (-10.7%), EW lower on 0/5 -> FAIL
+  1c turnover probe (reported separately): EW 4.238 vs DP 4.078 (-3.9%), lower on 0/5 -> FAIL
+  claim 1 (1a and 1b): FAIL
+
+== Claim 2 offline (thresholded net; EW vs DP) ==
+  EW +0.0394 vs DP +0.0814; EW − DP -0.0421 (need >= 0.0081); EW > DP on 0/5 -> FAIL
+  EW vs EW-agg (entity labels): +0.0394 vs +0.0381; EW better on 5/5
+
+== Transition ablation (diagnostic; EW) ==
+  normal   unrestricted recovery  21.1%  1a 0.2127  1b 0.0560
+  shuffle  unrestricted recovery -88.5%  1a 0.7434  1b 0.1119
+  parent   unrestricted recovery -36.1%  1a 0.3248  1b 5.8686
+
+Residual scalar share of ĝ↓ (EW): 0.149 (flag if > 0.5)
+
+Decision: claim 1 fail, claim 2 offline fail -> STOP (no solver runs per stop rules)

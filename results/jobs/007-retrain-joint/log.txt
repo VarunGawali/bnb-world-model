@@ -1,0 +1,34 @@
+== plan: joint Phase 4 on easy+medium, <= 10 epochs, patience 3,
+   batch 16, dynamics paths <= 8 -> checkpoints/retrain_v2/joint; then encoder/dynamics alignment check
+cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead
+== training exit 0 after 377 min
+Found 2451 trajectory files for TransitionDataset (from 2 dir(s))
+[Phase4] joint with dynamics loss; trainable params 1,494,406
+[Phase4] Epoch 01 | TotalLoss=2.1282 | ValAcc=0.347
+  Saved best Phase 4 model
+[Phase4] Epoch 02 | TotalLoss=1.3654 | ValAcc=0.367
+  Saved best Phase 4 model
+[Phase4] Epoch 03 | TotalLoss=1.3154 | ValAcc=0.380
+  Saved best Phase 4 model
+[Phase4] Epoch 04 | TotalLoss=1.2906 | ValAcc=0.384
+  Saved best Phase 4 model
+[Phase4] Epoch 05 | TotalLoss=1.2744 | ValAcc=0.387
+  Saved best Phase 4 model
+[Phase4] Epoch 06 | TotalLoss=1.2633 | ValAcc=0.390
+  Saved best Phase 4 model
+[Phase4] Epoch 07 | TotalLoss=1.2544 | ValAcc=0.392
+  Saved best Phase 4 model
+[Phase4] Epoch 08 | TotalLoss=1.2483 | ValAcc=0.391
+[Phase4] Epoch 09 | TotalLoss=1.2433 | ValAcc=0.395
+  Saved best Phase 4 model
+[Phase4] Epoch 10 | TotalLoss=1.2404 | ValAcc=0.396
+  Saved best Phase 4 model
+total 59660
+-rw-rw-r-- 1 capslab capslab 17588435 Dec 11 22:58 phase3_best.pt
+-rw-rw-r-- 1 capslab capslab 21747153 Dec 12 05:15 phase4_best.pt
+-rw-rw-r-- 1 capslab capslab 21747668 Dec 12 05:15 phase4_final.pt
+== alignment check on held-out easy+medium paths
+checkpoints/highs_retrain/phase3_best.pt: L_dyn mean 21.5442 median 21.5783 (n=300) | rel change enc 0.0000 dyn 0.0000 policy 0.0000
+checkpoints/retrain_v2/joint/phase4_best.pt: L_dyn mean 0.0345 median 0.0181 (n=300) | rel change enc 0.0941 dyn 0.2383 policy 0.1665
+checkpoints/highs_retrain/phase4_final.pt: L_dyn mean 19.7891 median 19.7779 (n=300) | rel change enc 0.1383 dyn 0.0878 policy 0.1217
+checkpoints/retrain_v2/heads/phase4_best.pt: L_dyn mean 21.5442 median 21.5783 (n=300) | rel change enc 0.0000 dyn 0.0000 policy 0.1462

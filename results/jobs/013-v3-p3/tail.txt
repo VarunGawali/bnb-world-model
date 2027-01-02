@@ -1,0 +1,20 @@
+/s]
+                                                          
+[Phase3] Epoch 16 | TrainLoss=0.0344 | ValLoss=0.0456
+  Early stop at epoch 16 (no val improvement for 12 epochs)
+
+[Phase3] k-step rollout drift (free-running):
+  depth |  latent_mse |  bound_mae |   n
+      1 |     0.00365 |    0.07640 | 2899
+      2 |     0.00491 |    0.08966 | 2896
+      3 |     0.00637 |    0.11780 | 2885
+      4 |     0.00812 |    0.13963 | 2816
+      5 |     0.00918 |    0.15753 | 2646
+      6 |     0.01113 |    0.16809 | 2304
+      7 |     0.01281 |    0.17351 | 1805
+      8 |     0.01588 |    0.17732 | 1292
+  saved -> checkpoints/v3/phase3_rollout_diag.json
+[Phase 3] Done. Best checkpoint: phase3_best.pt
+
+All selected phases complete.
+Checkpoints saved to: checkpoints/v3
