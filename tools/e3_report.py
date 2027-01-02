@@ -12,6 +12,20 @@ import numpy as np
 from tools.stage1_analyze import at_node, at_iters
 
 ARMS = ("none", "full", "hind", "viol", "eff", "effpar", "rand")
+E31 = ("none", "effpar", "effpar_hidden", "hind", "hind_hidden")
+
+
+def diag_off(r, t):
+    """E3.1: diagnostic visible-encoding time spent before solver time t (subtracted from the hidden arm's clock)."""
+    return sum(e["dt"] for e in (r.get("e31") or []) if e["t_rel"] < t)
+
+
+def lb_at_time_adj(r, T, offset):
+    best = None
+    for row in r["log"]:
+        if row[5] - diag_off(r, row[5]) + offset <= T and row[1] is not None:
+            best = row[1]
+    return best if best is not None else r["log"][0][1]
 
 
 def lb_at_time(log, T, offset=0.0):
@@ -75,6 +89,37 @@ def main():
               f"eqTime {dt.mean():+7.3f} ({(dt > 0).sum()}/{(dt < 0).sum()})" + (f"  eqTime charged {dtc.mean():+7.3f}" if a == "hind" else "") +
               f"  -> fixed-node {'PASS' if fx else 'fail'}, equal-time {'PASS' if eq else 'fail'}")
         P("")
+    # ---------------- E3.1 encoder isolation
+    P("\n######## E3.1 — encoder isolation (hidden arms: LP gets cuts, encoder does not) ########")
+    for tier in ("medium", "hard"):
+        keys = sorted(k for k in R if k[0] == tier and all(a in R[k] for a in E31))
+        if not keys:
+            continue
+        cps = [250, 500, 1000] + ([2000] if tier == "medium" else [])
+        P(f"== {tier}: {len(keys)} instances ==")
+        G = {}
+        for k in keys:
+            p = P_[k]; L0 = p["L0"]
+            objs = [R[k][a]["obj"] for a in R[k] if R[k][a]["obj"] is not None] + ([CG[k]["U"]] if k in CG and CG[k]["U"] else [])
+            U = min(objs); gc = lambda lb: 100 * (lb - L0) / (U - L0)
+            Teq = R[k]["none"]["log"][-1][5]
+            G[k] = {a: dict(nodes={c: gc(at_node(R[k][a]["log"], c)[1]) for c in cps},
+                            teq=gc(lb_at_time_adj(R[k][a], Teq, p["gen_s"] if a != "none" else 0.0)),
+                            enc=R[k][a]["encode_time"] - R[k][a]["prof"].get("e31_diag", 0.0), lp=R[k][a]["lp_time"]) for a in E31}
+        P(f"  {'arm':14s} " + " ".join(f"{'@' + str(c):>8s}" for c in cps) + f" {'eqTime':>8s} {'enc s':>6s} {'LP s':>6s}")
+        for a in E31:
+            P(f"  {a:14s} " + " ".join(f"{np.mean([G[k][a]['nodes'][c] for k in keys]):8.3f}" for c in cps) +
+              f" {np.mean([G[k][a]['teq'] for k in keys]):8.3f} {np.mean([G[k][a]['enc'] for k in keys]):6.1f} {np.mean([G[k][a]['lp'] for k in keys]):6.1f}")
+        for a in E31[1:]:
+            d1 = np.array([G[k][a]["nodes"][1000] - G[k]["none"]["nodes"][1000] for k in keys])
+            dt = np.array([G[k][a]["teq"] - G[k]["none"]["teq"] for k in keys])
+            P(f"    {a:14s} vs none: @1000 {d1.mean():+7.3f} ({(d1 > 0).sum()}/{(d1 < 0).sum()})  eqTime {dt.mean():+7.3f} ({(dt > 0).sum()}/{(dt < 0).sum()})")
+        for a in ("effpar_hidden", "hind_hidden"):
+            E = [e for k in keys for e in (R[k][a].get("e31") or [])]
+            if E:
+                P(f"    {a}: encoder calls {len(E)}; visible vs hidden on identical LP states: cos z {np.mean([e['cos_z'] for e in E]):.3f}, "
+                  f"cos h {np.mean([e['cos_h'] for e in E]):.3f}, policy top-1 agreement {np.mean([e['agree'] for e in E if 'agree' in e]):.3f}, "
+                  f"max |Δlogit| {np.mean([e['dlogit'] for e in E if 'dlogit' in e]):.2f}")
     Path("results/interventions/e3_report.txt").write_text("\n".join(lines) + "\n")
 
 

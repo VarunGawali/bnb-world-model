@@ -222,3 +222,37 @@ E3.
 | hidden arms improve equal-time progress (mean > 0, ≥ 4/5) | reopen learned cut intervention |
 
 World-model attribution would still need a separate matched experiment.
+
+### E3.1 result (2027-01-02)
+
+20 new runs (hidden arms), with the E3 runs reused. Source:
+`results/interventions/e3_report.txt` (E3.1 section). The diagnostic
+visible-encoding time is subtracted from the hidden arms' clocks.
+
+| Δ vs no cuts | Medium @1,000 | Medium equal time | Hard @1,000 | Hard equal time |
+|---|---|---|---|---|
+| effpar (1 cut, visible) | −0.07 (2/3) | −0.43 (2/3) | **−0.47 (0/5)** | −0.57 (0/5) |
+| **effpar_hidden** | +0.01 (1/0) | −0.59 (1/3) | **−0.03 (3/2)** | −0.23 (2/3) |
+| hind (12–24 cuts, visible) | −0.04 (2/3) | −0.95 (0/5) | **−0.52 (0/5)** | −0.92 (0/5) |
+| **hind_hidden** | +0.01 (2/1) | −1.02 (0/5) | **−0.02 (3/2)** | −0.45 (1/4) |
+
+**Same LP state, encoder with vs without cut rows** (75 encoder calls per
+arm and tier):
+
+| | Medium, 1 cut | Medium, hind | Hard, 1 cut | Hard, hind |
+|---|---|---|---|---|
+| cosine of z | 0.89 | 0.72 | 0.92 | 0.77 |
+| cosine of h | 0.75 | 0.58 | 0.86 | 0.72 |
+| **A-3 top-1 agreement** | **40%** | **47%** | **55%** | **40%** |
+
+**Reading:** per the pre-registered table, **hiding the cuts restores
+baseline performance → encoder interference is plausible, but there is no
+demonstrated cut benefit.**
+- The hard-tier losses from visible cuts disappear when the encoder does
+  not see them.
+- Visible cut rows change A-3's choice on 45–60% of encoder calls.
+- Cuts still lose at equal time, through LP cost. Fixed-node gains are
+  about 0.
+- Parity cuts stay deprioritised.
+- A cut-aware, graph-changing representation is a **future-work**
+  direction, not supported by a measured benefit here.

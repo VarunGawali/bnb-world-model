@@ -34,3 +34,31 @@ E3 — root parity cuts in A-3 + diving (development screen, n = 5 per tier). Ga
     effpar  @1000  -0.467 (0/5)  matchLP  -0.495 (0/5)  eqTime  -0.571 (0/5)  -> fixed-node fail, equal-time fail
     rand    @1000  -0.376 (1/4)  matchLP  -0.377 (1/4)  eqTime  -0.990 (0/5)  -> fixed-node fail, equal-time fail
 
+
+######## E3.1 — encoder isolation (hidden arms: LP gets cuts, encoder does not) ########
+== medium: 5 instances ==
+  arm                @250     @500    @1000    @2000   eqTime  enc s   LP s
+  none             30.439   34.794   39.331   43.705   43.705    3.9   25.8
+  effpar           30.300   34.844   39.257   43.573   43.272    4.3   26.2
+  effpar_hidden    30.474   34.811   39.340   43.706   43.120    4.1   27.6
+  hind             30.455   34.889   39.295   43.557   42.758    5.5   28.0
+  hind_hidden      30.474   34.811   39.340   43.706   42.687    4.0   31.4
+    effpar         vs none: @1000  -0.073 (2/3)  eqTime  -0.434 (2/3)
+    effpar_hidden  vs none: @1000  +0.009 (1/0)  eqTime  -0.586 (1/3)
+    hind           vs none: @1000  -0.035 (2/3)  eqTime  -0.948 (0/5)
+    hind_hidden    vs none: @1000  +0.009 (2/1)  eqTime  -1.019 (0/5)
+    effpar_hidden: encoder calls 75; visible vs hidden on identical LP states: cos z 0.894, cos h 0.753, policy top-1 agreement 0.400, max |Δlogit| 4.18
+    hind_hidden: encoder calls 75; visible vs hidden on identical LP states: cos z 0.719, cos h 0.581, policy top-1 agreement 0.467, max |Δlogit| 3.46
+== hard: 5 instances ==
+  arm                @250     @500    @1000   eqTime  enc s   LP s
+  none             13.835   15.811   17.803   17.803   12.5   91.8
+  effpar           13.415   15.373   17.335   17.231   12.9   87.5
+  effpar_hidden    13.816   15.810   17.772   17.576   13.8   86.9
+  hind             13.344   15.341   17.286   16.880   17.0   96.3
+  hind_hidden      13.821   15.813   17.779   17.352   14.3  100.6
+    effpar         vs none: @1000  -0.467 (0/5)  eqTime  -0.571 (0/5)
+    effpar_hidden  vs none: @1000  -0.031 (3/2)  eqTime  -0.227 (2/3)
+    hind           vs none: @1000  -0.517 (0/5)  eqTime  -0.922 (0/5)
+    hind_hidden    vs none: @1000  -0.023 (3/2)  eqTime  -0.451 (1/4)
+    effpar_hidden: encoder calls 75; visible vs hidden on identical LP states: cos z 0.918, cos h 0.861, policy top-1 agreement 0.547, max |Δlogit| 3.58
+    hind_hidden: encoder calls 75; visible vs hidden on identical LP states: cos z 0.768, cos h 0.724, policy top-1 agreement 0.400, max |Δlogit| 4.79
