@@ -2673,3 +2673,15 @@ checkpoint; check licence, generator and CPU feasibility); release checkpoint
 - 2027-01-01 — [Intervention research and designs](research/intervention-design.md). Exploratory HiGHS screens on five medium and five hard development roots. Four split-cut rounds lost to four best-bound expansions on 10/10. Restricted uniform q=3–5 subsets found no violations. An oracle 32-pivot basis saved time before acquisition cost, but reverting one balanced pair lost 3.64 ms on hard on average. No training or production changes. Next gates are nonuniform CG feasibility and realistic deep-node basis costs.
 
 - 2027-01-01 — [Path E parity inference](research/path-e-inference.md). Keep E open. Correction to the interpretation of the CG screen: hard roots do have zero-half violations ≥0.498. The earlier ~0.004 was a mean over best found violations. On the same ten development roots, slack-ordered parity elimination met a violation upper bound on 9/10 within 1e−6. Five original-row rounds with heuristics closed 1.388% / 0.326% (medium / hard). First parity pool dual support preserved its full bound with 14.2 / 21.0 cuts on average. Hindsight only. Next check is whether compressed subsets pay in real search before training. No production changes.
+
+### DP runtime follow-up — implementation ready, frozen replay pending
+
+Added opt-in DPfast and DPcheck in the controlled harness. 200 paired
+real child LP states with synthetic weights and scorer inputs gave
+1.19 → 0.41 ms for features, head and choice, with all choices identical.
+Nine kernel tests pass. Old logs still average −0.204 points even crediting
+all reranking time in advance within recorded trajectories. Seed 750504
+dominates the LP-time difference. See docs/research/dp-fast.md and
+tools/check_dp_fast.sh. The four untracked DP/A-3 artifacts are absent in
+this checkout. No trained-policy timing, change to A3dive or new evidence
+of independent world-model benefit. Project remains open.

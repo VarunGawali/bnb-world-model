@@ -67,42 +67,56 @@ def gains(P, inp, rows_f, rmask, y, inc, cols_f, absr):
     pr = np.concatenate([(hr * y[..., None]).sum(1), hr.sum(1) / n, (hr * inc[..., None]).sum(1)], -1)
     hc = relu(cols_f @ W["ct.0.weight"].T + W["ct.0.bias"])
     pc = np.concatenate([(hc * absr[..., None]).sum(1), hc.mean(1)], -1)
-    h = relu(np.concatenate([inp, pr, pc], -1) @ W["body.0.weight"].T + W["body.0.bias"])
+    return _head(P, np.concatenate([inp, pr, pc], -1))
+
+
+def _head(P, features, audit=None):
+    W = P["sd"]
+    relu = lambda z: np.maximum(z, 0.0)
+    h = relu(features @ W["body.0.weight"].T + W["body.0.bias"])
     h = relu(h @ W["body.2.weight"].T + W["body.2.bias"])
     o = h @ W["head.weight"].T + W["head.bias"]
     m, a = o[:, 0], o[:, 1]
-    return np.maximum(np.exp(np.stack([m - a, m + a], 1)) - EPS, 0.0)
+    g = np.maximum(np.exp(np.stack([m - a, m + a], 1)) - EPS, 0.0)
+    if audit is not None:
+        # Keep m, the solver's offset, floor and threshold. Zero only the
+        # directional contrast. This shadow decision never changes the tree.
+        symmetric = np.maximum(np.exp(m) - EPS, 0.0)
+        changed = _choice(P, g) != _choice(P, np.column_stack([symmetric, symmetric]))
+        audit["rerank_asym_flips"] = audit.get("rerank_asym_flips", 0) + int(changed)
+    return g
 
 
-def rerank(self, node, lp, frac_idx, default_var, hold):
-    """Called from latent_prop_solver's S._shallow_rerank for shallow_rerank = 'dp'."""
+def _cache(A, b, cost, P, backend):
     from bnb_wm.struct_features import StructCache
-    t0 = time.perf_counter()
-    P = load(); nz = P["nz"]
-    F = np.asarray(frac_idx, dtype=np.int64)
-    lg = self._last_policy_scores[F].numpy()
-    order = np.argsort(-lg, kind="stable")[:3]
-    top = F[order]
-    assert int(top[0]) == int(default_var)
-    d = self._diag
-    if getattr(self, "_dp_cache", None) is None:
-        import scipy.sparse as sp
-        tc = time.perf_counter()
-        A = self._A
-        self._dp_cache = dict(sc=StructCache(A, self._b), Acsr=sp.csr_matrix(A), AT=sp.csr_matrix(A.T),
-                              Acsc=sp.csc_matrix(A), deg=np.asarray(A.sum(1)).ravel().astype(float))
-        d["dp_cache_time"] = time.perf_counter() - tc
-    C = self._dp_cache
-    sol = lp.sol
-    S24 = C["sc"].features(sol["x"], sol["y"], sol["rc"], top, row_act=sol["slack"])
-    X = hold["X"][order]
-    inp = (np.concatenate([X, S24[:, P["use"]]], 1) - nz["mu"]) / nz["sd"]
+    import scipy.sparse as sp
+    if backend not in ("reference", "native", "verify"):
+        raise ValueError(backend)
+    sc = StructCache(A, b)
+    cache = dict(sc=sc)
+    if backend != "native":
+        cache.update(Acsr=sp.csr_matrix(A), AT=sp.csr_matrix(A.T),
+                     Acsc=sp.csc_matrix(A), deg=np.asarray(A.sum(1)).ravel().astype(float))
+    if backend != "reference":
+        from tools._dp_kernel import Entities
+        if not np.all((A == 0) | (A == 1)):
+            raise ValueError("Native DP requires a binary covering matrix")
+        W, nz = P["sd"], P["nz"]
+        weights = np.vstack([np.vstack((W[key+".weight"].T, W[key+".bias"]))
+                             for key in ("rt.0", "ct.0")])
+        norm = np.concatenate([nz[k] for k in ("rbm","rcm","rbs","rcs","com","cos")])
+        cache["entities"] = Entities(sc.Asp.indptr, sc.Asp.indices, b, cost, weights, norm)
+    return cache
+
+
+def _reference(C, cost, P, sol, node, top, S24, inp):
+    nz = P["nz"]
     # stage-5 entity features (as tools/stage5_features.py, amendment F), float32-rounded state as stored
     y = np.asarray(sol["y"], np.float32).astype(np.float64); y[y <= 1e-9] = 0.0
     x = np.asarray(sol["x"], np.float32).astype(np.float64)
     lb, ub = node.var_lb.astype(np.float64), node.var_ub.astype(np.float64)
-    r = self._c - C["AT"] @ y; r[np.abs(r) <= 1e-6] = 0.0
-    s = C["Acsr"] @ x - self._b
+    r = cost - C["AT"] @ y; r[np.abs(r) <= 1e-6] = 0.0
+    s = C["Acsr"] @ x - C["sc"].b
     Pr = np.flatnonzero(y > 1e-6)
     free = lb < ub
     fr = free & (x > 1e-6) & (x < 1 - 1e-6)
@@ -130,9 +144,49 @@ def rerank(self, node, lp, frac_idx, default_var, hold):
         cols_f[q, :, :6] = (co - nz["com"]) / nz["cos"]; cols_f[q, :, 6] = xj[q]
         absr[q] = np.abs(r[Kc])
     g = gains(P, inp, rows_f, np.ones((k, len(Pr))), np.broadcast_to(y[Pr], (k, len(Pr))), Aj[Pr].T > 0, cols_f, absr)
+    return g
+
+
+def _choice(P, g):
     L = np.log(np.maximum(g[:, 0], FLOOR)) + np.log(np.maximum(g[:, 1], FLOOR))
     j = 1 + int(np.argmax(L[1:]))
     i = j if L[j] - L[0] >= P["tau"] else 0
+    return i
+
+
+def _predict(C, cost, P, sol, node, top, X, backend, d):
+    nz = P["nz"]
+    S24 = C["sc"].features(sol["x"], sol["y"], sol["rc"], top, row_act=sol["slack"])
+    inp = (np.concatenate([X, S24[:, P["use"]]], 1) - nz["mu"]) / nz["sd"]
+    if backend == "reference":
+        return _reference(C, cost, P, sol, node, top, S24, inp)
+    pooled = C["entities"].run(sol["x"], sol["y"], node.var_lb, node.var_ub, top)
+    g = _head(P, np.concatenate((inp, pooled), axis=1), d if backend == "verify" else None)
+    if backend == "verify":
+        ref = _reference(C, cost, P, sol, node, top, S24, inp)
+        np.testing.assert_allclose(g, ref, atol=1e-10, rtol=1e-9, equal_nan=False)
+        if _choice(P, g) != _choice(P, ref):
+            raise ArithmeticError("DP branch choice mismatch")
+        d["rerank_max_error"] = max(d.get("rerank_max_error", 0.), float(np.max(np.abs(g-ref))))
+    return g
+
+
+def rerank(self, node, lp, frac_idx, default_var, hold, backend="reference"):
+    t0 = time.perf_counter()
+    P = load()
+    F = np.asarray(frac_idx, dtype=np.int64)
+    lg = hold["scores"] if backend == "native" else self._last_policy_scores[F].numpy()
+    order = np.argsort(-lg, kind="stable")[:3]
+    top = F[order]
+    assert int(top[0]) == int(default_var)
+    d = self._diag
+    if getattr(self, "_dp_cache", None) is None:
+        tc = time.perf_counter()
+        self._dp_cache = _cache(self._A, self._b, self._c, P, backend)
+        d["rerank_cache_time"] = time.perf_counter() - tc
+    X = np.asarray(hold["X"][order], dtype=np.float64)
+    g = _predict(self._dp_cache, self._c, P, lp.sol, node, top, X, backend, d)
+    i = _choice(P, g)
     d["rerank_nodes"] = d.get("rerank_nodes", 0) + 1
     d["rerank_changed"] = d.get("rerank_changed", 0) + int(i != 0)
     d["rerank_time"] = d.get("rerank_time", 0.0) + time.perf_counter() - t0

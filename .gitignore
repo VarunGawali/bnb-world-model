@@ -42,3 +42,4 @@ Thumbs.db
 /.runner.lock
 /STOP
 /.cutworld_keys/
+tools/_dp_kernel*.so

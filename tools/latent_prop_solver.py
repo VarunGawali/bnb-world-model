@@ -159,7 +159,7 @@ def _stage2c_rerank(self, node, lp, frac_idx, global_ub, default_var):
 
 def make_solver(model, arm, node_limit, time_limit, inc=None, verify=False, anchor=ANCHOR,
                 root_dive="none", dive_every=0, dive_time_frac=0.10, shallow_rerank="none", rerank_k=5,
-                root_cuts=None, hide_cuts=False):
+                root_cuts=None, hide_cuts=False, dp_backend="reference"):
     """inc: None = candidate-only replay from the anchor (registered method);
     "fp32"/"fp16" = incremental full-variable propagation: each processed deep
     node caches its corrected (h, z, tokens) and a child advances one step.
@@ -182,7 +182,11 @@ def make_solver(model, arm, node_limit, time_limit, inc=None, verify=False, anch
     rerank_on = shallow_rerank != "none"
     s3e_hold = {}
     if shallow_rerank.startswith("s3e_") or shallow_rerank == "dp":    # keep A-3's own deep-scorer inputs (rows in F order)
-        net.direct.register_forward_hook(lambda m, inp, out: s3e_hold.__setitem__("X", inp[0].detach().numpy().astype(np.float64)))
+        # Native DP only needs the three shortlisted rows converted to float64.
+        def capture(m, inp, out):
+            rows = inp[0].detach().numpy()
+            s3e_hold["X"] = rows if dp_backend != "reference" else rows.astype(np.float64)
+        net.direct.register_forward_hook(capture)
 
     class S(NeuralBnBSolver):
         def _lp_init(self):
@@ -323,7 +327,10 @@ def make_solver(model, arm, node_limit, time_limit, inc=None, verify=False, anch
             elif inc is not None:
                 v = vi
             self._tprop += (t2 - t0) if not verify else (t1 - t0); self._nprop += 1
-            if rerank_on:               # Stage 1: expose the deep scorer's logits to the top-k reranker
+            if dp_backend == "native" and shallow_rerank == "dp":
+                # The scorer already emits logits in F order.
+                s3e_hold["scores"] = lg.detach().float().reshape(-1).numpy()
+            elif rerank_on:               # Stage 1: expose the deep scorer's logits to the top-k reranker
                 sc = torch.full((self._structure()["n"],), -float("inf"))
                 sc[torch.as_tensor(F)] = (lgi if inc is not None and not verify else lg).detach().float().reshape(-1)
                 self._last_policy_scores = sc
@@ -338,7 +345,7 @@ def make_solver(model, arm, node_limit, time_limit, inc=None, verify=False, anch
                 return _stage2c_rerank(self, node, lp, frac_idx, global_ub, default_var)
             if shallow_rerank == "dp":
                 from tools.dp_policy import rerank as _dp
-                return _dp(self, node, lp, frac_idx, default_var, s3e_hold)
+                return _dp(self, node, lp, frac_idx, default_var, s3e_hold, dp_backend)
             if shallow_rerank.startswith("s3e_"):
                 from tools.stage3e_policy import rerank as _s3e
                 return _s3e(self, node, lp, frac_idx, default_var, {"s3e_C": "C-rel", "s3e_G": "G-rel"}[shallow_rerank], s3e_hold)

@@ -45,6 +45,8 @@ ARMS.update({f"C2{n}": ("A", 3, dict(shallow_rerank=f"c2_{m}", rerank_k=3))
 ARMS.update({"S3E_C": ("A", 3, dict(shallow_rerank="s3e_C", rerank_k=3)),
              "S3E_G": ("A", 3, dict(shallow_rerank="s3e_G", rerank_k=3))})
 # DP solver confirmation (docs/research/dp-confirmation.md): frozen Stage 5 DP + τ over A-3's top-3
+ARMS["DPfast"] = ("A", 3, dict(shallow_rerank="dp", rerank_k=3, dp_backend="native"))
+ARMS["DPcheck"] = ("A", 3, dict(shallow_rerank="dp", rerank_k=3, dp_backend="verify"))
 ARMS.update({"DP": ("A", 3, dict(shallow_rerank="dp", rerank_k=3))})
 CODE = {"hyb": "P0", "A": "P2"}
 WARM_SEED = 750050
