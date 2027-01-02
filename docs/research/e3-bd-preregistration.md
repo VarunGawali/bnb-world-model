@@ -119,3 +119,59 @@ E3 first, then B + D.
   they are reached.
 - Medium (all arms) and hard 1600 (all arms, uncapped) were already
   complete. No other arm is affected.
+
+## Results (2027-01-02)
+
+### E3 — root parity cuts in A-3 + diving
+
+Data: `results/interventions/e3.jsonl` (70/70 runs, sequential, load
+≈ 1.0), `e3_prep.jsonl` and `e3_report.txt`. Gap closed as % of (U − L₀).
+K = 12–16 cuts (medium) and 19–24 (hard).
+
+| Δ vs no cuts | Medium @1,000 | Medium equal time | Hard @1,000 | Hard equal time |
+|---|---|---|---|---|
+| full pool (about 285 / 583 cuts) | −3.32 (0/5) | −32.7 (0/5) | −1.63 (0/5) | −14.9 (0/5) |
+| hind (root-bound oracle) | −0.04 (2/3) | −0.95 (0/5); charged −1.01 | −0.52 (0/5) | −0.92 (0/5); charged −0.97 |
+| viol | **+0.07 (4/1)** | −0.95 (0/5) | −0.45 (0/5) | −0.89 (0/5) |
+| eff | −0.06 (2/3) | −1.72 (0/5) | −0.53 (0/5) | −1.06 (0/5) |
+| effpar (1 cut: the dense cuts are nearly all parallel) | −0.07 (2/3) | −0.43 (2/3) | −0.47 (0/5) | −0.57 (0/5) |
+| rand | +0.02 (3/2) | −0.82 (0/5) | −0.38 (1/4) | −0.99 (0/5) |
+
+- The no-cut baseline reaches 39.3% (medium @1,000) and 17.8% (hard
+  @1,000).
+- Root lifts are 0.27–0.72% (medium) and 0.09–0.23% (hard).
+- LP time per node: full pool ×3.9 (both tiers); K-cut arms +8–21%.
+- **Decision (pre-registered table): "no subset improves fixed-node
+  progress" → deprioritise this cut pool.**
+  - The one fixed-node pass (medium `viol`, +0.07 on 4/5) is negligible
+    and loses at equal time.
+  - At equal time every arm loses on both tiers.
+- **Confound (reported, not tested):** A-3's encoder sees committed cut
+  rows (the native solver behaviour), but A-3 was trained without cuts.
+  - On hard, a **single** cut (`effpar`, root lift 0.09%) costs −0.47
+    points at 1,000 nodes on 5/5 instances. That is far more than its
+    relaxation effect could explain.
+  - Much of the hard-tier loss is therefore likely policy disruption, not
+    a weaker search. An arm with cuts hidden from the encoder would
+    separate the two; it was not pre-registered or run.
+  - The medium result, with cuts of negligible value, is less affected.
+
+### B + D — choosing among existing bases at deep nodes
+
+Data: `results/interventions/bd_basis.jsonl` and `bd_report.txt`:
+- 600 / 300 deep nodes;
+- 3 selection + 3 evaluation repetitions;
+- all candidate re-solves reach the same objective (asserted).
+
+| Mean LP time saved vs parent | Medium (parent 11.6 ms) | Hard (parent 80.1 ms) |
+|---|---|---|
+| grandparent | −24.3% (wins 9%) | −24.8% (10%) |
+| most recent | −140% | −132% |
+| sibling (available 49%) | −30% | −28% |
+| nearest of last 50 (retrieval 0.2 ms charged) | −87% | −69% |
+| **hindsight (selected on independent repetitions)** | **−0.4%** (wins 6%) | **−2.7%** (wins 5%) |
+
+- The parent basis is already the best available basis. Hindsight
+  selection among existing bases only picks timing noise.
+- **Decision: < 5% → close B + D.** There is no learned-selector headroom
+  on this route.

@@ -1405,6 +1405,13 @@ merged with the unchanged SCIP rows in `revalidation_medium_parent_plus_scip.jso
       objectives.
     - Arms live in `tools/latent_prop_solver._stage2c_rerank` (core solver
       unchanged); analysis `tools/stage2c_analyze.py`.
+  - **E3 + B/D (2027-01-02, e3-bd-preregistration.md):** E3 root parity cuts in
+    A-3 + diving — no subset improves fixed-node progress (only medium viol
+    +0.07, 4/5) and every arm loses at equal time on both tiers; full pool
+    ×3.9 LP time. → deprioritise this cut pool. Confound: A-3's encoder sees
+    cut rows (trained without) — one cut costs −0.47 pts on hard 5/5, likely
+    policy disruption; hidden-from-encoder arm not run. B+D: parent basis is
+    already best; hindsight choice among existing bases −0.4% / −2.7% → closed.
   - **Path E — CG separation headroom (2027-01-01, cg-headroom.md):** best
     rank-1 CG (continuous multipliers, 5 rounds × ≤10 cuts, 30 s CG-MIP,
     seeded) closes 0.45% of the gap on medium and 0.00% on hard — equal to

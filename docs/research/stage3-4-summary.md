@@ -109,3 +109,11 @@ are unchanged.
   ≤ 0.3 points.
 - A matched, inference-identical design with sham-teacher controls is
   drafted but not run (`stage6-wm-assisted-training.md`).
+
+## Interventions beyond branching (Paths E, B, D)
+
+- **Root parity cuts (E3):** never improved equal-time progress on either
+  tier and cost up to 3.9× LP time; deprioritised. A policy-disruption
+  confound on hard is noted.
+- **Historical-basis retrieval (B + D):** the parent basis is already
+  optimal among available bases (hindsight −0.4% / −2.7%); closed.

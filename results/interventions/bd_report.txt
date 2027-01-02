@@ -1,0 +1,23 @@
+B + D — choosing among existing valid bases at deep nodes (evaluation repetitions; hindsight chosen on selection repetitions)
+
+== medium: 300 deep nodes; parent-basis LP time median 10.61 ms, mean 11.60 ms ==
+  rule          avail  median saved ms  mean saved ms  mean saved %  time wins  iters saved
+  parent          300            0.000          0.000          0.0%       0.00          0.0
+  grandparent     300           -2.503         -2.818        -24.3%       0.09        -35.5
+  recent          300          -13.811        -16.215       -139.8%       0.00       -208.9
+  sibling         148            0.000         -3.481        -30.0%       0.01        -46.2
+  nearest         300           -8.813        -10.121        -87.2%       0.02       -128.4
+  hindsight       300            0.000         -0.044         -0.4%       0.06         -0.8
+  nearest-basis retrieval cost (charged above): median 0.173 ms
+
+== hard: 300 deep nodes; parent-basis LP time median 75.36 ms, mean 80.07 ms ==
+  rule          avail  median saved ms  mean saved ms  mean saved %  time wins  iters saved
+  parent          300            0.000          0.000          0.0%       0.00          0.0
+  grandparent     300          -17.468        -19.885        -24.8%       0.10        -80.8
+  recent          299          -89.573       -105.329       -131.5%       0.02       -425.7
+  sibling         148            0.000        -22.015        -27.5%       0.01        -88.5
+  nearest         300          -49.436        -55.447        -69.2%       0.04       -229.0
+  hindsight       300            0.000         -2.199         -2.7%       0.05         -7.6
+  nearest-basis retrieval cost (charged above): median 0.219 ms
+
+Decision: hindsight saving after charging retrieval — medium -0.4%, hard -2.7%; best simple rule — medium -24.3%, hard -24.8% (close B+D if hindsight < 5%; a learned selector only if hindsight >> best rule)

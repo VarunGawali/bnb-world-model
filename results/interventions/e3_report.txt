@@ -1,0 +1,36 @@
+E3 — root parity cuts in A-3 + diving (development screen, n = 5 per tier). Gap closed % of (U − L0).
+
+== medium: 5 instances, node limit 2000 ==
+  arm      cuts   root     @250     @500    @1000    @2000  matchLP   eqTime  wall s LPms/node
+  none        0  0.000   30.439   34.794   39.331   43.705   39.331   43.705    37.3     12.89
+  full      285  0.716   27.527   31.880   36.007   40.056   36.252   10.992   147.9     50.46
+  hind       14  0.716   30.455   34.889   39.295   43.557   39.408   42.758    41.1     13.99
+  viol       14  0.532   30.607   34.938   39.397   43.627   39.485   42.755    42.2     14.19
+  eff        14  0.589   30.482   34.928   39.276   43.565   39.402   41.987    45.6     15.64
+  effpar      1  0.270   30.300   34.844   39.257   43.573   39.343   43.272    38.2     13.11
+  rand       14  0.431   30.583   34.962   39.352   43.614   39.505   42.887    41.1     13.92
+  Δ vs none (mean; instances better/worse):
+    full    @1000  -3.323 (0/5)  matchLP  -3.079 (0/5)  eqTime -32.713 (0/5)  -> fixed-node fail, equal-time fail
+    hind    @1000  -0.035 (2/3)  matchLP  +0.078 (2/3)  eqTime  -0.948 (0/5)  eqTime charged  -1.008  -> fixed-node fail, equal-time fail
+    viol    @1000  +0.066 (4/1)  matchLP  +0.154 (4/1)  eqTime  -0.950 (0/5)  -> fixed-node PASS, equal-time fail
+    eff     @1000  -0.055 (2/3)  matchLP  +0.071 (2/3)  eqTime  -1.719 (0/5)  -> fixed-node fail, equal-time fail
+    effpar  @1000  -0.073 (2/3)  matchLP  +0.012 (2/3)  eqTime  -0.434 (2/3)  -> fixed-node fail, equal-time fail
+    rand    @1000  +0.022 (3/2)  matchLP  +0.174 (3/2)  eqTime  -0.819 (0/5)  -> fixed-node fail, equal-time fail
+
+== hard: 5 instances, node limit 1000 ==
+  arm      cuts   root     @250     @500    @1000  matchLP   eqTime  wall s LPms/node
+  none        0  0.000   13.835   15.811   17.803   17.803   17.803   112.6     91.80
+  full      583  0.228   12.312   14.264   16.178   16.175    2.889   524.7    362.67
+  hind       21  0.228   13.344   15.341   17.286   17.275   16.880   121.5     96.28
+  viol       21  0.182   13.417   15.382   17.355   17.349   16.917   127.0     99.37
+  eff        21  0.193   13.377   15.344   17.272   17.250   16.744   131.6    103.35
+  effpar      1  0.092   13.415   15.373   17.335   17.308   17.231   108.6     87.48
+  rand       21  0.138   13.488   15.464   17.427   17.425   16.813   131.7    104.26
+  Δ vs none (mean; instances better/worse):
+    full    @1000  -1.625 (0/5)  matchLP  -1.627 (0/5)  eqTime -14.914 (0/5)  -> fixed-node fail, equal-time fail
+    hind    @1000  -0.517 (0/5)  matchLP  -0.528 (0/5)  eqTime  -0.922 (0/5)  eqTime charged  -0.970  -> fixed-node fail, equal-time fail
+    viol    @1000  -0.448 (0/5)  matchLP  -0.454 (0/5)  eqTime  -0.886 (0/5)  -> fixed-node fail, equal-time fail
+    eff     @1000  -0.530 (0/5)  matchLP  -0.553 (0/5)  eqTime  -1.059 (0/5)  -> fixed-node fail, equal-time fail
+    effpar  @1000  -0.467 (0/5)  matchLP  -0.495 (0/5)  eqTime  -0.571 (0/5)  -> fixed-node fail, equal-time fail
+    rand    @1000  -0.376 (1/4)  matchLP  -0.377 (1/4)  eqTime  -0.990 (0/5)  -> fixed-node fail, equal-time fail
+
