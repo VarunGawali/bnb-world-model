@@ -139,3 +139,53 @@ longer fresh):
   more LP time per 2,000 nodes, at similar iteration counts (earlier
   matched-work check).
 - Practical acceleration is therefore not established.
+
+## Follow-up on LP time
+
+The earlier attribution of the remaining deficit to more expensive LPs
+in DP's trees is premature. Reproduce the descriptive check with
+`python tools/dp_lp_audit.py`. The audit checks instance hashes, basis
+mode, thread reports, node completeness and node-indexed search logs
+across the original confirmation and the replay. See
+`results/interventions/dp_lp_audit.txt`.
+
+At 2,000 nodes the 3.060 s excess splits into 1.432 s reranking,
+1.155 s LP and 0.472 s elsewhere. Pricing the extra iterations on each
+seed at A3's average LP seconds per iteration accounts for 0.096 s.
+The residual 1.059 s mixes work per pivot, LP setup and machine effects.
+LP time includes bounds and basis installation. It excludes extraction
+of the returned solution. Aggregate logs cannot identify the mechanism.
+
+* Mean absolute LP differences are 2.815 s for DPfast vs A3 and
+  2.691 s for DPfast vs DP on identical logged searches. Repeating A3
+  itself across the two studies gives 2.591 s. These are descriptive
+  controls because cache conditions can also differ between implementations.
+* Seed 750501 adds 9.418 s of LP time, exceeding the total net difference
+  across all eight seeds. The leave-one-out mean ranges from −0.025 to
+  +2.147 s. All eight remain in the analysis.
+* At shared, untruncated times of 15, 20, 25 and 30 seconds, DPfast
+  averages −0.078, −0.091, −0.124 and −0.068 points vs A3 respectively,
+  winning 3/8 each. These post-hoc endpoints are correlated.
+* The directional shadow check removes the contrast from a product
+  that is nearly invariant to that contrast by construction. It gives
+  no evidence about predicting simplex cost.
+
+### Paired diagnostic in the checkpoint workspace
+
+Run on an idle CPU with the previous software and frozen artifacts.
+
+    PYTHONPATH=. python tools/dp_lp_pairs.py > /tmp/dp_lp_pairs.jsonl
+
+The script captures both policies' bounds and parent bases, checks each
+2,000-node log against the archive, then replays the recorded LPs
+without inference on two separate persistent backends. It alternates
+which arm solves first, repeats with reversed order and backend allocation,
+and aborts on a rejected basis, cold retry, status, objective or cumulative
+iteration mismatch. Positive deltas mean DP takes longer. Use each seed
+once by averaging the two orders. This estimates an intrinsic sequence
+cost under interleaving, distinct from deployment time. Only the
+`--smoke` control on two identical nine-LP streams has run here.
+No learned cost target is justified yet. Even a repeatable excess must
+also be avoidable by a choice made before branching, with sufficient bound
+progress preserved to pay for predicting it. The corrected near-tie
+screen previously found only 1.16% iteration savings over strong branching.

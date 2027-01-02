@@ -1,0 +1,25 @@
+seed   iters_delta  LP_delta_s volume_s residual_s  LP_delta_fast_vs_DP_s
+750500        2352       0.628    0.301      0.327            -5.246
+750501        2005       9.418    0.230      9.188             3.801
+750502        2207       0.395    0.244      0.151            -0.014
+750503       -1946      -5.789   -0.277     -5.512            -3.848
+750504         633      -0.848    0.090     -0.938            -0.676
+750505        1986       1.555    0.236      1.320            -4.156
+750506        -631       1.973   -0.077      2.050            -1.517
+750507         189       1.911    0.023      1.887             2.271
+DPfast minus A3 unless specified. Absolute controls are unsigned.
+wall s                                   mean +3.0600 median +2.9910 positive 7/8
+rerank s                                 mean +1.4322 median +1.4227 positive 8/8
+LP s                                     mean +1.1554 median +1.0918 positive 6/8
+other s                                  mean +0.4723 median +0.5129 positive 6/8
+iteration volume s at A3 rate            mean +0.0963 median +0.1596 positive 6/8
+LP residual s                            mean +1.0591 median +0.8234 positive 6/8
+abs LP delta s                           mean +2.8147 median +1.7331
+same trace abs LP delta s, fast vs DP    mean +2.6912 median +3.0357
+same arm abs LP delta s, A3 vs original  mean +2.5915 median +2.5218
+same arm abs LP delta s, DP vs original  mean +5.2595 median +6.1362
+delta pp at 15s                          mean -0.0779 median -0.3716 positive 3/8
+delta pp at 20s                          mean -0.0907 median -0.2923 positive 3/8
+delta pp at 25s                          mean -0.1239 median -0.1351 positive 3/8
+delta pp at 30s                          mean -0.0676 median -0.0544 positive 3/8
+LP mean leaving one instance out [-0.0250, +2.1474] s

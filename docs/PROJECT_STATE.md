@@ -2692,3 +2692,13 @@ dominates the LP-time difference. See docs/research/dp-fast.md and
 tools/check_dp_fast.sh. The four untracked DP/A-3 artifacts are absent in
 this checkout. No trained-policy timing, change to A3dive or new evidence
 of independent world-model benefit. Project remains open.
+
+### DPfast LP-time audit
+
+Saved logs give +1.155 s LP vs A3, of which +0.096 s is explained by
+iteration volume at A3 rates. Mean absolute LP differences on identical
+DP and DPfast logs are 2.691 s, close to 2.815 s between DPfast and A3.
+Timing variation prevents attributing the excess to tree structure.
+See docs/research/dp-fast.md and tools/dp_lp_audit.py. The interleaved
+tools/dp_lp_pairs.py smoke passed both orders on identical LP streams.
+Full diagnostic requires the original untracked checkpoints. No training.
