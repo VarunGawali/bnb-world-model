@@ -175,3 +175,50 @@ Data: `results/interventions/bd_basis.jsonl` and `bd_report.txt`:
   selection among existing bases only picks timing noise.
 - **Decision: < 5% → close B + D.** There is no learned-selector headroom
   on this route.
+
+## E3.1 — encoder isolation (user-approved 2027-01-02; committed before execution)
+
+**Arms** (reusing the E3 runs: same code path, seeds, node limits and
+sequential protocol):
+
+| Arm | LP gets cuts | Encoder sees cut rows | Source |
+|---|---|---|---|
+| none | no | no | E3 |
+| effpar (1 cut) | yes | yes | E3 |
+| **effpar_hidden** | yes | **no** | new |
+| hind | yes | yes | E3 |
+| **hind_hidden** | yes | **no** | new |
+
+**Hiding:**
+- The LP keeps the cut rows. The encoder graph is built from the original
+  (A, b) only (no cut constraint nodes or edges).
+- Row-level LP features (slack, duals) passed to the encoder and to A-3's
+  observation features are restricted to the original rows.
+- The reoptimised LP solution (x, reduced costs, candidate set) is the real
+  one with cuts.
+- Indirect effects through the LP solution therefore remain.
+
+**Extra diagnostics in the hidden arms:**
+- At every encoder call (depth ≤ 3), the visible-cut encoding is also
+  computed on the identical LP state.
+- Reported:
+  - cosine of z;
+  - mean row cosine of h;
+  - A-3 policy top-1 agreement over the fractional candidates;
+  - max |Δ logit|.
+- LP and encoder time are reported separately.
+
+**Metrics:** as E3 — fixed-node 250 / 500 / 1,000 (and 2,000 medium) and
+equal time (no-cut T_eq, generation charged). n = 5 per tier; screen rule as
+E3.
+
+**Decision (user's table):**
+
+| Finding | Interpretation |
+|---|---|
+| hidden arms still lose vs none | deprioritise parity cuts |
+| hidden arms restore baseline | encoder interference plausible; no demonstrated cut benefit |
+| hidden arms improve fixed-node progress (mean > 0, ≥ 4/5) | investigate cut-aware representations |
+| hidden arms improve equal-time progress (mean > 0, ≥ 4/5) | reopen learned cut intervention |
+
+World-model attribution would still need a separate matched experiment.
