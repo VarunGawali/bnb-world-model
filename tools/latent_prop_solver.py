@@ -159,7 +159,7 @@ def _stage2c_rerank(self, node, lp, frac_idx, global_ub, default_var):
 
 def make_solver(model, arm, node_limit, time_limit, inc=None, verify=False, anchor=ANCHOR,
                 root_dive="none", dive_every=0, dive_time_frac=0.10, shallow_rerank="none", rerank_k=5,
-                root_cuts=None):
+                root_cuts=None, hide_cuts=False):
     """inc: None = candidate-only replay from the anchor (registered method);
     "fp32"/"fp16" = incremental full-variable propagation: each processed deep
     node caches its corrected (h, z, tokens) and a child advances one step.
@@ -204,6 +204,47 @@ def make_solver(model, arm, node_limit, time_limit, inc=None, verify=False, anch
                 W, h = f["W"], f["h"]
                 self._lp.commit_cuts([CutRecord(W[i].astype(np.float64), float(h[i]), "parity") for i in idx])
                 self._diag["root_cuts"] = int(len(idx))
+                if hide_cuts:                   # E3.1: encoder graph and row features from the original rows only
+                    self._hide = True
+                    self._lp_aug_visible = self._lp.augmented_A_b
+                    self._lp.augmented_A_b = lambda: (self._A, self._b)
+                    self._e31 = []
+
+        def _rows_only(self, sol):
+            """E3.1: restrict row-level LP features to the original rows (LP solution itself unchanged)."""
+            if not getattr(self, "_hide", False):
+                return sol
+            m0 = self._A.shape[0]
+            sol = dict(sol)
+            for k in ("slack", "y"):
+                sol[k] = np.asarray(sol[k])[:m0]
+            return sol
+
+        def _encode_e31(self, sol, vlb, vub):
+            if not getattr(self, "_hide", False):
+                return super()._encode(sol, vlb, vub)
+            h, z = super()._encode(self._rows_only(sol), vlb, vub)
+            # diagnostic: the visible-cut encoding on the identical LP state
+            te = time.perf_counter()
+            hid_cache = self._struct_cache
+            self._lp.augmented_A_b = self._lp_aug_visible; self._struct_cache = None
+            try:
+                hv, zv = super()._encode(sol, vlb, vub)
+            finally:
+                self._lp.augmented_A_b = lambda: (self._A, self._b); self._struct_cache = hid_cache
+            x = np.asarray(sol["x"]); F = np.flatnonzero(np.abs(x - np.round(x)) > 1e-6)
+            rec = dict(cos_z=float(torch.nn.functional.cosine_similarity(z.reshape(1, -1), zv.reshape(1, -1)).item()),
+                       cos_h=float(torch.nn.functional.cosine_similarity(h, hv, dim=-1).mean().item()))
+            if len(F) >= 2:
+                with torch.no_grad():
+                    lh = self.model.policy(h[F], z.reshape(1, -1).expand(len(F), -1)).reshape(-1)
+                    lv = self.model.policy(hv[F], zv.reshape(1, -1).expand(len(F), -1)).reshape(-1)
+                rec.update(agree=int(torch.argmax(lh) == torch.argmax(lv)), dlogit=float((lh - lv).abs().max()))
+            dt = time.perf_counter() - te
+            rec.update(t_rel=te - self._t0, dt=dt)            # subtracted from the hidden arm's clock in the report
+            self._e31.append(rec)
+            self._prof["e31_diag"] += dt
+            return h, z
 
         def _lp_solve(self, vlb, vub, warm_basis, time_limit=1e30):
             r = super()._lp_solve(vlb, vub, warm_basis, time_limit=time_limit)
@@ -213,6 +254,7 @@ def make_solver(model, arm, node_limit, time_limit, inc=None, verify=False, anch
 
         def _obs(self, sol, vlb, vub):
             """The encoder's dynamic variable inputs (OCOLS), computed as in _encode."""
+            sol = self._rows_only(sol)
             st = self._structure()
             b = st["b"]
             x = np.asarray(sol["x"], dtype=np.float64)
@@ -240,7 +282,7 @@ def make_solver(model, arm, node_limit, time_limit, inc=None, verify=False, anch
                 t0 = time.perf_counter()
                 self._last_obs = self._obs(sol, vlb, vub) if mode not in ("hybrid", "full") else None
                 t1 = time.perf_counter()
-                out = super()._encode(sol, vlb, vub)
+                out = self._encode_e31(sol, vlb, vub)
                 self._prof["obs_shallow"] += t1 - t0; self._prof["enc_shallow"] += time.perf_counter() - t1
                 return out
             t0 = time.perf_counter()
@@ -448,7 +490,8 @@ def _job(job):
                 peak_state_mb=s._peak_bytes / 2 ** 20, peak_states=s._peak_states, opts=opts,
                 dive={k: v for k, v in s._diag.items() if "dive" in k},
                 rerank={k: v for k, v in s._diag.items()
-                        if k.startswith(("spec_", "rerank_", "lp_count", "lp_iters", "c2_", "s3e_"))})
+                        if k.startswith(("spec_", "rerank_", "lp_count", "lp_iters", "c2_", "s3e_"))},
+                e31=getattr(s, "_e31", None))
 
 
 def main():

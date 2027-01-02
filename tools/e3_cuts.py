@@ -79,7 +79,9 @@ def run_one(job):
     make_solver(load_model(CKPT), "P2", 10, 60, anchor=3, **DIVE).solve(Aw, bw, cw)         # warm-up, discarded
     opts = dict(anchor=3, **DIVE)
     if arm != "none":
-        opts["root_cuts"] = (str(PREP / f"prep_{tier}_{seed}.npz"), arm)
+        opts["root_cuts"] = (str(PREP / f"prep_{tier}_{seed}.npz"), arm.replace("_hidden", ""))
+        if arm.endswith("_hidden"):                 # E3.1: LP gets the cuts, encoder does not
+            opts["hide_cuts"] = True
     la0 = os.getloadavg()[0]
     # amendment (2027-01-02): full-pool runs on hard capped at 1,200 s wall (one ran > 90 min)
     tl = 1200.0 if (tier == "hard" and arm == "full") else 1e9
@@ -92,6 +94,7 @@ def run_one(job):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["prep", "run"]); ap.add_argument("--out", default="results/interventions/e3.jsonl")
     ap.add_argument("--tiers", nargs="+", default=["medium", "hard"])
+    ap.add_argument("--arms", nargs="+", default=list(ARMS))
     a = ap.parse_args()
     if a.cmd == "prep":
         out = Path("results/interventions/e3_prep.jsonl"); out.parent.mkdir(parents=True, exist_ok=True)
@@ -106,7 +109,7 @@ def main():
     ctx = get_context("spawn")
     for tier in a.tiers:
         for s in SEEDS:
-            order = list(ARMS); random.Random(s).shuffle(order)
+            order = list(a.arms); random.Random(s).shuffle(order)
             for arm in order:
                 if (tier, s, arm) in done:
                     continue
